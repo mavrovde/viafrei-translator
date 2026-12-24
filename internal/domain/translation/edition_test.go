@@ -3,6 +3,8 @@ package translation_test
 import (
 	"encoding/json"
 	"os"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
@@ -44,6 +46,33 @@ func TestTheModelServerServesTheServicesModels(t *testing.T) {
 		for _, name := range route {
 			if _, ok := translation.Models[name]; !ok {
 				t.Errorf("%s goes through %s, which is no pinned model", lang, name)
+			}
+		}
+	}
+}
+
+// TestTheSmokeAsksInTheServicesForms: models/smoke.py, which judges the model
+// server's image, writes and reads the placeholders in the service's forms and
+// in its order, so that it refuses what the service refuses and nothing else.
+func TestTheSmokeAsksInTheServicesForms(t *testing.T) {
+	raw, err := os.ReadFile("../../../models/smoke.py")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, table, _ := strings.Cut(string(raw), "FORMS = {\n")
+	table, _, _ = strings.Cut(table, "\n}\n")
+	rows := regexp.MustCompile(`(?m)^    "(\w+)": \("(.+)", r"(.+)"\),$`).FindAllStringSubmatch(table, -1)
+	if len(rows) != len(translation.Forms) || len(rows) != strings.Count(table, "\n")+1 {
+		t.Fatalf("the smoke has %d forms in %q, the service %d", len(rows), table, len(translation.Forms))
+	}
+	for i, f := range translation.Forms {
+		name, one, read := rows[i][1], rows[i][2], regexp.MustCompile(rows[i][3])
+		if name != f.Name || one != f.Encode("[1]") {
+			t.Errorf("form %d: the smoke has %s written %s, the service %s written %s", i, name, one, f.Name, f.Encode("[1]"))
+		}
+		for _, answer := range []string{"a [1] b", "a [ 1 ] b", "{12}", "{ 3 }", "X4", "AX4", "X4b", "X1234", "# 5", "#5.", "#5a", "(6)", "{1234}"} {
+			if got, want := read.ReplaceAllString(answer, "[$1]"), f.Decode(answer); got != want {
+				t.Errorf("%s: the smoke reads %q as %q, the service as %q", name, answer, got, want)
 			}
 		}
 	}

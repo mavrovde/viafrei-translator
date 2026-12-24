@@ -8,8 +8,11 @@ For each model of models.json:
     (`/resolve/<40-hex commit>/`), never from a branch;
   * an LFS file must match the sha256 the hub records, any other file its git
     blob sha1 (sha1 of b"blob <size>\\0" + content), and its size;
-  * a mismatch, a missing file or an extra-short read stops the build (exit 1),
-    so an image either carries exactly the pinned weights or does not exist;
+  * a lost connection, a time-out and an answer 408, 429 or 5xx are tried again:
+    FETCH_TRIES times in all (1 to 10, default 5), after FETCH_WAIT_S seconds (0 to
+    60, default 2) and then twice as long each time, at most 60;
+  * a mismatch or a missing file is never tried again and stops the build (exit
+    1), so an image either carries exactly the pinned weights or does not exist;
   * the verified directory is converted with ct2-transformers-converter
     (--quantization int8) and the source files are deleted;
   * MANIFEST.sha256 lists every verified source file's sha256 and every file
@@ -21,15 +24,19 @@ Usage: python fetch_models.py models.json OUT_DIR
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 HUB = "https://huggingface.co"
 REVISION_LEN = 40
+WAIT_MAX_S = 60
 
 
 class VerifyError(Exception):
@@ -71,6 +78,35 @@ def plan(models: dict) -> list[tuple[str, str, str, dict]]:
     return out
 
 
+def setting(name: str, default: int, low: int, high: int) -> int:
+    """A whole number from the environment, within its limits; empty is the default."""
+    text = os.environ.get(name) or str(default)
+    if not (text.isascii() and text.isdigit() and low <= int(text) <= high):
+        raise SystemExit(f"✗ {name} must be a whole number from {low} to {high}, not {text!r}")
+    return int(text)
+
+
+def passing(e: Exception) -> bool:
+    """Whether a later try may go better: the connection failed or ended early, or the hub says it is busy or broken."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in (408, 429) or e.code >= 500
+    return isinstance(e, (OSError, http.client.HTTPException))
+
+
+def patiently(get, name: str, tries: int, wait: float, sleep=time.sleep) -> bytes:
+    """What get answers, tried again after a failure that may pass. What it answers is not looked at here: the hash decides."""
+    for n in range(1, tries + 1):
+        try:
+            return get()
+        except Exception as e:
+            if n == tries or not passing(e):
+                raise
+            print(f"  {name}: try {n} of {tries} failed ({type(e).__name__}: {e}), again in {wait:g} s", flush=True)
+            sleep(wait)
+            wait = min(wait * 2, WAIT_MAX_S)
+    raise AssertionError("no try was made")
+
+
 def fetch(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "viafrei-translator-build"})
     with urllib.request.urlopen(req, timeout=600) as r:  # noqa: S310 — the hub, fixed host
@@ -84,6 +120,7 @@ def main(argv: list[str]) -> int:
     with open(argv[1], encoding="utf-8") as fh:
         models = json.load(fh)
     out_dir = argv[2]
+    tries, wait = setting("FETCH_TRIES", 5, 1, 10), setting("FETCH_WAIT_S", 2, 0, WAIT_MAX_S)
     os.makedirs(out_dir, exist_ok=True)
     manifest: list[str] = []
     files = plan(models)
@@ -93,7 +130,7 @@ def main(argv: list[str]) -> int:
         for model, url, f, spec in files:
             if model != name:
                 continue
-            content = fetch(url)
+            content = patiently(lambda url=url: fetch(url), f"{name}/{f}", tries, wait)
             sha = verify_file(f"{name}/{f}", content, spec)
             with open(os.path.join(src, f), "wb") as fh:
                 fh.write(content)

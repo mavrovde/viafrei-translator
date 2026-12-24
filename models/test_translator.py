@@ -7,10 +7,14 @@ scripts/models.test.sh (`python3 -I models/test_translator.py`).
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import http.client
+import io
 import json
 import os
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -21,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import fetch_models  # noqa: E402
 import server  # noqa: E402
+import smoke  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "models.json"), encoding="utf-8") as fh:
@@ -79,6 +84,113 @@ class FetchModels(unittest.TestCase):
         del bad["models"]["opus-mt-de-pl"]["files"]["pytorch_model.bin"]
         with self.assertRaises(fetch_models.VerifyError):
             fetch_models.plan(bad)
+
+
+class Downloads(unittest.TestCase):
+    def tried(self, *answers) -> tuple[object, list[float], int]:
+        """What patiently ends with for the answers of its tries, the waits between them, and how many were made."""
+        left, waits = list(answers), []
+
+        def get() -> bytes:
+            a = left.pop(0)
+            if isinstance(a, Exception):
+                raise a
+            return a
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                end: object = fetch_models.patiently(get, "m/f", 4, 20, waits.append)
+            except Exception as e:  # noqa: BLE001
+                end = e
+        return end, waits, len(answers) - len(left)
+
+    def test_a_lost_connection_is_tried_again_with_growing_waits(self) -> None:
+        lost = urllib.error.URLError(ConnectionResetError(104, "reset"))
+        busy, short = urllib.error.HTTPError("u", 503, "busy", None, None), http.client.IncompleteRead(b"x", 9)
+        self.assertEqual(self.tried(lost, busy, short, b"file"), (b"file", [20, 40, 60], 4))
+        self.assertEqual(self.tried(TimeoutError(), b"file"), (b"file", [20], 2))
+        self.assertEqual(self.tried(lost, lost, lost, lost, b"file"), (lost, [20, 40, 60], 4))
+
+    def test_what_will_not_change_is_not_tried_again(self) -> None:
+        for e in (urllib.error.HTTPError("u", 404, "gone", None, None), urllib.error.HTTPError("u", 401, "no", None, None), ValueError()):
+            self.assertEqual(self.tried(e, b"file"), (e, [], 1))
+
+    def test_a_wrong_hash_is_fetched_once_and_stops_the_build(self) -> None:
+        asked = []
+        real = fetch_models.fetch
+        fetch_models.fetch = lambda url: asked.append(url) or b"not the file"
+        try:
+            with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+                one = {"models": {"opus-mt-de-en": MODELS["models"]["opus-mt-de-en"]}}
+                with open(os.path.join(d, "m.json"), "w", encoding="utf-8") as fh:
+                    json.dump(one, fh)
+                with self.assertRaises(fetch_models.VerifyError):
+                    fetch_models.main(["", os.path.join(d, "m.json"), d])
+        finally:
+            fetch_models.fetch = real
+        self.assertEqual(len(asked), 1)
+
+    def test_the_settings_have_limits(self) -> None:
+        try:
+            for text, want in (("", 5), ("1", 1), ("10", 10)):
+                os.environ["FETCH_TRIES"] = text
+                self.assertEqual(fetch_models.setting("FETCH_TRIES", 5, 1, 10), want)
+            for text in ("0", "11", "-1", "2.5", "many"):
+                os.environ["FETCH_TRIES"] = text
+                with self.assertRaises(SystemExit):
+                    fetch_models.setting("FETCH_TRIES", 5, 1, 10)
+        finally:
+            del os.environ["FETCH_TRIES"]
+
+
+class Smoke(unittest.TestCase):
+    """The smoke against made-up models: each loses the placeholders of the forms it is given."""
+
+    def run_route(self, steps: list[str], loses, silent=lambda model, text: False) -> tuple[bool, str, list[str]]:
+        asked: list[str] = []
+
+        def translate(model: str, text: str):
+            asked.append(f"{model} {text}")
+            if silent(model, text):
+                return None, 0.1, "status 500"
+            return ("nothing" if loses(model, text) else text), 0.1, ""
+        real, smoke.translate = smoke.translate, translate
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                passed = smoke.route("hr", steps)
+        finally:
+            smoke.translate = real
+        return passed, out.getvalue(), asked
+
+    def test_every_form_brings_the_sentences_back_unchanged(self) -> None:
+        for form in smoke.FORMS:
+            for s in smoke.SENTENCES:
+                self.assertEqual(smoke.read(form, smoke.write(form, s)), s)
+        self.assertEqual(smoke.write("x", "[1] und [12]"), "X1 und X12")
+
+    def test_a_model_that_loses_brackets_is_asked_in_the_next_form_as_the_service_does(self) -> None:
+        passed, out, asked = self.run_route(["m"], lambda model, text: "[4]" in text)
+        self.assertTrue(passed, out)
+        self.assertIn("placeholders kept 8/8 (100%; curly 3, brackets 5)", out)
+        self.assertEqual(asked[0:2], ["m " + smoke.SENTENCES[0], "m " + smoke.write("curly", smoke.SENTENCES[0])])
+        self.assertEqual(len(asked), 8 + 3)
+
+    def test_below_the_limit_the_route_fails_and_one_line_names_the_sentences_and_the_model(self) -> None:
+        def loses(model: str, text: str) -> bool:
+            return model == "b" and ("Stau" in text or "Unfall" in text)
+        passed, out, _ = self.run_route(["a", "b"], loses)
+        self.assertFalse(passed)
+        self.assertIn("kept 6/8 (75%", out)
+        self.assertIn("✗ hr: sentence 1 placeholders lost by b in every form; sentence 4 placeholders lost by b in every form\n", out)
+        passed, out, _ = self.run_route(["b"], lambda model, text: "Stau" in text)
+        self.assertTrue(passed)
+        self.assertIn("· hr: sentence 4 placeholders lost by b in every form\n", out)
+
+    def test_a_sentence_without_an_answer_fails_the_route(self) -> None:
+        passed, out, _ = self.run_route(["a", "b"], lambda *_: False, lambda model, text: model == "a" and "Stau" in text)
+        self.assertFalse(passed)
+        self.assertIn("7/8 answered, placeholders kept 7/7 (100%", out)
+        self.assertIn("✗ hr: sentence 4 not answered by a (status 500)\n", out)
 
 
 class EngineTests(unittest.TestCase):
@@ -203,7 +315,6 @@ class EngineTests(unittest.TestCase):
         self.assertEqual((dict(f.done), f.inflight), ({}, {}))
 
     def test_the_smoke_drives_every_page_language_by_the_routes_rule(self) -> None:
-        import smoke
         r = smoke.routes(MODELS)
         self.assertEqual(len(r), 21)
         self.assertEqual(r["fr"], ["opus-mt-de-fr"])

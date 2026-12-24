@@ -23,6 +23,9 @@ WORKDIR /build
 COPY convert.txt ./
 RUN pip install --require-hashes --only-binary :all: -r convert.txt
 COPY models.json fetch_models.py ./
+# How often a lost download is tried, and the first wait in seconds (fetch_models.py).
+ARG FETCH_TRIES=5
+ARG FETCH_WAIT_S=2
 RUN python fetch_models.py models.json /models
 
 FROM python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
