@@ -7,11 +7,13 @@
 # the limit. How onednn compares is shown, and judged when it is to be published.
 #
 # A runner may have another processor than an Intel processor, as the published
-# wheel expects, so the times here only show a direction. A part that got no
-# Intel processor can be repeated alone ("Re-run job"): what an Intel run found
-# is kept beside, and counts. Never "Re-run all jobs": it builds new wheels, the
-# results of the ones before stay, and the last job is red because the results
-# are not all about the same wheels.
+# wheel expects, so the times here only show a direction. A pull request takes
+# what it gets. A run started by hand is the one to publish from, so there each
+# part for amd64 needs an Intel processor and is red within seconds without one:
+# "Re-run failed jobs" repeats all of these at once, with the same wheels, until
+# each has found one. The results of every attempt are kept and count. Never
+# "Re-run all jobs": it builds new wheels, the results of the ones before stay,
+# and the last job is red because the results are not all about the same wheels.
 name: CTranslate2
 
 on:
@@ -121,6 +123,11 @@ jobs:
         arch: [amd64, arm64]
         part: [1, 2, 3, 4, 5, 6, 7]
     steps:
+      - name: An Intel processor, for wheels that are to be published
+        if: github.event_name == 'workflow_dispatch' && matrix.arch == 'amd64'
+        run: |
+          grep -m1 '^model name' /proc/cpuinfo
+          grep -qE '^vendor_id[[:space:]]*: GenuineIntel$' /proc/cpuinfo || { echo "::error::no Intel processor this time: when the run has ended, choose \"Re-run failed jobs\""; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -141,8 +148,8 @@ jobs:
         run: |
           image=$(sed -nE 's/^FROM (python:[^ ]+)$/\1/p' models/Dockerfile)
           docker run --rm -v "$PWD:/w" -w /w "$image" ctranslate2/compare.sh
-      # Named by the processor, so that a repeated part never takes the place of
-      # what an Intel run found.
+      # Named by the processor and the attempt, so that a repeated part never takes
+      # the place of what another one found.
       # compare.py stops by itself after eight minutes, so there is a report even then.
       - name: The report
         id: report
@@ -154,10 +161,11 @@ jobs:
           cat results/report.md >> "$GITHUB_STEP_SUMMARY"
           cpu=$(jq -r 'if .intel then "intel" else "other" end' results/run.json)
           mkdir compared
-          cp results/run.json "compared/$ARCH-$PART-$cpu.json"
-          cp results/report.md "compared/$ARCH-$PART-$cpu.md"
-          sort -k2 converted/MANIFEST.*.sha256 > "compared/$ARCH-$PART-$cpu.sha256"
-          echo "name=compared-$ARCH-$PART-$cpu" >> "$GITHUB_OUTPUT"
+          name=$ARCH-$PART-$cpu-$GITHUB_RUN_ATTEMPT
+          cp results/run.json "compared/$name.json"
+          cp results/report.md "compared/$name.md"
+          sort -k2 converted/MANIFEST.*.sha256 > "compared/$name.sha256"
+          echo "name=compared-$name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.report.outputs.name != '' }}
         with:
@@ -186,14 +194,19 @@ jobs:
           pattern: compared-*
           path: compared
           merge-multiple: true
+      - run: mkdir -p compared # there is none when no part has a result
       # Says it and does not judge: a difference is a finding for docs/container.md.
       - name: Is the conversion the same everywhere?
         run: |
           # The model into English is in every part: a second conversion that differs shows too.
-          sort -k2 compared/amd64-*.sha256 | uniq > amd64
-          sort -k2 compared/arm64-*.sha256 | uniq > arm64
-          if diff amd64 arm64 > difference; then
-            echo "Every converted file is the same on amd64 and arm64 ($(wc -l < amd64) files)." >> "$GITHUB_STEP_SUMMARY"
+          # Files that one platform does not have yet are not compared.
+          export LC_ALL=C
+          shopt -s nullglob
+          for arch in amd64 arm64; do cat /dev/null compared/"$arch"-*.sha256 | sort -k2b,2 -k1,1 | uniq > "$arch"; done
+          join -1 2 -2 2 amd64 arm64 > both
+          awk '$2 != $3' both > difference
+          if [[ ! -s difference ]]; then
+            echo "Every converted file found on both amd64 and arm64 is the same ($(wc -l < both) files)." >> "$GITHUB_STEP_SUMMARY"
           else
             { echo "The converted files differ:"; echo '```'; cat difference; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi

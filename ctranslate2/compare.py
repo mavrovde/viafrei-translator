@@ -18,8 +18,10 @@ model server's own loader (models/server.py: int8, one thread, beam 2). Models
 from German get the sentences; models from English get their translations into
 English by the FIRST build, the published wheel.
 
-`total` puts the parts together. Where a model was compared on several runners,
-those with Intel's processor count alone. It fails when a model is missing, or
+`total` puts the parts together, with the results of every attempt of a run.
+Where a model was compared on several runners, those with Intel's processor
+count alone, and of these the one with most differing lines: a good result never
+hides a bad one. It fails when a model is missing, or
 when a build that should do just what the wheel does (LIKE) gives more than
 <limit> other lines. It also fails when the parts did not all compare the same
 wheels: a workflow run again builds new ones, and an Intel result of the wheels
@@ -79,6 +81,10 @@ class NotFinished(Exception):
     """The time is over."""
 
 
+class Moody(ValueError):
+    """A build translated a sentence in two ways. Repeating the run does not make that good."""
+
+
 def extra(name: str) -> bool:
     """Whether this is a build run in another way, which is not judged."""
     return name.endswith((NATIVE, AGAIN))
@@ -89,13 +95,15 @@ def reference(name: str) -> str:
     return FIRST + NATIVE if name.endswith(NATIVE) and name != FIRST + NATIVE else FIRST
 
 
-def processor() -> str:
+def processor(path: str = "/proc/cpuinfo") -> tuple[str, bool]:
+    """Its name, and whether it is Intel's. The vendor's id says that, as it does for CTranslate2 itself; the name is
+    written "Intel(R)" on one model and "INTEL(R)" on another."""
     try:
-        with open("/proc/cpuinfo", encoding="utf-8") as fh:
-            names = [line.partition(":")[2].strip() for line in fh if line.startswith("model name")]
-        return names[0] if names else platform.machine()
+        with open(path, encoding="utf-8") as fh:
+            fields = {key.strip(): value.strip() for key, _, value in reversed([line.partition(":") for line in fh])}
     except OSError:
-        return platform.machine()
+        fields = {}
+    return fields.get("model name", platform.machine()), fields.get("vendor_id") == "GenuineIntel"
 
 
 def every_model() -> dict:
@@ -185,7 +193,7 @@ def ask_all(builds: list, model: str, asked: list[str]) -> tuple[dict, dict]:
             if r == 0:
                 texts[b.name].append(a["text"])
             elif texts[b.name][i] != a["text"]:
-                raise ValueError(f"{b.name}: {model} translates {asked[i]!r} differently the second time")
+                raise Moody(f"{b.name}: {model} translates {asked[i]!r} differently the second time")
         if r == 0:
             show_differing(model, asked[i], texts, i)
         if (n + 1) % STEP == 0:
@@ -286,6 +294,7 @@ def total(runs: list[dict]) -> dict:
     out["wheels"] = {arch: {n: sorted({r["wheels"].get(n, "") for r in runs if r["arch"] == arch})
                             for n in sorted({n for r in runs if r["arch"] == arch for n in r["builds"] if n in PYTHON} - {FIRST})} for arch in LIKE}
     out["speeds"] = speeds
+    out["moody"] = sorted({f"{r['arch']}: {r['fault']}" for r in runs if r.get("moody")})
     for (arch, model), found in sorted(seen.items()):
         intel = any(i for i, _ in found)
         counted = [m for i, m in found if i == intel]
@@ -332,7 +341,7 @@ def other_wheels(t: dict, variant: str, where: str) -> list[str]:
 
 def judge(t: dict, variant: str, limit: int, models) -> list[str]:
     """Why the variant must not be published; empty when it may."""
-    out = missing(t, models) + mixed(t)
+    out = missing(t, models) + mixed(t) + t["moody"]
     out += [f"amd64: {m} was not compared on an Intel processor" for m, x in t["amd64"].items() if not x["intel"]]
     return out + too_many(t, "amd64", variant, limit) + too_many(t, "arm64", LIKE["arm64"], limit)
 
@@ -384,8 +393,8 @@ def read(path: str) -> dict:
         return json.load(fh)
 
 
-def within(seconds: int, builds: list, sentences: list[str], models: dict) -> tuple[dict, str]:
-    """The comparison as far as it came, and what ended it early; the alarm also ends the wait for a build that hangs."""
+def within(seconds: int, builds: list, sentences: list[str], models: dict) -> tuple[dict, str, bool]:
+    """The comparison as far as it came, what ended it early, and whether that was a build that is Moody; the alarm also ends the wait for a build that hangs."""
     def over(*_) -> None:
         raise NotFinished(f"the {seconds} seconds were over")
     done: dict = {}
@@ -394,10 +403,10 @@ def within(seconds: int, builds: list, sentences: list[str], models: dict) -> tu
     try:
         compare(builds, sentences, models, done)
     except (NotFinished, ValueError, RuntimeError, OSError) as e:
-        return done, str(e)
+        return done, str(e), isinstance(e, Moody)
     finally:
         signal.alarm(0)
-    return done, ""
+    return done, "", False
 
 
 def main_run(args: list[str]) -> int:
@@ -407,17 +416,17 @@ def main_run(args: list[str]) -> int:
     builds = [Build(FIRST), *(Build(name, wheel) for name, wheel in ours), Build(FIRST + AGAIN)]
     if platform.machine() == "x86_64":  # arm64 has one instruction set here
         builds += [Build(name + NATIVE) for name in (FIRST, *(name for name, _ in ours))]
-    done, fault = within(BUDGET_S, builds, read(SENTENCES), every_model())
+    done, fault, moody = within(BUDGET_S, builds, read(SENTENCES), every_model())
     for b in builds:
         b.end()
     if fault:
         tell(f"NOT FINISHED: {fault}")
-    cpu = processor()
+    cpu, intel = processor()
     with open(RUN, "w", encoding="utf-8") as fh:
-        json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": "Intel" in cpu,
+        json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": intel,
                    "builds": {b.name: b.version for b in builds},
                    "wheels": {b.name: b.wheel for b in builds if b.wheel},
-                   "fault": fault, "unfinished": sorted(set(every_model()) - set(done)), "models": done}, fh, ensure_ascii=False)
+                   "fault": fault, "moody": moody, "unfinished": sorted(set(every_model()) - set(done)), "models": done}, fh, ensure_ascii=False)
     return 1 if fault else 0
 
 
@@ -428,7 +437,7 @@ def main_report() -> int:
 
 def main_total(limit: int) -> int:
     t = total([read(p) for p in sorted(glob.glob(os.path.join(COMPARED, "*.json")))])
-    wrong = missing(t, every_model()) + mixed(t)
+    wrong = missing(t, every_model()) + mixed(t) + t["moody"]
     for arch, name in LIKE.items():
         wrong += too_many(t, arch, name, limit)
     with open(TOTAL, "w", encoding="utf-8") as fh:

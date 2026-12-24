@@ -181,11 +181,31 @@ class Compare(unittest.TestCase):
                 return super().ask(model, text)
         for last, why in ((Slow("mkl", []), "the 1 seconds were over"), (Fake("mkl", [], moody=True), "differently the second time")):
             with contextlib.redirect_stderr(io.StringIO()):
-                done, fault = compare.within(1, [Fake("published", []), last], ["a"], MODELS)
+                done, fault, moody = compare.within(1, [Fake("published", []), last], ["a"], MODELS)
             self.assertIn(why, fault)
+            self.assertEqual(moody, not isinstance(last, Slow))
             self.assertEqual(list(done), ["opus-mt-de-en"] if isinstance(last, Slow) else [])
         run = {**a_run(), "fault": "the time was over", "unfinished": ["opus-mt-x"]}
         self.assertIn("NOT FINISHED: the time was over. Without a result: opus-mt-x.", compare.report(run))
+
+    def test_the_vendor_says_whose_processor_it_is(self) -> None:
+        for vendor, name, intel in (("GenuineIntel", "INTEL(R) XEON(R) X", True), ("GenuineIntel", "Intel(R) Xeon(R) X", True),
+                                    ("AuthenticAMD", "AMD EPYC, no Intel", False)):
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as fh:
+                fh.write(f"processor\t: 0\nvendor_id\t: {vendor}\nmodel name\t: {name}\nflags\t\t: avx2\n\n" * 2)
+                fh.flush()
+                self.assertEqual(compare.processor(fh.name), (name, intel))
+        self.assertEqual(compare.processor("/nowhere"), (compare.platform.machine(), False))
+
+    def test_a_repeated_part_hides_nothing(self) -> None:
+        bad, good = a_run(change="de-en"), a_run()
+        for runs in ([bad, good], [good, bad], [a_run(intel=False), bad, good]):
+            self.assertEqual(compare.total(runs)["amd64"]["opus-mt-de-en"]["differing"]["onednn"], 2)
+        moody = {**a_run(models={}), "fault": "mkl: two answers", "moody": True}
+        t = compare.total([moody, good, a_run("arm64", False)])
+        self.assertEqual(compare.judge(t, "mkl", 0, MODELS), ["amd64: mkl: two answers"])
+        late = {**a_run(models={"opus-mt-de-en": {"src": "de"}}), "fault": "the time was over", "moody": False}
+        self.assertEqual(compare.judge(compare.total([late, good, a_run("arm64", False)]), "mkl", 0, MODELS), [])
 
     def test_a_line_that_differs_is_shown_when_it_comes(self) -> None:
         shown = io.StringIO()

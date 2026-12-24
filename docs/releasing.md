@@ -76,9 +76,16 @@ gh api -X DELETE "$package/$id"
 The models image is to take CTranslate2 from a release of its own in this repository (`ctranslate2-4.5.0-1`), built without CUDA.
 
 1. Start the workflow "CTranslate2" on `main`. It builds the wheels and compares them with the published one, in parts.
-2. Its last job shows per model whether an Intel processor compared it. The published wheel uses Intel MKL
-   on Intel's processors alone and oneDNN on others, so repeat the parts that had none:
-   "Re-run job" on that part alone. What an Intel run found stays when the part is repeated.
+2. The published wheel uses Intel MKL on Intel's processors alone, so in a run started by hand each part for amd64 needs one. A
+   part that got another processor is red within seconds. When the run has ended, choose "Re-run failed jobs", again and again
+   until all are green: that keeps the wheels, and every result found so far. About one runner in five was Intel's.
+
+   ```sh
+   gh run rerun "$run" --failed && gh run watch "$run"
+   ```
+
+   The last job adds up the results of all attempts. For each model the Intel runs alone count, and of several the one with most
+   differing lines. Look at a part that is red for another reason before you repeat it.
    Do not use "Re-run all jobs": it builds new wheels, and the last job refuses results about different wheels. Start a new run.
 3. Start "Publish CTranslate2" with the number of that run, the variant for amd64 and how many lines may differ from the published
    wheel (0). It refuses a run that is red, that misses a model or an Intel run, or whose source is not that of `main`,
