@@ -136,8 +136,18 @@ class Compare(unittest.TestCase):
         self.assertEqual({len(t) for t in got["opus-mt-de-pl"]["ms"].values()}, {3 * compare.ROUNDS})
 
     def test_a_build_that_changes_its_mind_is_no_comparison(self) -> None:
-        with self.assertRaises(ValueError):
-            compare.compare([Fake("published", []), Fake("mkl", [], moody=True)], ["a"], MODELS)
+        builds = [Fake("published", []), Fake("mkl", [], moody=True)]
+        with self.assertRaisesRegex(ValueError, "differently the second time"):
+            compare.compare(builds, ["a"], MODELS)
+
+    def test_a_build_that_did_not_answer_every_sentence_is_no_comparison(self) -> None:
+        for name in ("published", "onednn"):
+            run = a_run()
+            run["models"]["opus-mt-de-pl"]["out"][name].pop()
+            with self.assertRaisesRegex(ValueError, "onednn did not answer every sentence" if name == "onednn" else "did not answer every sentence"):
+                compare.report(run)
+            with self.assertRaisesRegex(ValueError, "did not answer every sentence"):
+                compare.total([run])
 
     def test_the_report_shows_every_line_that_differs(self) -> None:
         got = compare.report(a_run(change="de-en"))

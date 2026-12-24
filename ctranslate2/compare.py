@@ -7,7 +7,7 @@
 
 It takes no path. In the repository `run` reads converted/ (the models) and
 writes results/run.json, which `report` reads; the builds are the ones
-compare.sh installs, each in /tmp/<name>. `total` reads the results in compared/
+compare.sh installs, each in /opt/builds/<name>. `total` reads the results in compared/
 and writes total/total.json. `judge` reads found/, where the workflow that
 publishes puts total.json and the wheels.
 
@@ -50,7 +50,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CONVERTED, RUN = os.path.join(ROOT, "converted"), os.path.join(ROOT, "results", "run.json")
 SENTENCES = os.path.join(ROOT, "test", "parity", "answers", "sentences.json")
 COMPARED, TOTAL, FOUND = os.path.join(ROOT, "compared"), os.path.join(ROOT, "total", "total.json"), os.path.join(ROOT, "found")
-PYTHON = {name: f"/tmp/{name}/bin/python" for name in ("published", "mkl", "onednn", "ruy")}  # noqa: S108 — compare.sh's, in its container
+PYTHON = {name: f"/opt/builds/{name}/bin/python" for name in ("published", "mkl", "onednn", "ruy")}
 INTO_ENGLISH = "opus-mt-de-en"
 FIRST = "published"
 FORCED = {"CT2_FORCE_CPU_ISA": "AVX2", "ONEDNN_MAX_CPU_ISA": "AVX2", "MKL_ENABLE_INSTRUCTIONS": "AVX2"}
@@ -63,8 +63,8 @@ ROUNDS = 2
 def processor() -> str:
     try:
         with open("/proc/cpuinfo", encoding="utf-8") as fh:
-            m = re.search(r"^model name\s*:\s*(.+)$", fh.read(), re.MULTILINE)
-        return m.group(1) if m else platform.machine()
+            names = [line.partition(":")[2].strip() for line in fh if line.startswith("model name")]
+        return names[0] if names else platform.machine()
     except OSError:
         return platform.machine()
 
@@ -131,25 +131,31 @@ class Build:
 
 
 # --- the comparison ------------------------------------------------------
+def ask_all(builds: list, model: str, asked: list[str]) -> tuple[dict, dict]:
+    """Every sentence to every build in turn, ROUNDS times: the answers and the times."""
+    texts, times = {b.name: [] for b in builds}, {b.name: [] for b in builds}
+    for n in range(ROUNDS * len(asked)):
+        r, i = divmod(n, len(asked))
+        turn = (i + r) % len(builds)
+        for b in builds[turn:] + builds[:turn]:
+            a = b.ask(text=asked[i])
+            times[b.name].append(a["ms"])
+            if r == 0:
+                texts[b.name].append(a["text"])
+            elif texts[b.name][i] != a["text"]:
+                raise ValueError(f"{b.name}: {model} translates {asked[i]!r} differently the second time")
+    return texts, times
+
+
 def compare(builds: list, sentences: list[str], models: dict) -> dict:
     """What each build answers, and the time of each answer. The first of the builds sets the English sentences."""
     out: dict = {}
     for model in sorted(models, key=lambda n: (n != INTO_ENGLISH, n)):
         asked = sentences if models[model]["src"] == "de" else out[INTO_ENGLISH]["out"][builds[0].name]
-        texts, times = {b.name: [] for b in builds}, {b.name: [] for b in builds}
         for b in builds:
             b.ask(model=model)
             b.ask(text=asked[0])  # the first call also fills caches
-        for r in range(ROUNDS):
-            for i, text in enumerate(asked):
-                turn = (i + r) % len(builds)
-                for b in builds[turn:] + builds[:turn]:
-                    a = b.ask(text=text)
-                    times[b.name].append(a["ms"])
-                    if r == 0:
-                        texts[b.name].append(a["text"])
-                    elif texts[b.name][i] != a["text"]:
-                        raise ValueError(f"{b.name}: {model} translates {text!r} differently the second time")
+        texts, times = ask_all(builds, model, asked)
         out[model] = {"asked": asked, "out": texts, "ms": times}
         print(f"{model}: " + ", ".join(f"{n} {statistics.median(t):.0f} ms" for n, t in times.items()), file=sys.stderr, flush=True)
     return out
@@ -260,7 +266,7 @@ def total_report(t: dict, wrong: list[str]) -> str:
 
 
 def limit_of(text: str) -> int:
-    if not re.fullmatch(r"[0-9]{1,4}", text):
+    if not re.fullmatch(r"\d{1,4}", text, re.ASCII):
         raise SystemExit(f"compare: {text!r} is no limit")
     return int(text)
 
@@ -270,43 +276,56 @@ def read(path: str) -> dict:
         return json.load(fh)
 
 
+def main_run(args: list[str]) -> int:
+    ours = [a.partition("=")[::2] for a in args]
+    if any(name not in PYTHON or name == FIRST for name, _ in ours):
+        raise SystemExit(f"compare: the builds are {', '.join(n for n in PYTHON if n != FIRST)}")
+    builds = [Build(FIRST), *(Build(name, wheel) for name, wheel in ours)]
+    done = compare(builds, read(SENTENCES), every_model())
+    for b in builds:
+        b.end()
+    cpu = processor()
+    with open(RUN, "w", encoding="utf-8") as fh:
+        json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": "Intel" in cpu,
+                   "builds": {b.name: b.version for b in builds},
+                   "wheels": {b.name: b.wheel for b in builds if b.name != FIRST}, "models": done}, fh, ensure_ascii=False)
+    return 0
+
+
+def main_report() -> int:
+    print(report(read(RUN)))
+    return 0
+
+
+def main_total(limit: int) -> int:
+    t = total([read(p) for p in sorted(glob.glob(os.path.join(COMPARED, "*.json")))])
+    wrong = missing(t, every_model()) + mixed(t)
+    for arch, name in LIKE.items():
+        wrong += too_many(t, arch, name, limit)
+    with open(TOTAL, "w", encoding="utf-8") as fh:
+        json.dump(t, fh, indent=1)
+    print(total_report(t, wrong))
+    return 1 if wrong else 0
+
+
+def main_judge(variant: str, limit: int) -> int:
+    t = read(os.path.join(FOUND, "total.json"))
+    wrong = judge(t, variant, limit, every_model()) + other_wheels(t, variant, FOUND)
+    for w in wrong:
+        print(f"✗ {w}", file=sys.stderr)
+    return 1 if wrong else 0
+
+
 def main(argv: list[str]) -> int:
     what, args = (argv[1], argv[2:]) if len(argv) > 1 else ("", [])
-    if what == "worker" and not args:
-        return worker()
     if what == "run" and args:
-        ours = [a.partition("=")[::2] for a in args]
-        if any(name not in PYTHON or name == FIRST for name, _ in ours):
-            raise SystemExit(f"compare: the builds are {', '.join(n for n in PYTHON if n != FIRST)}")
-        builds = [Build(FIRST), *(Build(name, wheel) for name, wheel in ours)]
-        done = compare(builds, read(SENTENCES), every_model())
-        for b in builds:
-            b.end()
-        cpu = processor()
-        with open(RUN, "w", encoding="utf-8") as fh:
-            json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": "Intel" in cpu,
-                       "builds": {b.name: b.version for b in builds},
-                       "wheels": {b.name: b.wheel for b in builds if b.name != FIRST}, "models": done}, fh, ensure_ascii=False)
-        return 0
-    if what == "report" and not args:
-        print(report(read(RUN)))
-        return 0
+        return main_run(args)
     if what == "total" and len(args) == 1:
-        t = total([read(p) for p in sorted(glob.glob(os.path.join(COMPARED, "*.json")))])
-        limit = limit_of(args[0])
-        wrong = missing(t, every_model()) + mixed(t)
-        for arch, name in LIKE.items():
-            wrong += too_many(t, arch, name, limit)
-        with open(TOTAL, "w", encoding="utf-8") as fh:
-            json.dump(t, fh, indent=1)
-        print(total_report(t, wrong))
-        return 1 if wrong else 0
+        return main_total(limit_of(args[0]))
     if what == "judge" and len(args) == 2 and args[0] in ("onednn", "mkl"):
-        t = read(os.path.join(FOUND, "total.json"))
-        wrong = judge(t, args[0], limit_of(args[1]), every_model()) + other_wheels(t, args[0], FOUND)
-        for w in wrong:
-            print(f"✗ {w}", file=sys.stderr)
-        return 1 if wrong else 0
+        return main_judge(args[0], limit_of(args[1]))
+    if what in ("worker", "report") and not args:
+        return worker() if what == "worker" else main_report()
     print(__doc__, file=sys.stderr)
     return 2
 

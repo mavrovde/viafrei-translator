@@ -53,18 +53,25 @@ def cuda_runtime(packages) -> str | None:
     return None
 
 
+def texts_of(dist, name: str, texts: str) -> tuple[dict[str, str], list[str]]:
+    """Where each text of a package lies, by the place it gets; and the texts of WITHOUT that are not there."""
+    found = {str(f): str(dist.locate_file(f)) for f in dist.files or [] if TEXT.search(str(f))}
+    absent = []
+    for i, text in enumerate(WITHOUT.get(name, [])):
+        at = os.path.join(texts, text)
+        if not os.path.isfile(at):
+            absent.append(f"{name} ({text})")
+        found[f"{name}.dist-info/LICENSE" + (f"-{os.path.basename(text)}" if i else "")] = at
+    return {f: at for f, at in found.items() if os.path.isfile(at)}, absent
+
+
 def collect(packages, texts: str, out: str) -> list[str]:
     """Copy each package's texts to out/<name>/; the names of those that have none."""
     missing = []
     for dist in packages:
         name = dist.metadata["Name"].lower()
-        found = {str(f): str(dist.locate_file(f)) for f in dist.files or [] if TEXT.search(str(f))}
-        for i, text in enumerate(WITHOUT.get(name, [])):
-            at = os.path.join(texts, text)
-            if not os.path.isfile(at):
-                missing.append(f"{name} ({text})")
-            found[f"{name}.dist-info/LICENSE" + (f"-{os.path.basename(text)}" if i else "")] = at
-        found = {f: at for f, at in found.items() if os.path.isfile(at)}
+        found, absent = texts_of(dist, name, texts)
+        missing += absent
         if not any(OWN.search(f) for f in found):
             missing.append(name)
             continue

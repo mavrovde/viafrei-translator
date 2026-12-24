@@ -95,16 +95,22 @@ def part_of(names: list[str], part: str) -> list[str]:
     return sorted(names)[int(n) - 1::int(m)]
 
 
-def check(models: dict, out_dir: str) -> None:
-    """Refuse a directory that is not every pinned model, converted; write its one MANIFEST.sha256."""
-    parts = sorted(glob.glob(os.path.join(out_dir, "MANIFEST.*.sha256")))
+def lists(paths: list[str]) -> dict[str, str]:
+    """The checksum of every file the parts' lists name."""
     listed: dict[str, str] = {}
-    for p in parts:
+    for p in paths:
         with open(p, encoding="utf-8") as fh:
             for line in fh.read().splitlines():
                 sha, _, name = line.partition("  ")
                 if listed.setdefault(name, sha) != sha:
                     raise VerifyError(f"{name}: two parts give two checksums")
+    return listed
+
+
+def check(models: dict, out_dir: str) -> None:
+    """Refuse a directory that is not every pinned model, converted; write its one MANIFEST.sha256."""
+    parts = sorted(glob.glob(os.path.join(out_dir, "MANIFEST.*.sha256")))
+    listed = lists(parts)
     for name, _, f, spec in plan(models):
         sha = listed.get(f"source/{name}/{f}")
         if sha != spec["sha256"]:

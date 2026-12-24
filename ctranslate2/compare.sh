@@ -11,14 +11,14 @@ set -euo pipefail
 mkdir -p results
 builds=()
 install() { # name, and the wheel to put in the published one's place
-  python -m venv "/tmp/$1"
-  "/tmp/$1/bin/pip" install -q --require-hashes --only-binary :all: -r ctranslate2/published.txt
-  local sum=
-  if [[ -n ${2:-} ]]; then
-    "/tmp/$1/bin/pip" install -q --no-deps --force-reinstall "$2"
-    sum=$(sha256sum "$2" | cut -d' ' -f1)
-  fi
-  [[ -z $sum ]] || builds+=("$1=$sum") # the result names the wheel it is about
+  local name=$1 wheel=${2:-} sum=
+  local python="/opt/builds/$name/bin/python"
+  python -m venv "/opt/builds/$name"
+  "$python" -m pip install -q --require-hashes --only-binary :all: -r ctranslate2/published.txt
+  [[ -n $wheel ]] || return 0
+  "$python" -m pip install -q --no-deps --force-reinstall "$wheel"
+  sum=$(sha256sum "$wheel" | cut -d' ' -f1)
+  builds+=("$name=$sum") # the result names the wheel it is about
 }
 install published
 if [[ $(uname -m) == x86_64 ]]; then variants=(mkl onednn); else variants=(ruy); fi

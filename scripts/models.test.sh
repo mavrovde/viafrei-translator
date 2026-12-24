@@ -58,7 +58,7 @@ grep -qE '^FROM python:[0-9.]+-slim-bookworm@sha256:[0-9a-f]{64}' "$SRC/Dockerfi
 grep -qE '^USER translator$' "$SRC/Dockerfile"; check "the service does not run as root" $?
 grep -qE '^RUN python /tmp/licences\.py ' "$SRC/Dockerfile" && grep -qE '^ARG RELEASE=$' "$SRC/Dockerfile" && grep -qE '^ +RELEASE=1$' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
 [ "$(grep -E 'pip install' "$SRC/Dockerfile" | grep -cvF 'pip install --no-index --no-deps --force-reinstall "$1"')" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes, and else only a wheel given to the build" $?
-tools="$(python3 -I -B "$ROOT/ctranslate2/test_tools.py" 2>&1)" && grep -qx 'OK' <<< "$tools" && grep -qE '^Ran 15 tests' <<< "$tools"; check "the tests of ctranslate2's check and comparison (15 ran)" $?
+tools="$(python3 -I -B "$ROOT/ctranslate2/test_tools.py" 2>&1)" && grep -qx 'OK' <<< "$tools" && grep -qE '^Ran 16 tests' <<< "$tools"; check "the tests of ctranslate2's check and comparison (16 ran)" $?
 images="$(python3 -I -B "$HERE/compare_images.test.py" 2>&1)" && grep -qx 'OK' <<< "$images" && grep -qE '^Ran 6 tests' <<< "$images"; check "the tests of the comparison of two images (6 ran)" $?
 guard="$(python3 -I -B "$HERE/no_model_uploads.test.py" 2>&1)" && grep -qx 'OK' <<< "$guard"; check "the tests of the check on uploads" $?
 python3 -I -B "$HERE/no_model_uploads.py" > /dev/null; check "no workflow uploads what can hold a model" $?

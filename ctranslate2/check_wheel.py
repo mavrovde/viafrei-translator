@@ -79,7 +79,7 @@ def needed(content: bytes) -> list[str]:
         fh.write(content)
         fh.flush()
         out = subprocess.run(["readelf", "-d", fh.name], capture_output=True, text=True, check=True).stdout
-    return re.findall(r"\(NEEDED\).*\[(.+)\]", out)
+    return [line.split("[", 1)[1].split("]", 1)[0] for line in out.splitlines() if "(NEEDED)" in line]
 
 
 def libraries(link: str) -> list[str]:
@@ -92,7 +92,7 @@ def libraries(link: str) -> list[str]:
         elif w.startswith("-l"):
             out.append(w)
         elif w.startswith("-"):
-            out += re.findall(r"[^/,=]+\.a\b", w)
+            out += [n for n in re.split("[/,=]", w) if n.endswith(".a")]
         elif not w.endswith(".o"):
             out.append(w.rsplit("/", 1)[-1])
     return out

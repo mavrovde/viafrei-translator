@@ -64,7 +64,7 @@ func TestTheSentencesOfTheRecordedTexts(t *testing.T) {
 	}
 	const file = "../../../test/parity/answers/sentences.json"
 	if os.Getenv("UPDATE_SENTENCES") != "" {
-		if err := os.WriteFile(file, got.Bytes(), 0o644); err != nil { //nolint:gosec // a file of the repository
+		if err := os.WriteFile(file, got.Bytes(), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}

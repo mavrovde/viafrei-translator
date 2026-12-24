@@ -20,24 +20,35 @@
 # manylinux2014 is no longer kept up. A compiler may order float operations in
 # another way, so a line that differs from the wheel can come from here alone.
 
+ARG VARIANT=onednn
 FROM quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7 AS base-amd64
 FROM quay.io/pypa/manylinux_2_28_aarch64:2026.12.19-1@sha256:1f465d74b21124b939ef162897c89b92d97d287e3e82480618edd5a9ae5126a6 AS base-arm64
 
-# The libraries below CTranslate2: they change seldom and take long, so they are
-# a stage that the workflow keeps in its cache.
-FROM base-${TARGETARCH} AS backend
-ARG VARIANT
+FROM base-${TARGETARCH} AS tools
 ENV PATH=/opt/python/cp311-cp311/bin:$PATH PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
-COPY requirements.txt mkl.txt fetch.sh backend.sh ./
+COPY requirements.txt fetch.sh backend.sh ./
 RUN pip install --require-hashes --only-binary :all: -r requirements.txt
-RUN ./backend.sh "$VARIANT"
 
-FROM backend AS wheel
+# The libraries below CTranslate2. oneDNN takes more than ten minutes, changes
+# seldom and is in both variants for amd64, so it is a stage of its own that the
+# workflow builds once and keeps in its cache.
+FROM tools AS libraries-onednn
+RUN ./backend.sh onednn
+
+FROM libraries-onednn AS libraries-mkl
+COPY mkl.txt ./
+RUN ./backend.sh mkl
+
+FROM tools AS libraries-ruy
+RUN ./backend.sh ruy
+
+FROM libraries-${VARIANT} AS wheel
 ARG VARIANT
 COPY build.sh check_wheel.py ./
 COPY texts texts
 RUN ./build.sh "$VARIANT"
 
 FROM scratch
+USER 65534:65534
 COPY --from=wheel /out /

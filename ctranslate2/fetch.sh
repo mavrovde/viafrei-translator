@@ -5,7 +5,8 @@
 #
 # Git checks the content against the commit's id, so the id is the checksum.
 set -euo pipefail
-git init -q "$3"
-git -C "$3" fetch -q --depth 1 "$1" "$2"
-git -C "$3" checkout -q FETCH_HEAD
-[[ $(git -C "$3" rev-parse HEAD) == "$2" ]] || { echo "fetch: $1 gave another commit than $2" >&2; exit 1; }
+url=$1 commit=$2 directory=$3
+git init -q "$directory"
+git -C "$directory" fetch -q --depth 1 "$url" "$commit"
+git -C "$directory" checkout -q FETCH_HEAD
+[[ $(git -C "$directory" rev-parse HEAD) == "$commit" ]] || { echo "fetch: $url gave another commit than $commit" >&2; exit 1; }

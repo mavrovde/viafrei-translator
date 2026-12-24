@@ -9,13 +9,15 @@ variant=${1:?usage: build.sh onednn|mkl|ruy}
 build=1
 export SOURCE_DATE_EPOCH=1731000000
 text() { # name, file, name of the text
-  mkdir -p "/licences/$1"
-  install -m 0644 "$2" "/licences/$1/$3"
+  local name=$1 file=$2 as=$3
+  mkdir -p "/licences/$name"
+  install -m 0644 "$file" "/licences/$name/$as"
 }
 submodule() { # directory of the parent, path, url, commit: the commit must be the one the parent names
-  [[ $(git -C "$1" ls-tree HEAD "$2" | awk '{print $3}') == "$4" ]] || { echo "build: $1 names another commit for $2" >&2; exit 1; }
-  rm -rf "${1:?}/$2"
-  ./fetch.sh "$3" "$4" "$1/$2"
+  local parent=$1 path=$2 url=$3 commit=$4
+  [[ $(git -C "$parent" ls-tree HEAD "$path" | awk '{print $3}') == "$commit" ]] || { echo "build: $parent names another commit for $path" >&2; exit 1; }
+  rm -rf "${parent:?}/$path"
+  ./fetch.sh "$url" "$commit" "$parent/$path"
 }
 
 # v4.5.0
@@ -38,7 +40,10 @@ for f in texts/adapted/*; do text adapted "$f" "${f##*/}"; done
 
 flags=(-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/ctranslate2 -DBUILD_CLI=OFF -DOPENMP_RUNTIME=COMP
   -DWITH_CUDA=OFF -DWITH_CUDNN=OFF -DWITH_TENSOR_PARALLEL=OFF -DWITH_FLASH_ATTN=OFF)
-header() { sed '/\*\//q' "CTranslate2/third_party/$1"; } # its first comment is its licence
+header() { # a file of third_party: its licence is in the comments before its first line of code
+  local file=$1
+  sed '/^#/,$d' "CTranslate2/third_party/$file"
+}
 if [[ $variant == ruy ]]; then
   submodule CTranslate2 third_party/ruy https://github.com/google/ruy 363f252289fb7a1fba1703d99196524698cb884d
   submodule CTranslate2/third_party/ruy third_party/cpuinfo https://github.com/pytorch/cpuinfo 082deffc80ce517f81dc2f3aebe6ba671fcd09c9
@@ -58,7 +63,7 @@ else
     flags+=(-DWITH_MKL=OFF)
   fi
 fi
-grep -qi 'copyright' mathfun.txt || { echo "build: the maths headers name no licence" >&2; exit 1; }
+grep -qi 'copyright' mathfun.txt && grep -q 'Permission is' mathfun.txt || { echo "build: the maths headers name no licence" >&2; exit 1; }
 text mathfun mathfun.txt LICENSE
 
 cmake -S CTranslate2 -B CTranslate2/build "${flags[@]}"

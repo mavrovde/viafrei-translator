@@ -25,7 +25,11 @@ for image in "$old" "$new"; do
 done
 start viafrei-compare-old "$old"
 start viafrei-compare-new "$new"
-version() { docker exec "$1" python -c 'import ctranslate2; print(ctranslate2.__version__)'; }
-ABOUT="CTranslate2 $(version viafrei-compare-old) (old) and $(version viafrei-compare-new) (new), linux/$host, one CPU each."
+version() {
+  local container=$1
+  docker exec "$container" python -c 'import ctranslate2; print(ctranslate2.__version__)'
+}
+processor=$(docker exec viafrei-compare-old sed -n '/^model name/{s/.*: //p;q;}' /proc/cpuinfo)
+ABOUT="CTranslate2 $(version viafrei-compare-old) (old) and $(version viafrei-compare-new) (new), linux/$host, one CPU each, on ${processor:-an unnamed processor}."
 export ABOUT
 python3 scripts/compare_images.py

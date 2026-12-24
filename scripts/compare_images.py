@@ -79,18 +79,26 @@ class Image:
         return {"mib": int(read("/proc/1/status")["VmHWM"]) / 1024, "killed": int(read("/sys/fs/cgroup/memory.events")["oom_kill"])}
 
 
+def ask_all(images: list, model: str, asked: list[str], first: str) -> dict:
+    """Every text to every image, the order changing each time; `first` goes before and is not counted."""
+    for i in images:
+        i.ask(model, first)  # loads the model, and fills caches
+    got: dict = {i.name: [] for i in images}
+    for n, text in enumerate(asked):
+        for i in images if n % 2 == 0 else images[::-1]:
+            got[i.name].append(i.ask(model, text))
+    return got
+
+
 def compare(images: list, sentences: list[str], models: dict) -> dict:
     """What each image answers per model; the first of the images sets the English sentences."""
     out: dict = {}
     for model in sorted(models, key=lambda n: (n != INTO_ENGLISH, n)):
-        asked = sentences if models[model]["src"] == "de" else [a["text"] or "" for a in out[INTO_ENGLISH]["got"][images[0].name]]
-        got: dict = {i.name: [] for i in images}
-        for i in images:
-            i.ask(model, "Hallo." if models[model]["src"] == "de" else "Hello.")  # loads it, and fills caches
-        for n, text in enumerate(asked):
-            for i in images if n % 2 == 0 else images[::-1]:
-                got[i.name].append(i.ask(model, text))
-        out[model] = {"asked": asked, "got": got}
+        if models[model]["src"] == "de":
+            asked, first = sentences, "Hallo."
+        else:
+            asked, first = [a["text"] or "" for a in out[INTO_ENGLISH]["got"][images[0].name]], "Hello."
+        out[model] = {"asked": asked, "got": ask_all(images, model, asked, first)}
         print(f"{model}: {len(asked)} texts", file=sys.stderr, flush=True)
     return out
 

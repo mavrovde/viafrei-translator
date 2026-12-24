@@ -53,10 +53,12 @@ COPY --from=part-5 / /
 COPY --from=part-6 / /
 COPY --from=part-7 / /
 
-# Empty: the image takes the CTranslate2 that requirements.txt names. To try a
+# No wheel: the image takes the CTranslate2 that requirements.txt names. To try a
 # wheel of ctranslate2/ before it is published, give its directory instead
-# (--build-context wheels=out).
+# (--build-context wheels=out); one that does not hold just that wheel stops the
+# build.
 FROM scratch AS wheels
+COPY models.json /none
 
 FROM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
@@ -64,8 +66,11 @@ COPY requirements.txt /tmp/
 COPY --from=wheels / /tmp/wheels/
 # No installer stays: the server needs none, and each is a package more to watch.
 RUN pip install --require-hashes --only-binary :all: -r /tmp/requirements.txt \
- && set -- /tmp/wheels/*.whl \
- && if [ -e "$1" ]; then [ $# -eq 1 ] && pip install --no-index --no-deps --force-reinstall "$1"; fi \
+ && if [ ! -e /tmp/wheels/none ]; then \
+      set -- /tmp/wheels/ctranslate2-*.whl; \
+      if [ "$#" -ne 1 ] || [ ! -e "$1" ]; then echo "wheels must hold one wheel of ctranslate2" >&2; exit 1; fi; \
+      pip install --no-index --no-deps --force-reinstall "$1"; \
+    fi \
  && pip uninstall -y setuptools wheel packaging pip \
  && rm -r /tmp/requirements.txt /tmp/wheels /usr/local/lib/python3.11/ensurepip \
  && useradd --system --uid 10031 --no-create-home translator

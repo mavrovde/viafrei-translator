@@ -1,6 +1,6 @@
 """Can a workflow hand the translation models to others?
 
-    python3 scripts/no_model_uploads.py [<directory of workflows>]
+    python3 scripts/no_model_uploads.py
 
 Only the service may reach the models, and their image is private; but what a
 workflow of this public repository uploads as an artifact, keeps in the cache or
@@ -33,6 +33,8 @@ KNOWN = {"actions/attest-build-provenance", "actions/checkout", "actions/depende
          "googleapis/release-please-action"}  # the last writes the changelog and a draft, no files
 # The build cache may keep the libraries below CTranslate2; those builds see no model.
 CACHED_CONTEXTS = {"ctranslate2"}
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 RELEASED = {
     'gh release create "$TAG" --draft --verify-tag --title "viafrei-translator $VERSION" --generate-notes > /dev/null',
     'gh release create "$RELEASE" --target "$SHA" --prerelease --latest=false --title "$RELEASE" --notes-file notes.md found/*.whl found/SHA256SUMS',
@@ -57,7 +59,7 @@ def steps(text: str) -> list[str]:
     lines = [x for x in text.split("\n") if not x.lstrip().startswith("#")]
     out: list[list[str]] = []
     for x in lines:
-        if re.match(r"^      - ", x):
+        if x.startswith("      - "):
             out.append([x])
         elif out and (x.startswith("       ") or not x.strip()):
             out[-1].append(x)
@@ -88,7 +90,7 @@ def plain(text: str) -> str:
 
 def jobs(text: str) -> list[str]:
     after = re.split(r"^jobs:.*$", plain(text), maxsplit=1, flags=re.MULTILINE)
-    return re.split(r"^  [\w-]+: *$", after[1], flags=re.MULTILINE)[1:] if len(after) == 2 else []
+    return re.split(r"^ {2}[\w-]+: *$", after[1], flags=re.MULTILINE)[1:] if len(after) == 2 else []
 
 
 def targets(job: str, name: str) -> set[str]:
@@ -100,26 +102,32 @@ def targets(job: str, name: str) -> set[str]:
     return {n.replace("${{ matrix.image }}", i) for n in names for i in (every("image", job.split("\n    steps:")[0]) if "matrix.image" in n else [""])}
 
 
+def built(job: str, step: str) -> list[str]:
+    """What is wrong with where docker/build-push-action puts an image."""
+    out = []
+    if value(step, "push") not in (None, ["false"]):
+        out.append("pushes with `push:`; the form is outputs with push-by-digest")
+    for x in [x for key in ("outputs", "output") for x in value(step, key) or []]:
+        m = PUSH.match(x)
+        names = targets(job, m.group(1)) if m else set()
+        if m and (not names or names - PRIVATE):
+            out.append(f"pushes to {', '.join(sorted(names)) or m.group(1)}, which is not one of the private packages")
+        elif not m and not NO_PUSH.match(x):
+            out.append(f"has an output that is not known: {x}")
+    return out
+
+
 def pushes(text: str) -> list[str]:
     """Every image goes to a private package."""
     out = []
     for job in jobs(text):
-        if re.search(r"^    [\"']?uses[\"']? *:", job, re.MULTILINE):
+        if re.search(r"^ {4}[\"']?uses[\"']? *:", job, re.MULTILINE):
             out.append("calls another workflow, which this check does not follow")
         for step in steps(job):
             if re.search(r"\b(IMAGE|REGISTRY)=", step):
                 out.append("sets IMAGE or REGISTRY anew in a step")
             if "docker/build-push-action@" in step:
-                to = [x for key in ("outputs", "output") for x in value(step, key) or []]
-                if value(step, "push") not in (None, ["false"]):
-                    out.append("pushes with `push:`; the form is outputs with push-by-digest")
-                for x in to:
-                    m = PUSH.match(x)
-                    names = targets(job, m.group(1)) if m else set()
-                    if m and (not names or names - PRIVATE):
-                        out.append(f"pushes to {', '.join(sorted(names)) or m.group(1)}, which is not one of the private packages")
-                    elif not m and not NO_PUSH.match(x):
-                        out.append(f"has an output that is not known: {x}")
+                out += built(job, step)
             else:
                 out += [f"pushes by hand: {x}" for x in by_hand(step) if x != TAGS or not tags_are_private(text, step)]
     return out
@@ -139,29 +147,42 @@ def tags_are_private(text: str, step: str) -> bool:
     at = [lines.index(x) if lines.count(x) == 1 else -1 for x in (*TAGS_FOR, TAGS)]
     others = [x for x in lines if re.search(r"\b(image|name|digest|args)\+?=", x) and x not in TAGS_FOR and x != "args=()"]
     return (-1 not in at and at == sorted(at) and not others
-            and re.findall(r"^ *REGISTRY: *(.*)$", text, re.MULTILINE) == ["ghcr.io/mavrovde"])
+            and re.findall(r"^ *REGISTRY: (.*)$", text, re.MULTILINE) == ["ghcr.io/mavrovde"])
+
+
+def used(step: str) -> list[str]:
+    """What is wrong with the action a step uses."""
+    uses = re.search(r"^ +(?:- )?uses: *[\"']?([^@\s\"']+)", step, re.MULTILINE)
+    action = uses.group(1) if uses else ""
+    if action == "actions/upload-artifact":
+        paths = value(step, "path")
+        if not paths:
+            return ["an artifact without a path that can be read"]
+        return [f"uploads {p}, which can hold a model" for p in paths if not FILE.match(p)]
+    if action and action not in KNOWN:
+        return [f"uses {action}, which is not on the list of known actions"]
+    return []
+
+
+def line_faults(line: str) -> list[str]:
+    out = []
+    if re.search(r"\bgh release (create|upload)\b", line) and re.sub(r"^\s*(run: *)?", "", line) not in RELEASED:
+        out.append(f"puts files into a release: {line.strip()}")
+    if (re.search(r"ACTIONS_(RUNTIME|CACHE|RESULTS)_|\bgh (gist|cache)\b|uploads\.github\.com", line)
+            or re.search(r"\b(curl|wget)\b", line) and re.search(r"-T|--upload-file|--data-binary|--post-file", re.split(r"\b(?:curl|wget)\b", line, maxsplit=1)[1])):
+        out.append(f"may upload by hand: {line.strip()}")
+    return out
 
 
 def faults(text: str) -> list[str]:
     out = pushes(text)
     found = steps(text)
     for step in found:
-        uses = re.search(r"^ +(?:- )?uses: *[\"']?([^@\s\"']+)", step, re.MULTILINE)
-        action = uses.group(1) if uses else ""
-        if action == "actions/upload-artifact":
-            paths = value(step, "path")
-            if not paths:
-                out.append("an artifact without a path that can be read")
-            out += [f"uploads {p}, which can hold a model" for p in paths or [] if not FILE.match(p)]
-        elif action and action not in KNOWN:
-            out.append(f"uses {action}, which is not on the list of known actions")
-        if re.search(r"cache-to|--cache-to", step) and (value(step, "context") or [""])[0] not in CACHED_CONTEXTS:
+        out += used(step)
+        if "cache-to" in step and (value(step, "context") or [""])[0] not in CACHED_CONTEXTS:
             out.append("keeps a build in the cache that is not CTranslate2's")
         for line in step.split("\n"):
-            if re.search(r"\bgh release (create|upload)\b", line) and re.sub(r"^\s*(run: *)?", "", line) not in RELEASED:
-                out.append(f"puts files into a release: {line.strip()}")
-            if re.search(r"ACTIONS_(RUNTIME|CACHE|RESULTS)_|\bgh (gist|cache)\b|uploads\.github\.com|\b(curl|wget)\b.*(-T|--upload-file|--data-binary|--post-file)", line):
-                out.append(f"may upload by hand: {line.strip()}")
+            out += line_faults(line)
     # Nothing the steps above did not see.
     for word in ("upload-artifact@", "build-push-action@", "cache-to", "gh release create", "gh release upload"):
         if plain(text).count(word) != sum(s.count(word) for s in found):
@@ -170,27 +191,27 @@ def faults(text: str) -> list[str]:
     if len(called) != sum(1 for s in found if re.search(r"^ +(?:- )?uses: ", s, re.MULTILINE)):
         out.append("'uses' outside a step that can be read")
     # The record of a build is an artifact that the action uploads by itself.
-    if "docker/build-push-action@" in text and not re.search(r'^  DOCKER_BUILD_RECORD_UPLOAD: "?false"?$', text, re.MULTILINE):
+    if "docker/build-push-action@" in text and not re.search(r'^ {2}DOCKER_BUILD_RECORD_UPLOAD: "?false"?$', text, re.MULTILINE):
         out.append("lets docker/build-push-action upload its record (env DOCKER_BUILD_RECORD_UPLOAD: false)")
     return out
 
 
 def main() -> int:
-    where = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows")
-    names = sorted(n for n in os.listdir(where) if n.endswith((".yml", ".yaml")))
+    if len(sys.argv) > 1:
+        print("no_model_uploads: takes no arguments", file=sys.stderr)
+        return 2
+    names = sorted(n for n in os.listdir(WORKFLOWS) if n.endswith((".yml", ".yaml")))
     if not names:
-        print(f"no_model_uploads: no workflow in {where}", file=sys.stderr)
+        print(f"no_model_uploads: no workflow in {WORKFLOWS}", file=sys.stderr)
         return 2
     wrong = []
     for name in names:
-        with open(os.path.join(where, name), encoding="utf-8") as fh:
+        with open(os.path.join(WORKFLOWS, name), encoding="utf-8") as fh:
             wrong += [f"{name}: {f}" for f in faults(fh.read())]
-    root = os.path.join(where, "..", "..")
-    scripts = [p for d in ("scripts", "ctranslate2", "models") for p in sorted(glob.glob(os.path.join(root, d, "*.sh")))]
-    for path in [*scripts, os.path.join(root, "Makefile")]:
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as fh:
-                wrong += [f"{os.path.relpath(path, root)}: pushes by hand: {x}" for x in by_hand(plain(fh.read())) if x != LOCAL]
+    scripts = [p for d in ("scripts", "ctranslate2", "models") for p in sorted(glob.glob(os.path.join(ROOT, d, "*.sh")))]
+    for path in [*scripts, os.path.join(ROOT, "Makefile")]:
+        with open(path, encoding="utf-8") as fh:
+            wrong += [f"{os.path.relpath(path, ROOT)}: pushes by hand: {x}" for x in by_hand(plain(fh.read())) if x != LOCAL]
     for w in wrong:
         print(f"✗ {w}", file=sys.stderr)
     if not wrong:
