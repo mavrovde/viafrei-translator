@@ -39,6 +39,30 @@ Under the Apache License, Version 2.0 (THIRD_PARTY_LICENSES/Apache-2.0.txt):
   opus-mt-de-lt, opus-mt-de-nl, opus-mt-de-pl, opus-mt-de-uk, opus-mt-en-ro,
   opus-mt-en-ru, opus-mt-en-sk, opus-mt-en-zls
 
+Wheels of CTranslate2 built here (ctranslate2/Dockerfile)
+---------------------------------------------------------
+No image holds them yet. Each wheel carries the texts of all it holds in its
+.dist-info/licenses, and its build stops when one is missing.
+  In each:    CTranslate2 (MIT), spdlog and fmt (MIT), pybind11 (BSD-3-Clause),
+              BS::thread_pool (MIT, https://github.com/bshoshany/thread-pool),
+              half (MIT, Christian Rau), JSON for Modern C++ (MIT, Niels
+              Lohmann), maths headers (MIT, zlib, BSD-2-Clause), short pieces
+              adapted from PyTorch (BSD-3-Clause), Marian (MIT), oneDNN
+              (Apache License 2.0) and Whisper (MIT), libgomp of GCC (GPL-3.0
+              with the GCC Runtime Library Exception 3.1; the wheel names its
+              source package)
+  For amd64:  cpu_features (Apache License 2.0), oneDNN (Apache License 2.0,
+              with its list of third-party programs)
+  For arm64:  Ruy (Apache License 2.0), cpuinfo (BSD-2-Clause), OpenBLAS
+              (BSD-3-Clause)
+  In the variant "mkl" only: Intel oneAPI Math Kernel Library 2023.2.0, under the
+              Intel Simplified Software License (Version October 2022): "You may
+              use and redistribute the software, which is provided in binary
+              form only, (the "Software"), without modification, provided the
+              following conditions are met", among them that the copyright
+              notice and the terms go along, and no reverse engineering. Its
+              archives are linked as Intel ships them.
+
 Python packages in the image viafrei-translator-models
 ------------------------------------------------------
 NO MODELS IMAGE IS RELEASED YET, AND THIS LIST IS NOT COMPLETE. It names the
@@ -52,6 +76,9 @@ CUDA, and the complete list. A release refuses the wheel's CUDA runtime.
   NumPy           BSD-3-Clause
   PyYAML          MIT
   Python          PSF License
+SentencePiece's wheel holds parts of Abseil (Apache License 2.0), Darts-clone
+(BSD-2-Clause), esaxx (MIT) and Protocol Buffers (BSD-3-Clause):
+THIRD_PARTY_LICENSES/sentencepiece.
 Each package's own text is in /licenses/packages. The Debian base brings its own notices
 in /usr/share/doc.
 

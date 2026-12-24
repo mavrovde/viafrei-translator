@@ -39,7 +39,8 @@ class Licences(unittest.TestCase):
                 [package(root, "Alpha", ["LICENSE.txt", "licenses/NOTICE", "Alpha/_vendor/in-1.dist-info/LICENSE.txt"]), package(root, "ctranslate2", []),
                  package(root, "sentencepiece", []), package(root, "beta", ["NOTICE"]),
                  package(root, "gamma", ["gamma/_vendor/in-1.dist-info/LICENSE"])], texts, out)
-            self.assertEqual(missing, ["sentencepiece", "beta", "gamma"])
+            self.assertEqual([m for m in missing if " " not in m], ["sentencepiece", "beta", "gamma"])
+            self.assertIn("sentencepiece (sentencepiece/esaxx.txt)", missing)
             with open(os.path.join(out, "alpha", "Alpha-1.dist-info", "LICENSE.txt"), encoding="utf-8") as fh:
                 self.assertEqual(fh.read(), "Alpha: LICENSE.txt")
             self.assertTrue(os.path.isfile(os.path.join(out, "alpha", "Alpha-1.dist-info", "licenses", "NOTICE")))
@@ -76,8 +77,9 @@ class Licences(unittest.TestCase):
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "THIRD_PARTY_LICENSES")
         if not os.path.isdir(here):
             self.skipTest("the image's build has no checkout")
-        for name in licences.WITHOUT.values():
-            self.assertTrue(os.path.getsize(os.path.join(here, name)) > 1000, name)
+        for names in licences.WITHOUT.values():
+            for name in names:
+                self.assertTrue(os.path.getsize(os.path.join(here, name)) > 1000, name)
 
 
 if __name__ == "__main__":

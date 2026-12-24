@@ -22,7 +22,7 @@ type recordedAnswer struct {
 	Jobs, Renewed []string
 }
 
-// TestTheAnswersAreThoseOfTheAPI: for real and made-up messages of every kind,
+// TestTheAnswersAreThoseOfTheAPI: for made-up messages of every kind,
 // in all 21 languages, with an empty, a half-filled and a full store, the
 // service answers byte for byte what viafrei-api answered before the move, and
 // hands the fill the same sentences (test/parity/answers/README.md says how it

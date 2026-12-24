@@ -21,8 +21,13 @@ import sys
 import sysconfig
 from importlib import metadata
 
-# The wheels that carry no licence file, and the text each is under.
-WITHOUT = {"ctranslate2": "ctranslate2.txt", "sentencepiece": "Apache-2.0.txt"}
+# The wheels that carry no licence file, and the texts they owe: their own first,
+# then those of the libraries compiled into them.
+WITHOUT = {
+    "ctranslate2": ["ctranslate2.txt"],
+    "sentencepiece": ["Apache-2.0.txt", "sentencepiece/absl.txt", "sentencepiece/darts_clone.txt",
+                      "sentencepiece/esaxx.txt", "sentencepiece/protobuf-lite.txt"],
+}
 # A text in a package's own metadata; one it carries for a package inside it has
 # a longer path and is taken too, but does not count as its own.
 TEXT = re.compile(r"(?:^|/)[^/]+\.dist-info/(?:.*/)?(?:LICEN[CS]E|COPYING|NOTICE)[^/]*$", re.IGNORECASE)
@@ -54,8 +59,11 @@ def collect(packages, texts: str, out: str) -> list[str]:
     for dist in packages:
         name = dist.metadata["Name"].lower()
         found = {str(f): str(dist.locate_file(f)) for f in dist.files or [] if TEXT.search(str(f))}
-        if name in WITHOUT:
-            found[f"{name}.dist-info/LICENSE"] = os.path.join(texts, WITHOUT[name])
+        for i, text in enumerate(WITHOUT.get(name, [])):
+            at = os.path.join(texts, text)
+            if not os.path.isfile(at):
+                missing.append(f"{name} ({text})")
+            found[f"{name}.dist-info/LICENSE" + (f"-{os.path.basename(text)}" if i else "")] = at
         found = {f: at for f, at in found.items() if os.path.isfile(at)}
         if not any(OWN.search(f) for f in found):
             missing.append(name)

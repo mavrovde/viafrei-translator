@@ -5,6 +5,9 @@
 *.out
 /coverage.*
 __pycache__/
+/wheels/
+/converted/
+/results/
 
 # Local configuration and secrets
 .env

@@ -1,0 +1,43 @@
+# CTranslate2 4.5.0 for the CPU alone, built from its source: the published
+# wheel for amd64 holds NVIDIA's CUDA runtime, whose terms allow it only on
+# systems with NVIDIA's graphics cards.
+#
+#   docker build --build-arg VARIANT=onednn --output out ctranslate2
+#
+# VARIANT, for amd64:  onednn   oneDNN alone
+#                      mkl      Intel MKL on Intel's processors, else oneDNN,
+#                               as the published wheel does
+#          for arm64:  ruy      Ruy, and OpenBLAS for floats, as the wheel does
+#
+# Every source is fetched by its commit, which names its content; every package
+# has its hash. The versions and flags are those the published wheel was built
+# with (python/tools/prepare_build_environment_linux.sh at v4.5.0), without
+# CUDA, cuDNN, NCCL and MPI. The result is one wheel that carries the licence
+# text of everything compiled into it.
+#
+# One thing differs: the compiler. The published wheel was built with GCC 10.2.1
+# on manylinux2014, this one with GCC 14 (gcc-toolset-14) on manylinux_2_28, as
+# manylinux2014 is no longer kept up. A compiler may order float operations in
+# another way, so a line that differs from the wheel can come from here alone.
+
+FROM quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7 AS base-amd64
+FROM quay.io/pypa/manylinux_2_28_aarch64:2026.12.19-1@sha256:1f465d74b21124b939ef162897c89b92d97d287e3e82480618edd5a9ae5126a6 AS base-arm64
+
+# The libraries below CTranslate2: they change seldom and take long, so they are
+# a stage that the workflow keeps in its cache.
+FROM base-${TARGETARCH} AS backend
+ARG VARIANT
+ENV PATH=/opt/python/cp311-cp311/bin:$PATH PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /src
+COPY requirements.txt mkl.txt fetch.sh backend.sh ./
+RUN pip install --require-hashes --only-binary :all: -r requirements.txt
+RUN ./backend.sh "$VARIANT"
+
+FROM backend AS wheel
+ARG VARIANT
+COPY build.sh check_wheel.py ./
+COPY texts texts
+RUN ./build.sh "$VARIANT"
+
+FROM scratch
+COPY --from=wheel /out /

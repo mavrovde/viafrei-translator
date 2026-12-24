@@ -28,7 +28,7 @@ updates:
         patterns: ["github/codeql-action*"]
     open-pull-requests-limit: 5
   - package-ecosystem: docker
-    directories: ["/", "/models"]
+    directories: ["/", "/models", "/ctranslate2"]
     ignore:
       # CTranslate2 4.5.0, which the models image pins, has no build for a Python
       # newer than 3.12, and the lock files are made for 3.11. Patch releases still

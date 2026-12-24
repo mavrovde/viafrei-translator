@@ -45,10 +45,45 @@ from. They hold nothing of the images' content.
 ## Settings of the repository
 
 - Actions > General: "Allow GitHub Actions to create and approve pull requests", for release-please.
-- A ruleset for `main`: pull requests only, with the checks of CI and Security required, no force push.
-- A ruleset for the tags `v*`: no update and no deletion.
+- A ruleset for `main`: pull requests only, with the checks of CI and Security required, no force push. For the models image require
+  the check "Models image", not its parts: they have no fixed names when they are skipped.
+- A ruleset for the tags `v*` and `ctranslate2-*`: no update and no deletion.
 - Security: private vulnerability reporting, secret scanning with push protection, Dependabot alerts, code scanning by the workflows
   (default setup off).
+
+## The parts of the models
+
+A release converts the models in seven jobs, and each pushes its part into the private package `viafrei-translator-models`, by digest
+and without a tag. The image holds a copy of all, so nobody needs the parts after the release. Artifacts, caches and releases of this
+public repository never hold a model: others could read them. `scripts/no_model_uploads.py` checks the workflows for that, and
+that images are pushed to the two private packages alone.
+
+A part is built for amd64 alone and serves the arm64 image too, because it holds only data. `scripts/parts-image.test.sh` proves it in
+CI with small parts and a registry on the runner.
+
+To delete the parts, take the seven digests from the summary of the release's run (or of a run that failed). Delete these alone: the
+platforms and signatures of a released image have no tag either. The token needs `read:packages` and `delete:packages`.
+
+```sh
+package=user/packages/container/viafrei-translator-models/versions
+digest=sha256:...                      # one part
+id=$(gh api --paginate "$package" --jq ".[] | select(.name == \"$digest\" and (.metadata.container.tags | length) == 0) | .id")
+gh api -X DELETE "$package/$id"
+```
+
+## The wheels of CTranslate2
+
+The models image is to take CTranslate2 from a release of its own in this repository (`ctranslate2-4.5.0-1`), built without CUDA.
+
+1. Start the workflow "CTranslate2" on `main`. It builds the wheels and compares them with the published one, in parts.
+2. Its last job shows per model whether an Intel processor compared it. Intel MKL, in the published wheel,
+   takes other paths elsewhere, so repeat the parts that had none:
+   "Re-run job" on that part alone. What an Intel run found stays when the part is repeated.
+   Do not use "Re-run all jobs": it builds new wheels, and the last job refuses results about different wheels. Start a new run.
+3. Start "Publish CTranslate2" with the number of that run, the variant for amd64 and how many lines may differ from the published
+   wheel (0). It refuses a run that is red, that misses a model or an Intel run, or whose source is not that of `main`,
+   and wheels whose checksums are not those of the compared ones.
+4. Put the wheels' addresses and checksums into `models/requirements.txt` and `models/convert.txt`.
 
 ## Verifying an image
 
