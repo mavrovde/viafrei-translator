@@ -11,7 +11,9 @@
 # network use.
 #
 # Every package of both stages is pinned with its hashes: requirements.txt and
-# convert.txt, made from the .in files by the command in their first lines.
+# convert.txt, made from the .in files by the command in their first lines. The
+# image's build goes red for the CTranslate2 of PyPI: that wheel holds NVIDIA's
+# CUDA runtime and no licence texts.
 #
 # Licences of the models: see NOTICE. It, LICENSE and THIRD_PARTY_LICENSES lie
 # at the repository's root, which the build is given as the context `papers`;
@@ -53,7 +55,8 @@ COPY --from=part-5 / /
 COPY --from=part-6 / /
 COPY --from=part-7 / /
 
-# No wheel: the image takes the CTranslate2 that requirements.txt names. To try a
+# No wheel: the image takes the CTranslate2 that requirements.txt names, one built
+# by ctranslate2/ and published in this repository's releases. To try another
 # wheel of ctranslate2/ before it is published, give its directory instead
 # (--build-context wheels=out); one that does not hold just that wheel stops the
 # build.

@@ -5,8 +5,9 @@
 It takes no path: the texts of this repository lie in /licenses/THIRD_PARTY_LICENSES,
 and it fills /licenses/packages. A package that names a file outside its own directory there is refused.
 
-Runs while the image is built. A wheel brings its texts in its metadata; the two
-that bring none (WITHOUT) get theirs from this repository's THIRD_PARTY_LICENSES.
+Runs while the image is built. A wheel brings its texts in its metadata, the
+CTranslate2 built here (ctranslate2/) also those of all it holds; the one that
+brings none (WITHOUT) gets its texts from this repository's THIRD_PARTY_LICENSES.
 Exit 1 when a package has no text: no image goes out without one it owes.
 With RELEASE=1 in the environment also when CTranslate2 holds NVIDIA's CUDA runtime, whose terms
 allow it only on systems with NVIDIA's graphics cards, or cannot be looked into.
@@ -22,9 +23,9 @@ import sysconfig
 from importlib import metadata
 
 # The wheels that carry no licence file, and the texts they owe: their own first,
-# then those of the libraries compiled into them.
+# then those of the libraries compiled into them. CTranslate2 as published is one
+# too and is not here: with it in place of our own, the build stops.
 WITHOUT = {
-    "ctranslate2": ["ctranslate2.txt"],
     "sentencepiece": ["Apache-2.0.txt", "sentencepiece/absl.txt", "sentencepiece/darts_clone.txt",
                       "sentencepiece/esaxx.txt", "sentencepiece/protobuf-lite.txt"],
 }

@@ -55,20 +55,22 @@ make image-models    # the model server: downloads several gigabytes, once
 Both images carry `LICENSE` and `NOTICE` under `/licenses`, the service's image the texts of Go and of every module in it, the
 models image those of Python and of every Python package. A build stops when a module or a package has no text.
 
-**No models image is released yet.** The libraries compiled into the published wheel of CTranslate2 are not fully listed; on amd64
-NVIDIA's CUDA runtime and Intel MKL are among them. The first released image will hold a CTranslate2 built from source without
-CUDA, with a complete list. The release's build (`RELEASE=1`) stops, before anything is pushed, when the CUDA runtime is found.
+The models image holds the CTranslate2 of this repository's release `ctranslate2-4.5.0-1`, not the published wheel: that one holds
+NVIDIA's CUDA runtime on amd64, whose terms allow it only on systems with NVIDIA's graphics cards. Ours is built for the CPU alone,
+with Intel MKL and oneDNN on amd64 and with Ruy and OpenBLAS on arm64, and carries the licence text of everything inside: in the
+image under `/licenses/packages/ctranslate2`, summed up in `NOTICE`. The image's build stops for a CTranslate2 without its texts,
+and the release's build (`RELEASE=1`) also when it finds the CUDA runtime, before anything is pushed.
 
-`ctranslate2/` builds CTranslate2 without CUDA from its source, and the workflow `CTranslate2` asks the published wheel and the own
+`ctranslate2/` builds these wheels from the source, and the workflow `CTranslate2` asks the published wheel and the own
 builds for the same translations: a report per model says how many are identical, which lines differ and how long a text takes. A
-maintainer then publishes them as a release of their own (`ctranslate2-4.5.0-1`, a prerelease, never the latest; docs/releasing.md
-says how). `models/requirements.txt` then names them by their checksums; until then the image holds the published wheel.
+maintainer then publishes them as a release of their own (a prerelease, never the latest; docs/releasing.md says how).
+`models/requirements.txt` and `models/convert.txt` name them by address and checksum.
 
 To try a wheel before it is published, give the image the directory it lies in. The image then holds that CTranslate2 instead of
-the published one, and its build looks for the CUDA runtime as a release does:
+the one its lock file names, and its build looks for the CUDA runtime as a release does:
 
 ```sh
-docker build --build-arg VARIANT=onednn --output wheels ctranslate2      # on arm64: VARIANT=ruy
+docker build --build-arg VARIANT=mkl --output wheels ctranslate2      # on arm64: VARIANT=ruy
 docker build --build-arg RELEASE=1 --build-context wheels=wheels --build-context papers=. -t viafrei-translator-models:new models
 scripts/models-smoke.sh viafrei-translator-models:new
 scripts/compare-images.sh <the image in use> viafrei-translator-models:new > report.md
@@ -76,7 +78,7 @@ scripts/compare-images.sh <the image in use> viafrei-translator-models:new > rep
 
 The last command sends the same texts through both images, model by model, with one CPU and 1024 MiB each. Its report lists every
 translation that differs, the seconds per text and the memory. It pulls nothing. Run it on the kind of processor the image is for: an
-Intel processor for amd64, as the published wheel expects.
+Intel processor for amd64, because CTranslate2 uses Intel MKL only there.
 
 The first stages of `models/Dockerfile` fetch the 21 models from huggingface.co at the revisions of `models/models.json`, all in one
 go or, in a release, in parts side by side, and compare every file with its checksum there. One difference and there is no image.
