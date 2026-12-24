@@ -1,0 +1,67 @@
+ViaFrei translator
+Copyright 2026 ViaFrei
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+THE LICENCE ABOVE COVERS THIS CODE ONLY.
+
+The texts sent through the service keep their publishers' terms, and so do
+their translations. What follows was made by others and keeps their licences,
+whose texts the images carry under /licenses. THIRD_PARTY_LICENSES holds those
+that a package does not bring itself. A build stops when a text is missing.
+
+Place names (internal/domain/translation/places.txt)
+----------------------------------------------------
+Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, dataset GN250.
+Licence: https://www.govdata.de/dl-de/by-2-0
+Changed: only the names were taken, sorted, each once, and one name was left
+out.
+
+Translation models (the image viafrei-translator-models)
+--------------------------------------------------------
+The image carries 21 OPUS-MT models published by Helsinki-NLP, the language
+technology research group of the University of Helsinki (Jörg Tiedemann and
+Santhosh Thottingal, "OPUS-MT - Building open translation services for the
+World", EAMT 2020), from https://huggingface.co/Helsinki-NLP. The repository
+holds no model: models/models.json names each with its revision, and the build
+fetches it.
+
+Changed: each model was converted from its published weights to the CTranslate2
+format with 8-bit integer weights.
+
+Under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode):
+  opus-mt-tc-big-en-tr, opus-mt-tc-big-en-pt, opus-mt-tc-big-en-lv
+
+Under the Apache License, Version 2.0 (THIRD_PARTY_LICENSES/Apache-2.0.txt):
+  opus-mt-de-bg, opus-mt-de-cs, opus-mt-de-da, opus-mt-de-el, opus-mt-de-en,
+  opus-mt-de-es, opus-mt-de-fr, opus-mt-de-hr, opus-mt-de-hu, opus-mt-de-it,
+  opus-mt-de-lt, opus-mt-de-nl, opus-mt-de-pl, opus-mt-de-uk, opus-mt-en-ro,
+  opus-mt-en-ru, opus-mt-en-sk, opus-mt-en-zls
+
+Libraries in the image viafrei-translator-models
+------------------------------------------------
+  CTranslate2     MIT                 THIRD_PARTY_LICENSES/ctranslate2.txt
+  SentencePiece   Apache License 2.0  THIRD_PARTY_LICENSES/Apache-2.0.txt
+  NumPy           BSD-3-Clause
+  PyYAML          MIT
+  Python          PSF License
+Each one's text is in /licenses/packages. The Debian base brings its own notices
+in /usr/share/doc.
+
+Libraries in the image viafrei-translator-service
+-------------------------------------------------
+  Go's runtime and standard library   BSD-3-Clause
+  golang.org/x/sync                   BSD-3-Clause
+  golang.org/x/text                   BSD-3-Clause
+  github.com/jackc/pgx                MIT
+  github.com/jackc/puddle             MIT
+  github.com/jackc/pgpassfile         MIT
+  github.com/jackc/pgservicefile      MIT
+Each one's text is in /licenses/modules.
+
+Data read at run time
+---------------------
+The service reads the names of streets from a database whose addresses are from
+OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0). They only decide which
+words of a text are names and stay as published. This repository and its images
+hold none of them.

@@ -1,0 +1,12 @@
+# Only what the service is built from.
+*
+!go.mod
+!go.sum
+!LICENSE
+!NOTICE
+!THIRD_PARTY_LICENSES
+!api
+!cmd
+!internal
+!scripts/go-licences.sh
+**/*_test.go

@@ -77,16 +77,22 @@ func (t *tickets) issue(mark uint64, lang string, keys []string) string {
 	keys = compact(keys)
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if len(t.waiting)+len(t.log) >= t.set.Max {
+	id := t.idOf(mark, lang, keys)
+	if _, known := t.waiting[id]; !known && len(t.waiting)+len(t.log) >= t.set.Max {
 		t.expire()
 		if len(t.waiting)+len(t.log) >= t.set.Max {
 			t.restart()
+			id = t.idOf(mark, lang, keys)
 		}
 	}
-	h := sha256.Sum256([]byte(t.epoch + "|" + strconv.FormatUint(mark, 10) + "|" + lang + "|" + strings.Join(keys, "|")))
-	id := hex.EncodeToString(h[:12])
 	t.waiting[id] = ticket{mark: mark, lang: lang, keys: keys, until: t.now().Add(t.set.Hold)}
 	return id
+}
+
+// idOf names a wait within this memory. Under t.mu.
+func (t *tickets) idOf(mark uint64, lang string, keys []string) string {
+	h := sha256.Sum256([]byte(t.epoch + "|" + strconv.FormatUint(mark, 10) + "|" + lang + "|" + strings.Join(keys, "|")))
+	return hex.EncodeToString(h[:12])
 }
 
 // expire forgets what is held no longer. Under t.mu.

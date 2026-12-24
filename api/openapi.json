@@ -1,0 +1,128 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "viafrei-translator",
+    "version": "1",
+    "summary": "Translates the German texts of traffic and transport messages into 21 languages.",
+    "description": "An internal service: its only client is viafrei-api, and it has no authentication of its own. Keep it behind a network policy. The client decides whether a text may be translated and never sends one that may not be.",
+    "license": { "name": "Apache-2.0", "identifier": "Apache-2.0" }
+  },
+  "servers": [{ "url": "http://localhost:8080" }],
+  "paths": {
+    "/v1/translate": {
+      "post": {
+        "operationId": "translate",
+        "summary": "Translate the texts of one answer, or take new messages for early translation",
+        "description": "One call for all texts of one answer. It never waits for a model: what the reviewed tables or the stored translations cover is answered now, the rest is pending with a ticket and is translated in the background. With purpose early the list of new messages takes the place of the list before; an empty list takes everything back, and the answer's texts are empty.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Request" } } } },
+        "responses": {
+          "200": { "description": "One entry for each text, in the request's order.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Response" } } } },
+          "400": { "description": "The request is malformed; nothing was translated.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } },
+          "413": { "description": "The body is too long.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } },
+          "500": { "description": "The service broke on this request.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } },
+          "503": { "description": "Too many requests at once (error busy), or the new messages could not be taken (error unavailable).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } }
+        }
+      }
+    },
+    "/v1/landings": {
+      "get": {
+        "operationId": "landings",
+        "summary": "The pending texts that can be told anew",
+        "description": "Ask about once a second with the next of the answer before. A text whose ticket is listed has at least one sentence more in the store, so a kept answer that shows it pending is worth asking again.",
+        "parameters": [
+          { "name": "after", "in": "query", "required": false, "description": "The next of the answer before. Without it, or with one this process does not know, the answer says all.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "The tickets that landed.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Landings" } } } },
+          "503": { "description": "Too many requests at once.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Failure" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Request": {
+        "type": "object",
+        "required": ["texts"],
+        "properties": {
+          "lang": { "type": "string", "enum": ["bg", "cs", "da", "el", "en", "es", "fr", "hr", "hu", "it", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sr", "tr", "uk"], "description": "The language to translate into. Required for purpose answer; not read for early, whose languages are the service's choice." },
+          "purpose": { "type": "string", "enum": ["answer", "early"], "default": "answer", "description": "answer: a reader waits for these texts. early: these are the new messages an answer would show, to be translated before one does." },
+          "budgetMs": { "type": "integer", "minimum": 0, "description": "How long the service may take, in milliseconds, within its own limit. A text it did not reach is pending with no ticket. 0 or absent: the service's default." },
+          "texts": { "type": "array", "items": { "$ref": "#/components/schemas/Text" } }
+        }
+      },
+      "Text": {
+        "type": "object",
+        "required": ["id", "text", "kind", "authors"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "The client's name for the text, used once in the request." },
+          "text": { "type": "string", "description": "The German text, cleaned by the client, on one line." },
+          "lines": { "type": "array", "items": { "type": "string" }, "description": "The same text in its publisher's lines. Used only when the lines joined with one space are the text." },
+          "under": { "type": "string", "description": "A second text of the same message that stands on a line of its own." },
+          "kind": { "type": "string", "enum": ["message", "beside", "place", "words", "sign", "hours", "alert", "context"], "description": "message: a message's own text. beside: a text beside it (a title, a cause). place: it says only where. words: works in a city, a lift's place. sign: the words of a road sign. hours: days and hours alone. alert: a service alert's headline. context: what a source says of an entry of the road context." },
+          "authors": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Who wrote the text, by the client's ids. The client has checked that each allows a translation; a text without authors is refused." },
+          "names": { "$ref": "#/components/schemas/Names" },
+          "point": { "$ref": "#/components/schemas/Point" },
+          "askStreet": { "type": "boolean", "default": false, "description": "Look up the street nearest to the point and keep its name as published. Only when names holds neither road nor section." }
+        }
+      },
+      "Names": {
+        "type": "object",
+        "description": "Names the message's row carries. They are never translated.",
+        "properties": {
+          "road": { "type": "string" },
+          "section": { "type": "string" },
+          "direction": { "type": "string" },
+          "place": { "type": "string" },
+          "junction": { "type": "string" }
+        }
+      },
+      "Point": {
+        "type": "object",
+        "required": ["lat", "lon"],
+        "properties": {
+          "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+          "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+        }
+      },
+      "Response": {
+        "type": "object",
+        "required": ["edition", "texts"],
+        "properties": {
+          "edition": { "type": "string", "description": "Changes when the tables, the models or the code do. Keep answers under it; read nothing else from it." },
+          "texts": { "type": "array", "items": { "$ref": "#/components/schemas/Translated" } }
+        }
+      },
+      "Translated": {
+        "type": "object",
+        "required": ["id", "state"],
+        "properties": {
+          "id": { "type": "string" },
+          "state": { "type": "string", "enum": ["done", "pending", "none", "names"], "description": "done: text holds the translation. pending: a sentence is not translated yet; show the German. none: no translation is coming; show the German. names: nothing of it is translated (names and figures alone); show the German without any mark of a translation." },
+          "text": { "type": "string", "description": "The translation; only when done." },
+          "machine": { "type": "boolean", "default": false, "description": "A sentence of it was translated by a machine, not by the reviewed tables alone." },
+          "terms": { "type": "array", "items": { "type": "string" }, "description": "The reviewed safety terms of the text in the language, whatever the state." },
+          "leftOut": { "type": "boolean", "default": false, "description": "Unless done: the text holds words beside those the terms cover." },
+          "ticket": { "type": "string", "description": "Names the pending text for /v1/landings. A pending text without one is to be asked again." }
+        }
+      },
+      "Landings": {
+        "type": "object",
+        "required": ["next", "all", "landed"],
+        "properties": {
+          "next": { "type": "string", "description": "Send it as after with the next asking." },
+          "all": { "type": "boolean", "description": "Every ticket given before counts as landed: the service started again or forgot them." },
+          "landed": { "type": "array", "items": { "type": "string" }, "description": "The tickets that landed since. The list may be cut; the rest comes with the next asking." }
+        }
+      },
+      "Failure": {
+        "type": "object",
+        "required": ["error", "message"],
+        "properties": {
+          "error": { "type": "string", "enum": ["bad_request", "too_large", "not_found", "busy", "unavailable", "internal"] },
+          "message": { "type": "string", "description": "What is wrong, for a person. It never quotes a text." }
+        }
+      }
+    }
+  }
+}

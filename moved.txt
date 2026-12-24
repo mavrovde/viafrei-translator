@@ -1,0 +1,28 @@
+# Where the first code of this repository came from, for scripts/moved-since.sh.
+#
+# commit <name> <sha>                 the commit a source was read at
+# <how> <name> <path there> <path here>
+#   same     moved byte for byte; since then only the import paths changed
+#   part     a part of the file was moved and rewritten around it
+#
+# The names of roads, towns and streets in the test texts, in the golden of
+# test/parity/translation and in the examples of a few comments were replaced
+# by invented ones in the first commit here, and so were a telephone prefix, an
+# internal number and one kind of work; nothing else differed from the source.
+# Its own lines may be changed the same way: that needs no carrying over.
+commit viafrei-api 7fdb3ac75550a0c49b10329a6a453189e108d69b
+
+same viafrei-api internal/domain/translation internal/domain/translation
+same viafrei-api internal/app/translate internal/app/translate
+same viafrei-api internal/adapters/translator internal/adapters/translator
+same viafrei-api internal/adapters/translatestore internal/adapters/translatestore
+same viafrei-api internal/invariant internal/invariant
+same viafrei-api internal/runtime/config/secret.go internal/runtime/config/secret.go
+same viafrei-api test/parity/translation test/parity/translation
+part viafrei-api internal/app/features/translations.go internal/app/answer
+part viafrei-api internal/app/features/early.go internal/app/answer/early.go
+part viafrei-api internal/app/features/texts.go internal/app/answer/answer.go
+part viafrei-api internal/adapters/store/translations.go internal/adapters/readstore/readstore.go
+part viafrei-api internal/domain/places/address.go internal/adapters/readstore/fold.go
+part viafrei-api internal/runtime/config/config.go internal/runtime/config/config.go
+part viafrei-api internal/runtime/wire/translation.go internal/runtime/wire/wire.go

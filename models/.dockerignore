@@ -1,0 +1,9 @@
+# Only what the model server is built from.
+*
+!models.json
+!fetch_models.py
+!server.py
+!smoke.py
+!licences.py
+!requirements.txt
+!convert.txt

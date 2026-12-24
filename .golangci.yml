@@ -1,0 +1,82 @@
+version: "2"
+
+run:
+  timeout: 5m
+  build-tags:
+    - integration
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - contextcheck
+    - depguard
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - nolintlint
+    - revive
+    - sqlclosecheck
+    - unconvert
+    - usestdlibvars
+  settings:
+    misspell:
+      locale: UK
+    depguard:
+      rules:
+        # The domain imports the standard library, and golang.org/x/text for
+        # Unicode's normal form.
+        domain:
+          files:
+            - "**/internal/domain/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - golang.org/x/text
+            - github.com/mavrovde/viafrei-translator/internal/domain
+        # Use cases know ports, never adapters.
+        app:
+          files:
+            - "**/internal/app/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/mavrovde/viafrei-translator/internal/domain
+            - github.com/mavrovde/viafrei-translator/internal/app
+        # Only the two stores speak to the database driver.
+        no-driver-outside-the-stores:
+          files:
+            - "**/internal/adapters/httpapi/**"
+            - "**/internal/adapters/translator/**"
+            - "**/internal/runtime/**"
+            - "**/cmd/**"
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: storage access belongs in internal/adapters/readstore and translatestore
+    gosec:
+      excludes:
+        - G104 # unhandled errors are errcheck's job
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+          - noctx
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/mavrovde/viafrei-translator
