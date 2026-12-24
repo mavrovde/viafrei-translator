@@ -257,15 +257,7 @@ func (p Plan) Assemble(cached map[string]string) (string, []Sentence, bool) {
 			add(s, s.Template)
 			continue
 		}
-		hit, ok := cached[s.Key]
-		filled := ""
-		if ok {
-			if s.Join != "" && !strings.HasSuffix(s.De, ".") {
-				// the machine ends a phrase of a list like a sentence
-				hit = strings.TrimSuffix(hit, ".")
-			}
-			filled, ok = Unmask(hit, s.Masked.Slots, p.Lang)
-		}
+		filled, ok := s.filled(cached, p.Lang)
 		if !ok {
 			if !slices.ContainsFunc(missing, func(m Sentence) bool { return m.Key == s.Key }) {
 				missing = append(missing, s)
@@ -278,6 +270,20 @@ func (p Plan) Assemble(cached map[string]string) (string, []Sentence, bool) {
 		return "", missing, false
 	}
 	return out.String(), nil, true
+}
+
+// filled is the sentence's stored translation with its names and values; false
+// when none is held or it does not carry its placeholders exactly once.
+func (s Sentence) filled(cached map[string]string, lang string) (string, bool) {
+	hit, ok := cached[s.Key]
+	if !ok {
+		return "", false
+	}
+	if s.Join != "" && !strings.HasSuffix(s.De, ".") {
+		// the machine ends a phrase of a list like a sentence
+		hit = strings.TrimSuffix(hit, ".")
+	}
+	return Unmask(hit, s.Masked.Slots, lang)
 }
 
 // State is how far a message's translation is.

@@ -163,23 +163,30 @@ func namesAfter(text string, after []string) NameSet {
 			continue
 		}
 		between = lower == "zwischen" || lower == "zw." || between && w != "und"
-		for {
-			name, n, more := nameAt(words[i+1:])
-			if n == 0 {
-				break
-			}
-			out[name] = true
-			i += n
-			if !more && (i+1 >= len(words) || !slices.Contains(lists, words[i+1])) {
-				break
-			}
-			if !more {
-				i++
-				between = false
-			}
-		}
+		i, between = out.takeAfter(words, i, between)
 	}
 	return out
+}
+
+// takeAfter adds the names that follow word i, over the words of a list, and
+// says at which word it ended and whether "zwischen" still holds.
+func (s NameSet) takeAfter(words []string, i int, between bool) (int, bool) {
+	for {
+		name, n, more := nameAt(words[i+1:])
+		if n == 0 {
+			return i, between
+		}
+		s[name] = true
+		i += n
+		if more {
+			continue
+		}
+		if i+1 >= len(words) || !slices.Contains(lists, words[i+1]) {
+			return i, between
+		}
+		i++
+		between = false
+	}
 }
 
 // lists are the words before a list's last name.

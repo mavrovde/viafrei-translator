@@ -77,28 +77,8 @@ func Load(environ []string) (*Config, error) {
 	}
 	var errs []error
 	for _, s := range settings(c) {
-		v, given := env[s.Env]
-		delete(env, s.Env)
-		if s.Secret {
-			if file, ok := env[s.Env+"_FILE"]; ok {
-				delete(env, s.Env+"_FILE")
-				raw, err := os.ReadFile(file) // #nosec G304 G703 -- the operator names the file
-				switch {
-				case given:
-					errs = append(errs, fmt.Errorf("%s and %s_FILE are both set", s.Env, s.Env))
-					continue
-				case err != nil:
-					errs = append(errs, fmt.Errorf("%s_FILE cannot be read", s.Env))
-					continue
-				}
-				v, given = strings.TrimSpace(string(raw)), true
-			}
-		}
-		if !given {
-			continue
-		}
-		if err := s.set(v); err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", s.Env, err))
+		if err := s.take(env); err != nil {
+			errs = append(errs, err)
 		}
 	}
 	for k := range env {
@@ -112,22 +92,38 @@ func Load(environ []string) (*Config, error) {
 	return c, nil
 }
 
+// take sets the setting from env, by itself or from the file it names, and
+// takes both names out of env. Its error names the setting and no value.
+func (s Setting) take(env map[string]string) error {
+	v, given := env[s.Env]
+	delete(env, s.Env)
+	if file, ok := env[s.Env+"_FILE"]; s.Secret && ok {
+		delete(env, s.Env+"_FILE")
+		raw, err := os.ReadFile(file) // #nosec G304 G703 -- the operator names the file
+		switch {
+		case given:
+			return fmt.Errorf("%s and %s_FILE are both set", s.Env, s.Env)
+		case err != nil:
+			return fmt.Errorf("%s_FILE cannot be read", s.Env)
+		}
+		v, given = strings.TrimSpace(string(raw)), true
+	}
+	if !given {
+		return nil
+	}
+	if err := s.set(v); err != nil {
+		return fmt.Errorf("%s: %w", s.Env, err)
+	}
+	return nil
+}
+
 // set reads v into the setting within its bounds.
 func (s Setting) set(v string) error {
 	switch s.Type {
 	case "secret":
 		s.value.Set(reflect.ValueOf(NewSecret(v)))
 	case "duration":
-		d, err := time.ParseDuration(v)
-		if err != nil {
-			return errors.New("not a duration (150ms, 5s, 1h)")
-		}
-		lo, _ := time.ParseDuration(s.Min)
-		hi, _ := time.ParseDuration(s.Max)
-		if d < lo || d > hi {
-			return fmt.Errorf("%s is not within %s and %s", d, s.Min, s.Max)
-		}
-		s.value.SetInt(int64(d))
+		return s.setDuration(v)
 	case "number":
 		n, err := strconv.Atoi(v)
 		if err != nil {
@@ -146,16 +142,35 @@ func (s Setting) set(v string) error {
 		}
 		s.value.SetBool(b)
 	default:
-		if s.OneOf != "" && !slices.Contains(strings.Fields(s.OneOf), v) {
-			return fmt.Errorf("not one of: %s", s.OneOf)
-		}
-		if s.kind == "url" && v != "" {
-			if u, err := url.Parse(v); err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
-				return errors.New("not an http or https URL")
-			}
-		}
-		s.value.SetString(v)
+		return s.setText(v)
 	}
+	return nil
+}
+
+func (s Setting) setDuration(v string) error {
+	d, err := time.ParseDuration(v)
+	if err != nil {
+		return errors.New("not a duration (150ms, 5s, 1h)")
+	}
+	lo, _ := time.ParseDuration(s.Min)
+	hi, _ := time.ParseDuration(s.Max)
+	if d < lo || d > hi {
+		return fmt.Errorf("%s is not within %s and %s", d, s.Min, s.Max)
+	}
+	s.value.SetInt(int64(d))
+	return nil
+}
+
+func (s Setting) setText(v string) error {
+	if s.OneOf != "" && !slices.Contains(strings.Fields(s.OneOf), v) {
+		return fmt.Errorf("not one of: %s", s.OneOf)
+	}
+	if s.kind == "url" && v != "" {
+		if u, err := url.Parse(v); err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
+			return errors.New("not an http or https URL")
+		}
+	}
+	s.value.SetString(v)
 	return nil
 }
 

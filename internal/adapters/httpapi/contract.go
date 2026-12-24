@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"strings"
 	"unicode/utf8"
@@ -110,21 +111,8 @@ func (q *Request) check(l Limits) ([]answer.Text, error) {
 	out, ids := make([]answer.Text, len(q.Texts)), make(map[string]bool, len(q.Texts))
 	for i, t := range q.Texts {
 		kind, known := kinds[t.Kind]
-		lines := 0
-		for _, s := range t.Lines {
-			lines += utf8.RuneCountInString(s)
-		}
-		switch {
-		case t.ID == "" || ids[t.ID]:
-			return nil, fmt.Errorf("texts[%d]: id must be given and used once", i)
-		case !known:
-			return nil, fmt.Errorf("texts[%d]: kind is none this service knows", i)
-		case len(t.Authors) == 0 || strings.TrimSpace(strings.Join(t.Authors, "")) == "":
-			return nil, fmt.Errorf("texts[%d]: authors must name who wrote the text: a text of an unknown author is not translated", i)
-		case utf8.RuneCountInString(t.Text)+utf8.RuneCountInString(t.Under) > l.Text || lines > l.Text:
-			return nil, fmt.Errorf("texts[%d]: longer than %d characters", i, l.Text)
-		case t.Point != nil && !(t.Point.Lat >= -90 && t.Point.Lat <= 90 && t.Point.Lon >= -180 && t.Point.Lon <= 180):
-			return nil, fmt.Errorf("texts[%d]: point lies outside the world", i)
+		if err := t.check(ids[t.ID], known, l.Text); err != nil {
+			return nil, fmt.Errorf("texts[%d]: %w", i, err)
 		}
 		ids[t.ID] = true
 		out[i] = answer.Text{Text: t.Text, Lines: t.Lines, Under: t.Under, Kind: kind, AskStreet: t.AskStreet,
@@ -134,4 +122,30 @@ func (q *Request) check(l Limits) ([]answer.Text, error) {
 		}
 	}
 	return out, nil
+}
+
+// check is what is wrong with one text: used says that its id was given
+// before, known that its kind is one of the service's.
+func (t Text) check(used, known bool, most int) error {
+	lines := 0
+	for _, s := range t.Lines {
+		lines += utf8.RuneCountInString(s)
+	}
+	switch {
+	case t.ID == "" || used:
+		return errors.New("id must be given and used once")
+	case !known:
+		return errors.New("kind is none this service knows")
+	case strings.TrimSpace(strings.Join(t.Authors, "")) == "":
+		return errors.New("authors must name who wrote the text: a text of an unknown author is not translated")
+	case utf8.RuneCountInString(t.Text)+utf8.RuneCountInString(t.Under) > most || lines > most:
+		return fmt.Errorf("longer than %d characters", most)
+	case t.Point != nil && !t.Point.inTheWorld():
+		return errors.New("point lies outside the world")
+	}
+	return nil
+}
+
+func (p Point) inTheWorld() bool {
+	return p.Lat >= -90 && p.Lat <= 90 && p.Lon >= -180 && p.Lon <= 180
 }

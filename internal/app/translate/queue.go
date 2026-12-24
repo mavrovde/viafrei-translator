@@ -694,57 +694,63 @@ func (q *Queue) work() {
 		q.mu.Unlock()
 
 		a := &asking{id: id, answers: map[string]translation.Outcome{}}
-		got := q.ensure(a, job, job.Lang)
-		for asked := 1; got.wait != "" && asked < q.set.WaitAsks; asked++ {
-			q.sleep(q.ctx, q.set.WaitPoll)
-			if q.ctx.Err() != nil {
-				// shutting down: not asked again; the next process's
-				// answers hand the sentence over again
-				q.tally(a, &q.n.Stopped, &q.n.EarlyLeft)
-				got = outcome{stopped: true}
-				break
-			}
-			got = q.ensure(a, job, job.Lang)
-		}
-		if got.wait == elsewhere {
-			// whoever held the row let go of it without a translation, or
-			// holds it still: asked again soon
-			got = outcome{retry: true}
-		}
-		if got.wait != "" {
-			q.tally(a, &q.n.Failed, &q.n.EarlyFailed)
-			q.log.Warn("the translator did not translate a message sentence: shown German-only", "kind", "translation_failed", "reason", got.wait, "model", got.model, "asks", q.set.WaitAsks)
-			got = outcome{retry: true, down: true}
-		}
-
-		q.mu.Lock()
-		delete(q.jobs, id)
-		delete(q.busy, id)
-		if q.earlyNow == id {
-			q.earlyNow = ""
-		}
-		for i, o := range q.order {
-			if o == id {
-				q.order = append(q.order[:i], q.order[i+1:]...)
-				break
-			}
-		}
-		again := q.renewNow == id && q.renewed(got)
-		switch {
-		case got.stopped, got.left, again:
-		case got.retry:
-			q.cool(id, q.now().Add(q.set.RetryCool))
-		case got.refused:
-			q.cool(id, q.now().Add(q.set.RefusedCool))
-		case !got.ok:
-			q.cool(id, q.now().Add(q.set.FailureCool))
-		}
-		flush := q.now().Sub(q.lastFlush) >= q.set.TouchFlush
-		q.mu.Unlock()
-		if flush {
+		got := q.patiently(a, job)
+		if q.settle(id, got) {
 			q.flush(q.inflight)
 		}
 	}
+}
+
+// patiently is ensure, asked again while the translator says to wait.
+func (q *Queue) patiently(a *asking, job translation.Job) outcome {
+	got := q.ensure(a, job, job.Lang)
+	for asked := 1; got.wait != "" && asked < q.set.WaitAsks; asked++ {
+		q.sleep(q.ctx, q.set.WaitPoll)
+		if q.ctx.Err() != nil {
+			// shutting down: not asked again; the next process's
+			// answers hand the sentence over again
+			q.tally(a, &q.n.Stopped, &q.n.EarlyLeft)
+			return outcome{stopped: true}
+		}
+		got = q.ensure(a, job, job.Lang)
+	}
+	if got.wait == elsewhere {
+		// whoever held the row let go of it without a translation, or
+		// holds it still: asked again soon
+		return outcome{retry: true}
+	}
+	if got.wait != "" {
+		q.tally(a, &q.n.Failed, &q.n.EarlyFailed)
+		q.log.Warn("the translator did not translate a message sentence: shown German-only", "kind", "translation_failed", "reason", got.wait, "model", got.model, "asks", q.set.WaitAsks)
+		return outcome{retry: true, down: true}
+	}
+	return got
+}
+
+// settle takes the sentence that was worked on out of the queue, sets when it
+// may be asked again, and says whether the uses are due to be written.
+func (q *Queue) settle(id string, got outcome) bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	delete(q.jobs, id)
+	delete(q.busy, id)
+	if q.earlyNow == id {
+		q.earlyNow = ""
+	}
+	if i := slices.Index(q.order, id); i >= 0 {
+		q.order = append(q.order[:i], q.order[i+1:]...)
+	}
+	again := q.renewNow == id && q.renewed(got)
+	switch {
+	case got.stopped, got.left, again:
+	case got.retry:
+		q.cool(id, q.now().Add(q.set.RetryCool))
+	case got.refused:
+		q.cool(id, q.now().Add(q.set.RefusedCool))
+	case !got.ok:
+		q.cool(id, q.now().Add(q.set.FailureCool))
+	}
+	return q.now().Sub(q.lastFlush) >= q.set.TouchFlush
 }
 
 func (q *Queue) count(f func(*Counts)) {
@@ -839,24 +845,10 @@ func (q *Queue) ensure(a *asking, job translation.Job, lang string) outcome {
 		q.lastModel = step
 		q.mu.Unlock()
 		switch {
-		case out.Reason == translation.Taken || out.Reason == translation.Loading || out.Reason == later:
-			got = outcome{wait: string(out.Reason), model: step}
-		case out.Reason == yielded:
-			got = q.leave(a)
 		case !out.OK():
-			q.tally(a, &q.n.Failed, &q.n.EarlyFailed)
-			q.log.Warn("the translator did not translate a message sentence: shown German-only", "kind", "translation_failed", "reason", string(out.Reason), "model", step)
-			down := out.Reason == translation.Busy || out.Reason == translation.Timeout || out.Reason == translation.Unavailable
-			got = outcome{retry: down, down: down}
+			got = q.unanswered(a, out.Reason, step)
 		case out.Model != translation.ModelVersion(step) || !intact:
-			q.tally(a, &q.n.Refused, &q.n.EarlyRefused)
-			why := "placeholders"
-			if out.Model != translation.ModelVersion(step) {
-				why = "model"
-			}
-			got = outcome{refused: why == "placeholders"}
-			q.log.Warn("a translation was refused: shown German-only", "kind", "translation_refused", "key", job.Key, "lang", lang, "model", step, "served", out.Model, "why", why,
-				"placeholders", sent.Slots, "together", translation.Group(masked, sent.Kinds, translation.Models[step]).Slots)
+			got = q.refuse(a, job, lang, step, out.Model, masked, sent)
 		default:
 			got, inserted, form = outcome{text: translation.FillNames(strings.TrimSpace(out.Text), job.Slots, given), ok: true}, true, used
 			return got.text, true
@@ -870,25 +862,61 @@ func (q *Queue) ensure(a *asking, job translation.Job, lang string) outcome {
 		return q.leave(a)
 	}
 	if inserted {
-		q.land(lang, job.Key)
-		if form != translation.Forms[0].Name {
-			q.log.Info("a translation the brackets broke was stored another way", "kind", "translation_rescued", "key", job.Key, "lang", lang, "model", model, "way", form)
-		}
-		q.tally(a, &q.n.Stored, &q.n.EarlyStored)
-		q.count(func(n *Counts) {
-			switch form {
-			case "curly":
-				n.RescuedCurly++
-			case "x":
-				n.RescuedX++
-			case "hash":
-				n.RescuedHash++
-			case together:
-				n.RescuedTogether++
-			}
-		})
+		q.wrote(a, job, lang, model, form)
 	}
 	return got
+}
+
+// wrote counts a translation stored now, and logs the way it came when that
+// was not the first.
+func (q *Queue) wrote(a *asking, job translation.Job, lang, model, form string) {
+	q.land(lang, job.Key)
+	if form != translation.Forms[0].Name {
+		q.log.Info("a translation the brackets broke was stored another way", "kind", "translation_rescued", "key", job.Key, "lang", lang, "model", model, "way", form)
+	}
+	q.tally(a, &q.n.Stored, &q.n.EarlyStored)
+	q.count(func(n *Counts) { n.rescued(form) })
+}
+
+// refuse is the outcome of a translation of another model version, or one that
+// lost a placeholder.
+func (q *Queue) refuse(a *asking, job translation.Job, lang, step, served, masked string, sent translation.Job) outcome {
+	q.tally(a, &q.n.Refused, &q.n.EarlyRefused)
+	why := "placeholders"
+	if served != translation.ModelVersion(step) {
+		why = "model"
+	}
+	q.log.Warn("a translation was refused: shown German-only", "kind", "translation_refused", "key", job.Key, "lang", lang, "model", step, "served", served, "why", why,
+		"placeholders", sent.Slots, "together", translation.Group(masked, sent.Kinds, translation.Models[step]).Slots)
+	return outcome{refused: why == "placeholders"}
+}
+
+// unanswered is the outcome of a call that brought no translation.
+func (q *Queue) unanswered(a *asking, reason translation.Reason, step string) outcome {
+	switch reason {
+	case translation.Taken, translation.Loading, later:
+		return outcome{wait: string(reason), model: step}
+	case yielded:
+		return q.leave(a)
+	}
+	q.tally(a, &q.n.Failed, &q.n.EarlyFailed)
+	q.log.Warn("the translator did not translate a message sentence: shown German-only", "kind", "translation_failed", "reason", string(reason), "model", step)
+	down := reason == translation.Busy || reason == translation.Timeout || reason == translation.Unavailable
+	return outcome{retry: down, down: down}
+}
+
+// rescued counts a translation stored in another form than the first.
+func (n *Counts) rescued(form string) {
+	switch form {
+	case "curly":
+		n.RescuedCurly++
+	case "x":
+		n.RescuedX++
+	case "hash":
+		n.RescuedHash++
+	case together:
+		n.RescuedTogether++
+	}
 }
 
 // near are the names near the job's point its German holds, read once for the
@@ -1015,20 +1043,7 @@ func (q *Queue) ask(a *asking, step, input string, slots int, grouped bool) (tra
 		text := f.Encode(input)
 		got, held := a.answers[step+":"+text]
 		if !held {
-			if q.now().Sub(a.since) >= q.set.AskTime {
-				return translation.Outcome{Reason: later}, false, ""
-			}
-			if !q.mayCall(a) {
-				return translation.Outcome{Reason: yielded}, false, ""
-			}
-			switch {
-			case grouped:
-				q.count(func(n *Counts) { n.TogetherCalls++ })
-			case i > 0:
-				q.count(func(n *Counts) { n.FormCalls++ })
-			}
-			got = q.tr.Translate(q.inflight, step, text)
-			if !pinned(got, step) {
+			if got = q.call(a, step, text, i, grouped); !pinned(got, step) {
 				return got, false, ""
 			}
 			a.answers[step+":"+text] = got
@@ -1040,6 +1055,24 @@ func (q *Queue) ask(a *asking, step, input string, slots int, grouped bool) (tra
 		}
 	}
 	return out, false, ""
+}
+
+// call asks the translator for text once, written in the form at place form,
+// unless the sentence's time is over or a reader's sentence waits.
+func (q *Queue) call(a *asking, step, text string, form int, grouped bool) translation.Outcome {
+	if q.now().Sub(a.since) >= q.set.AskTime {
+		return translation.Outcome{Reason: later}
+	}
+	if !q.mayCall(a) {
+		return translation.Outcome{Reason: yielded}
+	}
+	switch {
+	case grouped:
+		q.count(func(n *Counts) { n.TogetherCalls++ })
+	case form > 0:
+		q.count(func(n *Counts) { n.FormCalls++ })
+	}
+	return q.tr.Translate(q.inflight, step, text)
 }
 
 // stored counts and logs a cache that could not be read or written.

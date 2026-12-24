@@ -1,6 +1,7 @@
 package translation_test
 
 import (
+	"fmt"
 	"runtime"
 	"slices"
 	"strconv"
@@ -269,13 +270,7 @@ func TestAMessageIsPutTogetherInItsOwnOrder(t *testing.T) {
 	}
 	for lang := range translation.Routes {
 		p := translation.MessagePlanOf(lines(text), lang, nil)
-		rows := map[string]string{}
-		for _, s := range p.Sentences {
-			if !s.Templated {
-				rows[s.Key] = s.Masked.Text
-			}
-		}
-		got, _, ok := p.Assemble(rows)
+		got, _, ok := p.Assemble(asAsked(p))
 		if !ok {
 			t.Errorf("%s: not assembled", lang)
 		}
@@ -285,6 +280,17 @@ func TestAMessageIsPutTogetherInItsOwnOrder(t *testing.T) {
 			}
 		}
 	}
+}
+
+// asAsked are a plan's sentences for the machine, each its own translation.
+func asAsked(p translation.Plan) map[string]string {
+	rows := map[string]string{}
+	for _, s := range p.Sentences {
+		if !s.Templated {
+			rows[s.Key] = s.Masked.Text
+		}
+	}
+	return rows
 }
 
 // TestTheRowsNamesAreStillMasked: a name the row carries stays a name in a
@@ -400,22 +406,28 @@ func TestTheOppositeDirectionIsNeverLeftGerman(t *testing.T) {
 	} {
 		for _, lang := range []string{"en", "ru"} {
 			for name, p := range map[string]translation.Plan{"message": translation.MessagePlanOf(l, lang, nil), "text": translation.TextPlanOf(strings.Join(l, " "), lang, nil)} {
-				asked := false
-				for _, s := range p.Sentences {
-					if s.Templated && strings.Contains(strings.ToLower(s.Template), "gegen") {
-						t.Errorf("%s %s %q: answered by the table as %q", name, lang, l, s.Template)
-					}
-					asked = asked || !s.Templated && strings.Contains(strings.ToLower(s.Masked.Text), "gegen")
-				}
-				if _, _, done := p.Assemble(nil); done || !asked {
-					t.Errorf("%s %s %q: done %v, the word asked %v", name, lang, l, done, asked)
-				}
+				asksOpposite(t, fmt.Sprintf("%s %s %q", name, lang, l), p)
 			}
 		}
 	}
 	p := translation.MessagePlanOf([]string{"Verkehr wird über die Gegenfahrbahn geleitet"}, "en", nil)
 	if got, _, ok := p.Assemble(nil); !ok || got != "Traffic is routed onto the opposite carriageway" {
 		t.Errorf("%q %v", got, ok)
+	}
+}
+
+// asksOpposite holds a plan to asking the machine for the opposite direction.
+func asksOpposite(t *testing.T, what string, p translation.Plan) {
+	t.Helper()
+	asked := false
+	for _, s := range p.Sentences {
+		if s.Templated && strings.Contains(strings.ToLower(s.Template), "gegen") {
+			t.Errorf("%s: answered by the table as %q", what, s.Template)
+		}
+		asked = asked || !s.Templated && strings.Contains(strings.ToLower(s.Masked.Text), "gegen")
+	}
+	if _, _, done := p.Assemble(nil); done || !asked {
+		t.Errorf("%s: done %v, the word asked %v", what, done, asked)
 	}
 }
 

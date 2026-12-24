@@ -73,6 +73,9 @@ func TestCacheModelIsTheRoute(t *testing.T) {
 	if translation.ModelVersion("nope") != "" {
 		t.Error("unknown model")
 	}
+}
+
+func TestEveryRouteEndsInItsLanguage(t *testing.T) {
 	check := regexp.MustCompile(`^[a-z0-9][a-z0-9.@+_-]{2,199}$`)
 	for lang, steps := range translation.Routes {
 		last := translation.Models[steps[len(steps)-1]]

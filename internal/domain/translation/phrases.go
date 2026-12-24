@@ -84,10 +84,54 @@ func loadPhrases(raw []byte, values map[string]string, t *tables) (*phraseBook, 
 	for lang, p := range t.packs {
 		b.words[lang] = maps.Clone(p.Phrases)
 	}
+	if err := b.resolveAll(slices.Concat(f.Lanes, f.Things, f.Phrases)); err != nil {
+		return nil, err
+	}
+	values = maps.Clone(values)
+	values["SIGN"] = signValue
+	for _, e := range f.Phrases {
+		if err := b.addPhrase(e, values); err != nil {
+			return nil, err
+		}
+	}
+	b.addGerman(f.Lanes, f.Things)
+	for _, e := range f.Connectors {
+		if err := b.addConnector(e, t.packs); err != nil {
+			return nil, err
+		}
+	}
+	if len(b.things) == 0 || len(b.lanes) == 0 {
+		return nil, errors.New("phrases: no thing or no lane")
+	}
+	b.thing = regexp.MustCompile(`^(?:(\d{1,2}) )?(Gefahr (?:durch|von) )?(?:(\d{1,2}) )?(?:(?:ein|eine|einen) )?(` + alternatives(b.things) + `)(?: (` + alternatives(b.lanes) + `))?$`)
+	b.onLane = regexp.MustCompile(`^(.+) (` + alternatives(b.lanes) + `)$`)
+	return b, nil
+}
+
+// addGerman adds the lanes and the thing each German names.
+func (b *phraseBook) addGerman(lanes, things []phraseEntry) {
+	for _, e := range lanes {
+		of := e.Of
+		if len(of) == 0 {
+			of = []string{e.Key}
+		}
+		for _, de := range e.De {
+			b.lanes[de] = of
+		}
+	}
+	for _, e := range things {
+		for _, de := range e.De {
+			b.things[de] = e.Key
+		}
+	}
+}
+
+// resolveAll resolves the entries that have words of their own.
+func (b *phraseBook) resolveAll(entries []phraseEntry) error {
 	var order []phraseEntry
-	for _, e := range slices.Concat(f.Lanes, f.Things, f.Phrases) {
+	for _, e := range entries {
 		if len(e.De) == 0 {
-			return nil, fmt.Errorf("phrases: %s has no German", e.Key)
+			return fmt.Errorf("phrases: %s has no German", e.Key)
 		}
 		if len(e.Of) == 0 {
 			order = append(order, e)
@@ -97,57 +141,43 @@ func loadPhrases(raw []byte, values map[string]string, t *tables) (*phraseBook, 
 	slices.SortStableFunc(order, func(a, b phraseEntry) int { return strings.Count(a.All, "@") - strings.Count(b.All, "@") })
 	for _, e := range order {
 		if err := b.resolve(e); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	values = maps.Clone(values)
-	values["SIGN"] = signValue
-	for _, e := range f.Phrases {
-		for _, de := range e.De {
-			c, err := compile(de, values)
-			if err != nil {
-				return nil, err
-			}
-			c.key = e.Key
-			for lang, w := range b.words {
-				if text, ok := w[e.Key]; ok && !sameHoles(text, c.holes) {
-					return nil, fmt.Errorf("phrases: %s in %s: %q has not the values of %q", e.Key, lang, text, de)
-				}
-			}
-			b.phrases = append(b.phrases, c)
+	return nil
+}
+
+// addPhrase compiles a phrase's German patterns; every language's words must
+// have the values of each.
+func (b *phraseBook) addPhrase(e phraseEntry, values map[string]string) error {
+	for _, de := range e.De {
+		c, err := compile(de, values)
+		if err != nil {
+			return err
 		}
-	}
-	for _, e := range f.Lanes {
-		of := e.Of
-		if len(of) == 0 {
-			of = []string{e.Key}
-		}
-		for _, de := range e.De {
-			b.lanes[de] = of
-		}
-	}
-	for _, e := range f.Things {
-		for _, de := range e.De {
-			b.things[de] = e.Key
-		}
-	}
-	for _, e := range f.Connectors {
-		if len(e.De) == 0 {
-			return nil, fmt.Errorf("phrases: %s has no German", e.Key)
-		}
-		for lang, p := range t.packs {
-			if _, twice := p.Loc[e.Key]; twice || !sameHoles(e.Text[lang], [][2]string{{"x", ""}}) {
-				return nil, fmt.Errorf("phrases: the connector %s in %s: twice, or not with one name", e.Key, lang)
+		c.key = e.Key
+		for lang, w := range b.words {
+			if text, ok := w[e.Key]; ok && !sameHoles(text, c.holes) {
+				return fmt.Errorf("phrases: %s in %s: %q has not the values of %q", e.Key, lang, text, de)
 			}
 		}
-		b.connectors, b.loc[e.Key] = append(b.connectors, keyed{Key: e.Key, De: e.De}), e.Text
+		b.phrases = append(b.phrases, c)
 	}
-	if len(b.things) == 0 || len(b.lanes) == 0 {
-		return nil, errors.New("phrases: no thing or no lane")
+	return nil
+}
+
+// addConnector adds a location connector the template table does not have.
+func (b *phraseBook) addConnector(e phraseEntry, packs map[string]Pack) error {
+	if len(e.De) == 0 {
+		return fmt.Errorf("phrases: %s has no German", e.Key)
 	}
-	b.thing = regexp.MustCompile(`^(?:(\d{1,2}) )?(Gefahr (?:durch|von) )?(?:(\d{1,2}) )?(?:(?:ein|eine|einen) )?(` + alternatives(b.things) + `)(?: (` + alternatives(b.lanes) + `))?$`)
-	b.onLane = regexp.MustCompile(`^(.+) (` + alternatives(b.lanes) + `)$`)
-	return b, nil
+	for lang, p := range packs {
+		if _, twice := p.Loc[e.Key]; twice || !sameHoles(e.Text[lang], [][2]string{{"x", ""}}) {
+			return fmt.Errorf("phrases: the connector %s in %s: twice, or not with one name", e.Key, lang)
+		}
+	}
+	b.connectors, b.loc[e.Key] = append(b.connectors, keyed{Key: e.Key, De: e.De}), e.Text
+	return nil
 }
 
 // resolve writes e's words into the book, its references replaced.

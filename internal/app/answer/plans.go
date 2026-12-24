@@ -52,22 +52,7 @@ func planOf(lang string, t Text, m translation.Message) *plan {
 		}
 		p.lines = translation.StreetPlanOf(lines, lang, names)
 	default:
-		p.lines = translation.Plan{Lang: lang}
-		texts := marks(t)
-		for i, n := range texts {
-			p.lines = p.lines.Under(planMessage(linesFor(t, i, n), lang, names))
-		}
-		if len(p.lines.Keys()) == 0 {
-			break
-		}
-		for i, n := range texts {
-			for j, h := range planHeld(linesFor(t, i, n), n, lang, names) {
-				if i == 0 {
-					p.held = append(p.held, translation.Plan{Lang: lang})
-				}
-				p.held[j] = p.held[j].Under(h)
-			}
-		}
+		p.lines, p.held = messagePlans(t, lang, names)
 	}
 	if !ok {
 		return nothing
@@ -76,6 +61,28 @@ func planOf(lang string, t Text, m translation.Message) *plan {
 	p.terms, p.outside = translation.TermsOf(note, lang, names)
 	p.rank = translation.RankOf(m)
 	return p
+}
+
+// messagePlans are a message's plan and, when it has a sentence for the
+// machine, the plans of its sentences as they were keyed before.
+func messagePlans(t Text, lang string, names translation.NameSet) (lines translation.Plan, held []translation.Plan) {
+	lines = translation.Plan{Lang: lang}
+	texts := marks(t)
+	for i, n := range texts {
+		lines = lines.Under(planMessage(linesFor(t, i, n), lang, names))
+	}
+	if len(lines.Keys()) == 0 {
+		return lines, nil
+	}
+	for i, n := range texts {
+		for j, h := range planHeld(linesFor(t, i, n), n, lang, names) {
+			if i == 0 {
+				held = append(held, translation.Plan{Lang: lang})
+			}
+			held[j] = held[j].Under(h)
+		}
+	}
+	return lines, held
 }
 
 // linesFor are the lines of a message's i-th text: the publisher's for its own

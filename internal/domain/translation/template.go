@@ -60,30 +60,35 @@ func matchPhrase(phrases []compiled, words map[string]string, text, lang string,
 		if !c.mayMatch(text) {
 			continue
 		}
-		m := c.re.FindStringSubmatchIndex(text)
-		if m == nil {
-			continue
-		}
-		values := map[string]string{}
-		ok := true
-		for _, h := range c.holes {
-			i := c.re.SubexpIndex(h[0])
-			raw := ""
-			if m[2*i] >= 0 {
-				raw = text[m[2*i]:m[2*i+1]]
-			}
-			v, good := renderValue(h[1], raw, lang, p)
-			if !good {
-				ok = false
-				break
-			}
-			values[h[0]] = v
-		}
+		values, ok := c.read(text, lang, p)
 		if words, there := words[c.key]; ok && there {
 			return fill(words, values), true
 		}
 	}
 	return "", false
+}
+
+// read are the pattern's values in text, in the page's numbers; false when it
+// does not read the text or a value is none.
+func (c compiled) read(text, lang string, p Pack) (map[string]string, bool) {
+	m := c.re.FindStringSubmatchIndex(text)
+	if m == nil {
+		return nil, false
+	}
+	values := map[string]string{}
+	for _, h := range c.holes {
+		i := c.re.SubexpIndex(h[0])
+		raw := ""
+		if m[2*i] >= 0 {
+			raw = text[m[2*i]:m[2*i+1]]
+		}
+		v, ok := renderValue(h[1], raw, lang, p)
+		if !ok {
+			return nil, false
+		}
+		values[h[0]] = v
+	}
+	return values, true
 }
 
 // splitClauses are a sentence's clauses: split at ", " outside brackets.
@@ -218,56 +223,47 @@ func locationSegment(segment string, p Pack) (string, bool) {
 	}
 	var out []string
 	for i := 0; i < len(w); {
-		if c, ok := findConnector(roadText.alone, w, i); ok {
-			out = append(out, p.Loc[c.key])
-			i += len(c.words)
-			continue
-		}
-		if w[i] == "zwischen" {
-			a, an, ok := slotAt(w, i+1, p)
-			if !ok || an >= len(w) || w[an] != "und" {
-				return "", false
-			}
-			b, bn, ok := slotAt(w, an+1, p)
-			if !ok {
-				return "", false
-			}
-			out = append(out, fill(p.Loc["between"], map[string]string{"a": a, "b": b}))
-			i = bn
-			continue
-		}
-		if c, ok := findConnector(roadText.prefix, w, i); ok {
-			var x string
-			var next int
-			if c.key == "toward" || c.key == "at" {
-				x, next, ok = slotAt(w, i+len(c.words), p)
-			} else {
-				x, next, ok = nameRun(w, i+len(c.words))
-			}
-			if !ok {
-				return "", false
-			}
-			out = append(out, fill(p.Loc[c.key], map[string]string{"x": x}))
-			i = next
-			continue
-		}
-		a, an, ok := nameRun(w, i)
+		say, next, ok := locationPart(w, i, p)
 		if !ok {
 			return "", false
 		}
-		if an < len(w) && w[an] == "bis" {
-			b, bn, ok := nameRun(w, an+1)
-			if !ok {
-				return "", false
-			}
-			out = append(out, fill(p.Loc["stretch"], map[string]string{"a": a, "b": b}))
-			i = bn
-			continue
-		}
-		out = append(out, a)
-		i = an
+		out = append(out, say)
+		i = next
 	}
 	return strings.Join(out, " "), true
+}
+
+// locationPart is the part of a location that begins at word i, in the pack's
+// words, and the word after it: a connector alone, "zwischen" with two names, a
+// connector with its name, or a name with or without "bis" and another.
+func locationPart(w []string, i int, p Pack) (string, int, bool) {
+	if c, ok := findConnector(roadText.alone, w, i); ok {
+		return p.Loc[c.key], i + len(c.words), true
+	}
+	if w[i] == "zwischen" {
+		a, an, ok := slotAt(w, i+1, p)
+		if !ok || an >= len(w) || w[an] != "und" {
+			return "", 0, false
+		}
+		b, bn, ok := slotAt(w, an+1, p)
+		return fill(p.Loc["between"], map[string]string{"a": a, "b": b}), bn, ok
+	}
+	if c, ok := findConnector(roadText.prefix, w, i); ok {
+		var x string
+		var next int
+		if c.key == "toward" || c.key == "at" {
+			x, next, ok = slotAt(w, i+len(c.words), p)
+		} else {
+			x, next, ok = nameRun(w, i+len(c.words))
+		}
+		return fill(p.Loc[c.key], map[string]string{"x": x}), next, ok
+	}
+	a, an, ok := nameRun(w, i)
+	if !ok || an >= len(w) || w[an] != "bis" {
+		return a, an, ok
+	}
+	b, bn, ok := nameRun(w, an+1)
+	return fill(p.Loc["stretch"], map[string]string{"a": a, "b": b}), bn, ok
 }
 
 // translateLocation is a location (segments separated by commas) in the
@@ -333,37 +329,15 @@ func sentenceBody(body, lang string, p Pack) (string, bool) {
 		// thousand words was quadratic, #105)
 		at := 0
 		for i := 0; at >= 0; i++ {
-			head, tail := "", clause
-			if i > 0 {
-				head, tail = clause[:at], clause[at+1:]
-			}
-			if next := strings.IndexByte(tail, ' '); next < 0 {
-				at = -1
-			} else if i == 0 {
-				at = next
-			} else {
-				at += 1 + next
-			}
+			var head, tail string
+			head, tail, at = splitAt(clause, i, at)
 			phrases, ok := phrasesFrom(append([]string{tail}, clauses[k+1:]...), lang, p)
 			if !ok {
 				continue
 			}
-			// the German's own colon after the location ("A7 Bad
-			// Hersfeld: Stau") is the one the join writes, never a second
-			head = strings.TrimRight(head, ":")
-			loc := slices.Clone(clauses[:k])
-			if head != "" {
-				loc = append(loc, head)
+			if say, ok := locatedPhrases(clauses[:k], head, phrases, p); ok {
+				return say, true
 			}
-			locText := strings.Join(loc, ", ")
-			if locText == "" {
-				return capitalise(strings.Join(phrases, ", "), p), true
-			}
-			l, ok := translateLocation(locText, p)
-			if !ok {
-				continue
-			}
-			return l + ": " + strings.Join(phrases, ", "), true
 		}
 	}
 	// a sentence that is a location alone: read when it parses and says at
@@ -373,4 +347,35 @@ func sentenceBody(body, lang string, p Pack) (string, bool) {
 		return l, true
 	}
 	return "", false
+}
+
+// splitAt is split i of a clause, before its first word (0) or at the space at
+// offset at, and the offset of the next space; -1 when none follows.
+func splitAt(clause string, i, at int) (head, tail string, next int) {
+	tail, begin := clause, 0
+	if i > 0 {
+		head, tail, begin = clause[:at], clause[at+1:], at+1
+	}
+	if next = strings.IndexByte(tail, ' '); next >= 0 {
+		next += begin
+	}
+	return head, tail, next
+}
+
+// locatedPhrases are phrases behind the location before them, the clauses and
+// the head of the phrases' own; false when that is no location.
+func locatedPhrases(before []string, head string, phrases []string, p Pack) (string, bool) {
+	// the German's own colon after the location ("A7 Bad
+	// Hersfeld: Stau") is the one the join writes, never a second
+	head = strings.TrimRight(head, ":")
+	loc := slices.Clone(before)
+	if head != "" {
+		loc = append(loc, head)
+	}
+	locText := strings.Join(loc, ", ")
+	if locText == "" {
+		return capitalise(strings.Join(phrases, ", "), p), true
+	}
+	l, ok := translateLocation(locText, p)
+	return l + ": " + strings.Join(phrases, ", "), ok
 }

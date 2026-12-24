@@ -71,15 +71,7 @@ func FuzzForms(f *testing.F) {
 			t.Fatalf("%q: the brackets do not fit", text)
 		}
 		for _, form := range Forms {
-			read := form.Decode(text)
-			if form.Fits(text) {
-				if got := form.Decode(form.Encode(text)); got != brackets {
-					t.Fatalf("%s %q: read back %q, the brackets write %q", form.Name, text, got, brackets)
-				}
-			}
-			if form.Name != "brackets" && !form.Fits(text) && read == text && form.Decode(form.Encode(text)) == brackets {
-				t.Fatalf("%s %q: refused though it holds no token and reads back", form.Name, text)
-			}
+			readsBack(t, form, text, brackets)
 		}
 		if len(placeholder.FindAllString(text, -1)) > MaxSlots {
 			return
@@ -91,6 +83,22 @@ func FuzzForms(f *testing.F) {
 			t.Fatalf("%q: asked %q, read back %v %q", text, p.Text, ok, got)
 		}
 	})
+}
+
+// readsBack holds a form to what the brackets write, and to refusing no text it
+// could carry.
+func readsBack(t *testing.T, form Form, text, brackets string) {
+	t.Helper()
+	back := form.Decode(form.Encode(text))
+	if form.Fits(text) {
+		if back != brackets {
+			t.Fatalf("%s %q: read back %q, the brackets write %q", form.Name, text, back, brackets)
+		}
+		return
+	}
+	if form.Name != "brackets" && form.Decode(text) == text && back == brackets {
+		t.Fatalf("%s %q: refused though it holds no token and reads back", form.Name, text)
+	}
 }
 
 // FuzzLoadPhrases (TEST-006, TST-016): the frequent phrases are read by

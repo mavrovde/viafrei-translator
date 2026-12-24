@@ -139,47 +139,53 @@ func TestASentenceInFlightForNobodyIsNotRenewedToo(t *testing.T) {
 // the translator is back.
 func TestAnOutageCostsARenewalOneAttemptAPause(t *testing.T) {
 	for _, reason := range []translation.Reason{translation.Unavailable, translation.Busy, translation.Timeout, translation.Loading} {
-		down, perTry := true, 1
-		s := &stub{answer: func(model, text string) translation.Outcome {
-			if down {
-				return translation.Outcome{Reason: reason}
-			}
-			return echo(model, text)
-		}}
-		set := settings
-		set.CoolingMax = 1000
-		if reason == translation.Loading {
-			perTry = set.WaitAsks
+		outage(t, reason)
+	}
+}
+
+// outage renews 500 sentences through three pauses of a translator that is away.
+func outage(t *testing.T, reason translation.Reason) {
+	t.Helper()
+	down, perTry := true, 1
+	s := &stub{answer: func(model, text string) translation.Outcome {
+		if down {
+			return translation.Outcome{Reason: reason}
 		}
-		q, clk, log := queue(t, newCache(), s, set)
-		ctx := context.Background()
-		for pause := range 3 {
-			for i := range 500 {
-				q.Renew(job("en", "Satz "+strconv.Itoa(i)))
-			}
-			q.Drain(ctx)
-			if got := len(s.asked()); got != (pause+1)*perTry {
-				t.Fatalf("%s: %d calls after %d pauses", reason, got, pause)
-			}
-			if w := strings.Count(log.String(), "translation_failed"); w != pause+1 {
-				t.Errorf("%s: %d warnings after %d pauses", reason, w, pause)
-			}
-			clk.add(set.RetryCool)
+		return echo(model, text)
+	}}
+	set := settings
+	set.CoolingMax = 1000
+	if reason == translation.Loading {
+		perTry = set.WaitAsks
+	}
+	q, clk, log := queue(t, newCache(), s, set)
+	ctx := context.Background()
+	for pause := range 3 {
+		for i := range 500 {
+			q.Renew(job("en", "Satz "+strconv.Itoa(i)))
 		}
-		// back, but the pause is not over: only a reader's is asked
-		clk.add(-time.Second)
-		down = false
-		n := len(s.asked())
-		q.Enqueue(job("en", "Gefragt"))
 		q.Drain(ctx)
-		if got := s.asked()[n:]; !slices.Equal(got, []string{"opus-mt-de-en:Gefragt"}) {
-			t.Errorf("%s: asked in the pause: %q", reason, got)
+		if got := len(s.asked()); got != (pause+1)*perTry {
+			t.Fatalf("%s: %d calls after %d pauses", reason, got, pause)
 		}
-		clk.add(time.Second)
-		q.Drain(ctx)
-		if got := len(s.asked()) - n - 1; got != 500 {
-			t.Errorf("%s: %d of 500 renewed once it is back", reason, got)
+		if w := strings.Count(log.String(), "translation_failed"); w != pause+1 {
+			t.Errorf("%s: %d warnings after %d pauses", reason, w, pause)
 		}
+		clk.add(set.RetryCool)
+	}
+	// back, but the pause is not over: only a reader's is asked
+	clk.add(-time.Second)
+	down = false
+	n := len(s.asked())
+	q.Enqueue(job("en", "Gefragt"))
+	q.Drain(ctx)
+	if got := s.asked()[n:]; !slices.Equal(got, []string{"opus-mt-de-en:Gefragt"}) {
+		t.Errorf("%s: asked in the pause: %q", reason, got)
+	}
+	clk.add(time.Second)
+	q.Drain(ctx)
+	if got := len(s.asked()) - n - 1; got != 500 {
+		t.Errorf("%s: %d of 500 renewed once it is back", reason, got)
 	}
 }
 

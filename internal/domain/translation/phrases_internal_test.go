@@ -38,20 +38,10 @@ func TestTheFrequentPhrasesAreInEveryLanguage(t *testing.T) {
 	}
 	for _, e := range slices.Concat(f.Lanes, f.Things, f.Phrases) {
 		if len(e.Of) > 0 {
-			for _, k := range e.Of {
-				if thePhrases.words["en"][k] == "" {
-					t.Errorf("%s is made of %s, which there is not", e.Key, k)
-				}
-			}
+			madeOfPhrases(t, e)
 			continue
 		}
-		var gaps []string
-		for _, lang := range slices.Sorted(maps.Keys(Routes)) {
-			if thePhrases.words[lang][e.Key] == "" {
-				gaps = append(gaps, lang)
-			}
-		}
-		if !slices.Equal(gaps, leftOut[e.Key]) {
+		if gaps := without(e.Key); !slices.Equal(gaps, leftOut[e.Key]) {
 			t.Errorf("%s: no words in %v, named here %v", e.Key, gaps, leftOut[e.Key])
 		}
 		for lang := range e.Text {
@@ -60,6 +50,27 @@ func TestTheFrequentPhrasesAreInEveryLanguage(t *testing.T) {
 			}
 		}
 	}
+}
+
+// madeOfPhrases holds an entry to parts that there are.
+func madeOfPhrases(t *testing.T, e phraseEntry) {
+	t.Helper()
+	for _, k := range e.Of {
+		if thePhrases.words["en"][k] == "" {
+			t.Errorf("%s is made of %s, which there is not", e.Key, k)
+		}
+	}
+}
+
+// without are the languages that have no words for key.
+func without(key string) []string {
+	var gaps []string
+	for _, lang := range slices.Sorted(maps.Keys(Routes)) {
+		if thePhrases.words[lang][key] == "" {
+			gaps = append(gaps, lang)
+		}
+	}
+	return gaps
 }
 
 // letters is the script a language writes in, beside the names it keeps.
@@ -78,39 +89,53 @@ var foreign = map[string]string{"bg": "ыэёіїєґ", "ru": "іїєґђјљњ�
 // the phrases, and each is written in its language's own letters, so a slip
 // of a column shows.
 func TestNoGermanIsLeftInAFrequentPhrase(t *testing.T) {
-	german := map[string]bool{}
 	f := bookFile(t)
-	word := regexp.MustCompile(`\p{L}{4,}`)
 	all := slices.Concat(f.Lanes, f.Things, f.Phrases)
-	for _, e := range all {
-		for _, de := range e.De {
-			for _, w := range word.FindAllString(fillHoles(de), -1) {
-				german[strings.ToLower(w)] = true
-			}
-		}
-	}
+	german := germanWords(all)
 	// Words the language shares with German, read one by one.
 	shared := map[string][]string{"nl": {"personen", "alle", "rechts"}, "da": {"alle", "hund", "situation", "person"},
 		"en": {"situation", "person"}, "fr": {"situation", "palette"}, "it": {"alle"}}
 	for _, e := range all {
 		for lang, text := range e.Text {
-			plain := reference.ReplaceAllString(fillHoles(text), "")
-			for _, w := range word.FindAllString(plain, -1) {
-				if german[strings.ToLower(w)] && !slices.Contains(shared[lang], strings.ToLower(w)) {
-					t.Errorf("%s in %s: %q holds the German %q", e.Key, lang, text, w)
-				}
-			}
-			if re := letters[lang]; re != nil && re.MatchString(plain) {
-				t.Errorf("%s in %s: %q in other letters", e.Key, lang, text)
-			}
-			if strings.ContainsAny(strings.ToLower(plain), foreign[lang]) {
-				t.Errorf("%s in %s: %q holds a letter the language does not write", e.Key, lang, text)
-			}
-			if strings.TrimSpace(text) != text || strings.HasSuffix(text, ".") {
-				t.Errorf("%s in %s: %q", e.Key, lang, text)
+			saysNoGerman(t, e.Key, lang, text, german, shared[lang])
+		}
+	}
+}
+
+// saysNoGerman holds a phrase's words in a language to that language's letters
+// and to no German word but the shared ones.
+func saysNoGerman(t *testing.T, key, lang, text string, german map[string]bool, shared []string) {
+	t.Helper()
+	plain := reference.ReplaceAllString(fillHoles(text), "")
+	for _, w := range longWord.FindAllString(plain, -1) {
+		if german[strings.ToLower(w)] && !slices.Contains(shared, strings.ToLower(w)) {
+			t.Errorf("%s in %s: %q holds the German %q", key, lang, text, w)
+		}
+	}
+	if re := letters[lang]; re != nil && re.MatchString(plain) {
+		t.Errorf("%s in %s: %q in other letters", key, lang, text)
+	}
+	if strings.ContainsAny(strings.ToLower(plain), foreign[lang]) {
+		t.Errorf("%s in %s: %q holds a letter the language does not write", key, lang, text)
+	}
+	if strings.TrimSpace(text) != text || strings.HasSuffix(text, ".") {
+		t.Errorf("%s in %s: %q", key, lang, text)
+	}
+}
+
+var longWord = regexp.MustCompile(`\p{L}{4,}`)
+
+// germanWords are the longer words of the entries' German, in small letters.
+func germanWords(entries []phraseEntry) map[string]bool {
+	german := map[string]bool{}
+	for _, e := range entries {
+		for _, de := range e.De {
+			for _, w := range longWord.FindAllString(fillHoles(de), -1) {
+				german[strings.ToLower(w)] = true
 			}
 		}
 	}
+	return german
 }
 
 // numbers are the numbers of a text by value: Czech writes 5.11. for 05.11.
@@ -166,6 +191,9 @@ func TestAFrequentPhraseIsReadWithItsValues(t *testing.T) {
 			t.Errorf("%q in %s: %q %v, want %q", c.de, c.lang, got, ok, c.want)
 		}
 	}
+}
+
+func TestEveryFrequentPhraseKeepsItsNumbers(t *testing.T) {
 	f := bookFile(t)
 	sample := map[string]string{"DT": "05.11.2026", "TIME": "07:30 Uhr", "N": "3", "MEASURE": "4 km", "SIGN": "U 88"}
 	read := 0
@@ -177,21 +205,26 @@ func TestAFrequentPhraseIsReadWithItsValues(t *testing.T) {
 				if ok == slices.Contains(leftOut[e.Key], lang) {
 					t.Errorf("%q in %s: read %v", text, lang, ok)
 				}
-				if !ok {
-					continue
-				}
-				read++
-				want, have := numbers(text), numbers(got)
-				slices.Sort(want)
-				slices.Sort(have)
-				if !slices.Equal(want, have) {
-					t.Errorf("%q in %s: %q lost or changed a number", text, lang, got)
+				if ok {
+					read++
+					sameNumbers(t, text, lang, got)
 				}
 			}
 		}
 	}
 	if read < 21*48 {
 		t.Errorf("%d read", read)
+	}
+}
+
+// sameNumbers holds a phrase in a language to the numbers of its German.
+func sameNumbers(t *testing.T, text, lang, got string) {
+	t.Helper()
+	want, have := numbers(text), numbers(got)
+	slices.Sort(want)
+	slices.Sort(have)
+	if !slices.Equal(want, have) {
+		t.Errorf("%q in %s: %q lost or changed a number", text, lang, got)
 	}
 }
 
