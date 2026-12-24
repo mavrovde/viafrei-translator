@@ -3,7 +3,7 @@ package buildinfo_test
 import (
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/buildinfo"
+	"github.com/mavrovde/viafrei-translator/internal/buildinfo"
 )
 
 func TestDevelopmentBuildFacts(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestTheHeldPlansKeyAsBefore: what a message asked before every place was a

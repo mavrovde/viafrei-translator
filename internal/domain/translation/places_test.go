@@ -3,7 +3,7 @@ package translation_test
 import (
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestEveryPlaceIsAPlaceholder: a phrase is one template whichever towns,

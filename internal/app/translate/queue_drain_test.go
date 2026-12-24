@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/app/translate"
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/app/translate"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // gate is a translator that blocks every call until released one by one,

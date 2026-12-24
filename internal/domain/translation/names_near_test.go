@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestTheNamesATextMayHold: the parts looked up near a text's point begin and

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // places are the names of the map near one point.

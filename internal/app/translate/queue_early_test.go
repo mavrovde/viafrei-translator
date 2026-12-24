@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/app/translate"
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/app/translate"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // early are the settings with calls for sentences no answer has shown.

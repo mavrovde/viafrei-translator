@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestDaysAndHoursAreReadFromTheTable: no machine is asked, and a text that

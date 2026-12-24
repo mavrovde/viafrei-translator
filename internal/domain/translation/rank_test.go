@@ -3,7 +3,7 @@ package translation_test
 import (
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // A message that says a closure or a danger is wanted before every other,

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/adapters/translator"
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/adapters/translator"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestTranslateMapsEveryAnswerToAnOutcome: a stub translator answers each

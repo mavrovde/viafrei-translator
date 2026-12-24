@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // The names a service alert gives after the words of a journey are places,

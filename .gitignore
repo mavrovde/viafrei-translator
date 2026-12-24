@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/dist/
+*.test
+*.out
+/coverage.*
+__pycache__/
+
+# Local configuration and secrets
+.env
+
+# Editors and assistants
+.idea/
+.vscode/
+.DS_Store
+.claude/

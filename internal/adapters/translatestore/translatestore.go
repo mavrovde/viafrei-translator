@@ -12,17 +12,17 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/mavrovde/viafrei-api/internal/invariant"
-	"github.com/mavrovde/viafrei-api/internal/runtime/config"
+	"github.com/mavrovde/viafrei-translator/internal/invariant"
+	"github.com/mavrovde/viafrei-translator/internal/runtime/config"
 )
 
 // The statements, prepared once per connection under their names (the
 // pool's AfterConnect) and run by name.
 const (
-	hasName    = "api_translation_has"
-	insertName = "api_translation_insert"
-	touchName  = "api_translation_touch"
-	lockName   = "api_translation_lock"
+	hasName    = "translator_write_has"
+	insertName = "translator_write_insert"
+	touchName  = "translator_write_touch"
+	lockName   = "translator_write_lock"
 
 	// hasSQL: is the row (key, lang, model) there, and its text.
 	hasSQL = `select text from translation_cache where key = $1 and lang = $2 and model = $3`
@@ -46,14 +46,14 @@ type Store struct {
 	pool *pgxpool.Pool
 }
 
-// PoolConfig is the pool of the writer role (translation.writer_url and
-// writer_pool_max). The error never quotes the URL.
+// PoolConfig is the pool of the writer role (db.url and
+// db.write_pool_max). The error never quotes the URL.
 func PoolConfig(cfg *config.Config) (*pgxpool.Config, error) {
-	pc, err := pgxpool.ParseConfig(cfg.Translation.WriterURL.Reveal())
+	pc, err := pgxpool.ParseConfig(cfg.DB.URL.Reveal())
 	if err != nil {
-		return nil, errors.New("translatestore: translation.writer_url is not a valid connection URL")
+		return nil, errors.New("translatestore: db.url is not a valid connection URL")
 	}
-	pc.MaxConns = int32(cfg.Translation.WriterPoolMax) // #nosec G115 -- bounded 1..4 by the declaration
+	pc.MaxConns = int32(cfg.DB.WritePoolMax) // #nosec G115 -- bounded by the declaration
 	pc.MinConns = 0
 	pc.ConnConfig.ConnectTimeout = cfg.DB.ConnectTimeout
 	pc.ConnConfig.RuntimeParams["application_name"] = cfg.DB.ApplicationName

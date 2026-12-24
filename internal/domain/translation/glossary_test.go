@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // glossaryPins are the safety glossary's terms pinned per language (#105

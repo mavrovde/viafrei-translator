@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // Golden is test/parity/translation/golden.json: the platform's own
 // sentence planner and its place render's translation step run on a set of
-// German traffic messages (test/parity/translation/gen.mjs).
+// German traffic messages, recorded while the platform still translated.
 type Golden struct {
 	Routes   map[string]*string `json:"routes"`
 	Messages []struct {

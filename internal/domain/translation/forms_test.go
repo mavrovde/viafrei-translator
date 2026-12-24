@@ -3,7 +3,7 @@ package translation_test
 import (
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestPlaceholderFormsRoundTrip (#105 E1): each form writes a masked

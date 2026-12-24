@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/app/translate"
+	"github.com/mavrovde/viafrei-translator/internal/app/translate"
 )
 
 // TestALandedSentenceIsTold: a sentence stored, or found stored by another,

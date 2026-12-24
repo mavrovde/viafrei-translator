@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/app/translate"
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/app/translate"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // ranked is a job of a rank.

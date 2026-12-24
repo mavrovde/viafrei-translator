@@ -1,0 +1,186 @@
+package features
+
+// Records what viafrei-api answered before its translation code moved: put
+// into internal/app/features of viafrei-api and run with
+//
+//	ANSWERS_OUT=answers.json go test ./internal/app/features -run TestRecordAnswers
+//
+// Every text is written as the client of viafrei-translator sends it (its entry
+// rule applied: roads.NoteOf, roads.NoteLines), with what the old code answers
+// with an empty store, with half of the sentences stored and with all of them,
+// and the sentences it hands to the fill.
+
+import (
+	"context"
+	"encoding/json"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/mavrovde/viafrei-api/internal/domain/geo"
+	"github.com/mavrovde/viafrei-api/internal/domain/roads"
+	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+)
+
+type recordedText struct {
+	Text      string             `json:"text"`
+	Lines     []string           `json:"lines,omitempty"`
+	Under     string             `json:"under,omitempty"`
+	Kind      string             `json:"kind"`
+	Names     translation.Row    `json:"names"`
+	Point     *translation.Point `json:"point,omitempty"`
+	AskStreet bool               `json:"askStreet,omitempty"`
+}
+
+type recordedAnswer struct {
+	State   string   `json:"state"`
+	Text    string   `json:"text,omitempty"`
+	Machine bool     `json:"machine,omitempty"`
+	Terms   []string `json:"terms,omitempty"`
+	LeftOut bool     `json:"leftOut,omitempty"`
+	Jobs    []string `json:"jobs,omitempty"`
+	Renewed []string `json:"renewed,omitempty"`
+}
+
+func TestRecordAnswers(t *testing.T) {
+	out := os.Getenv("ANSWERS_OUT")
+	if out == "" {
+		t.Skip("ANSWERS_OUT names no file")
+	}
+	raw, err := os.ReadFile("../../../test/parity/translation/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var g statesGolden
+	if err := json.Unmarshal(raw, &g); err != nil {
+		t.Fatal(err)
+	}
+	type in struct {
+		kind, text, lines, under string
+		row                      translation.Row
+		street                   bool
+	}
+	var ins []in
+	for _, m := range g.Messages {
+		row := translation.Row{Road: str(m.Item.Road), Place: str(m.Place), Junction: str(m.Item.Junction), Section: str(m.Item.Section), Direction: str(m.Item.Direction)}
+		ins = append(ins, in{kind: "message", text: m.Text, row: row}, in{kind: "beside", text: m.Text, row: row}, in{kind: "words", text: m.Text})
+	}
+	ins = append(ins,
+		in{kind: "message", text: "A70 Celle/Peine Richtung Unna zwischen Gifhorn und Soest Gefahr durch defekten LKW, Standstreifen blockiert, bis 16:30 Uhr", lines: "A70 Celle/Peine Richtung Unna\nzwischen Gifhorn und Soest\nGefahr durch defekten LKW, Standstreifen blockiert, bis 16:30 Uhr", row: translation.Row{Road: "A70", Section: "Gifhorn – Soest", Direction: "Unna"}},
+		in{kind: "message", text: "Kanalarbeiten im Rosenhang\nVollsperrung", under: "Vollsperrung", row: translation.Row{Section: "Rosenhang"}},
+		in{kind: "beside", text: "Neubau eines Radwegs.\nTiefbau", under: "Tiefbau"},
+		in{kind: "words", text: "Leitungsarbeiten vor Haus 12\nHalbseitige Sperrung", under: "Halbseitige Sperrung"},
+		in{kind: "message", text: "Gesperrt am Rosenhang.", street: true},
+		in{kind: "message", text: "Stau am Rosenhang.", row: translation.Row{Road: "B7"}, street: true},
+		in{kind: "message", text: "Eisglätte, Hang abgerutscht. Bitte langsam fahren."},
+		in{kind: "place", text: "zwischen Gifhorn und Bogen"},
+		in{kind: "place", text: "Bogen"},
+		in{kind: "place", text: "Richtung Unna, Höhe Abzweig nach Soest"},
+		in{kind: "hours", text: "Mo - Fr 8 - 18 Uhr"},
+		in{kind: "hours", text: "Mo-Sa, 7:00-19:00"},
+		in{kind: "hours", text: "irgendwann am Abend"},
+		in{kind: "sign", text: "Lieferverkehr frei"},
+		in{kind: "sign", text: "Unter den Eichen: 3,8 m"},
+		in{kind: "sign", text: "Fahrzeuge über 7,5 t, Anlieger frei"},
+		in{kind: "alert", text: "Haltestelle Marktplatz entfällt wegen Bauarbeiten", row: translation.Row{Place: "Marktplatz"}},
+		in{kind: "alert", text: "S1: Verspätungen und Teilausfälle zwischen Quillau und Wedel"},
+		in{kind: "alert", text: "Aufzug an der Station Rathaus außer Betrieb"},
+		in{kind: "context", text: "Rastatt"},
+		in{kind: "context", text: "Rastatt; Straßenschäden auf 2 km"},
+		in{kind: "context", text: "Sanierung der Fahrbahn; Umleitung über L77"},
+		in{kind: "context", text: "Brücke 12"},
+	)
+	at := &geo.Point{Lat: 50.1, Lon: 8.6}
+	type record struct {
+		Request recordedText                         `json:"request"`
+		Answers map[string]map[string]recordedAnswer `json:"answers"`
+	}
+	var records []record
+	for _, v := range ins {
+		o := origin{family: "traffic_kassel", row: v.row, at: at}
+		build := func(into **translation.Result) freeText {
+			var f freeText
+			switch v.kind {
+			case "message":
+				f = o.message(&v.text, into)
+			case "beside":
+				f = o.beside(&v.text, into)
+			case "words":
+				f = o.words(&v.text, into)
+			case "place":
+				f = o.place(&v.text, into)
+			case "hours":
+				f = o.hours(&v.text, into)
+			case "sign":
+				f = o.sign(&v.text, into)
+			case "alert":
+				f = alertText(&v.text, []string{"traffic_kassel"}, v.row.Place, at, into)
+			case "context":
+				f = contextText("", []string{"traffic_kassel"}, &v.text, at, into)
+			}
+			f.Lines, f.Under = v.lines, v.under
+			if v.street {
+				f.street = at
+			}
+			return f
+		}
+		note := func(s string) string { return str(roads.NoteOf(&s)) }
+		q := recordedText{Kind: v.kind, Names: v.row, Point: (*translation.Point)(at), AskStreet: v.street}
+		if v.under != "" {
+			q.Text, q.Under = note(strings.TrimSuffix(v.text, "\n"+v.under)), note(v.under)
+		} else {
+			q.Text = note(v.text)
+			if v.lines != "" {
+				q.Lines = roads.NoteLines(v.lines, q.Text)
+			}
+		}
+		rec := record{q, map[string]map[string]recordedAnswer{}}
+		for lang := range translation.Routes {
+			rows := map[string]string{}
+			ask := func(rows map[string]string) (recordedAnswer, []translation.Job) {
+				var r *translation.Result
+				f := &fillFake{}
+				translating(&cacheFake{rows: rows, streets: map[string]string{"0": "Am Rosenhang"}}, f).translateTexts(WithMessageLanguage(context.Background(), lang), nil, []freeText{build(&r)})
+				if r == nil {
+					return recordedAnswer{State: "names"}, nil
+				}
+				a := recordedAnswer{State: string(r.State), Text: r.Text, Machine: r.Machine, Terms: r.Terms, LeftOut: r.LeftOut}
+				for _, j := range f.jobs {
+					a.Jobs = append(a.Jobs, j.Key[:16])
+				}
+				for _, j := range f.renewed {
+					a.Renewed = append(a.Renewed, j.Key[:16])
+				}
+				return a, f.jobs
+			}
+			got := map[string]recordedAnswer{}
+			empty, jobs := ask(nil)
+			got["empty"] = empty
+			if len(jobs) > 0 {
+				keys := map[string]string{}
+				for _, j := range jobs {
+					keys[j.Key] = "~" + j.Text + "~"
+				}
+				for i, k := range slices.Sorted(maps.Keys(keys)) {
+					if i%2 == 1 {
+						rows[k] = keys[k]
+					}
+				}
+				got["half"], _ = ask(rows)
+				got["full"], _ = ask(keys)
+			}
+			rec.Answers[lang] = got
+		}
+		records = append(records, rec)
+	}
+	b, err := json.Marshal(map[string]any{"source": "viafrei-api 7fdb3ac75550a0c49b10329a6a453189e108d69b", "stored": "a stored sentence is its masked German between two ~", "street": "Am Rosenhang", "texts": records})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(out, append(b, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d texts in %d languages", len(records), len(translation.Routes))
+}

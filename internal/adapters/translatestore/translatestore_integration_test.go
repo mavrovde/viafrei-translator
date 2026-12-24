@@ -13,9 +13,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/mavrovde/viafrei-api/internal/adapters/translatestore"
-	"github.com/mavrovde/viafrei-api/internal/runtime/config"
-	"github.com/mavrovde/viafrei-api/internal/testkit/pgtest"
+	"github.com/mavrovde/viafrei-translator/internal/adapters/translatestore"
+	"github.com/mavrovde/viafrei-translator/internal/runtime/config"
+	"github.com/mavrovde/viafrei-translator/internal/testkit/pgtest"
 )
 
 // writerRole is the translation cache's writer role the database image
@@ -73,8 +73,8 @@ func writerURL(t *testing.T, database string) string {
 // configFor is the configuration of the writer at url.
 func configFor(url string) *config.Config {
 	cfg := config.Defaults()
-	cfg.Translation.WriterURL = config.NewSecret(url)
-	cfg.Translation.WriterPoolMax = 2
+	cfg.DB.URL = config.NewSecret(url)
+	cfg.DB.WritePoolMax = 2
 	return cfg
 }
 

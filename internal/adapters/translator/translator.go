@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // Client asks the translator at a base URL.

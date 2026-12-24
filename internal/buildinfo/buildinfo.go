@@ -1,13 +1,11 @@
-// Package buildinfo carries the version facts of a build: the API version and
+// Package buildinfo carries the version facts of a build: the version and
 // commit injected at build time with
-// -ldflags "-X github.com/mavrovde/viafrei-api/internal/buildinfo.version=...".
-// The API's release version is also the platform version /v1/meta reports
-// (docs/RELEASING.md).
+// -ldflags "-X github.com/mavrovde/viafrei-translator/internal/buildinfo.version=...".
 package buildinfo
 
 // Set by the linker. The defaults describe a development build.
 var (
-	version = "0.2.0-dev"
+	version = "0.1.0-dev"
 	commit  = "unknown"
 	date    = ""
 )

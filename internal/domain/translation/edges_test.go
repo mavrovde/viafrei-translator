@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestASentenceWithNoPlaceholder (#105 D1): a sentence with nothing to

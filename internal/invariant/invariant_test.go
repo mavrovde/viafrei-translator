@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/invariant"
+	"github.com/mavrovde/viafrei-translator/internal/invariant"
 )
 
 func TestMustReturnsTheValue(t *testing.T) {

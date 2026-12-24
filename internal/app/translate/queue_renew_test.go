@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // TestWhatIsShownHeldIsRenewedLast: a sentence shown in a translation held

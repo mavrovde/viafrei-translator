@@ -70,7 +70,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // Translator translates one sentence with one model (its short name).

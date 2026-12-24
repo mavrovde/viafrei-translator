@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // asked are the masked texts a plan asks of the machine, in order.

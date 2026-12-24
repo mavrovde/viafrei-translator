@@ -1,4 +1,4 @@
-package features
+package answer
 
 import (
 	"context"
@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mavrovde/viafrei-api/internal/domain/translation"
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
 // statesGolden is what this test reads of test/parity/translation/golden.json:
-// the messages' rows, and the platform's place render's translation step
-// run on one of them per case (gen.mjs).
+// the messages' rows, and the translation step of the platform's place render
+// run on one of them per case, recorded while the platform still translated.
 type statesGolden struct {
 	Messages []struct {
 		Text string `json:"text"`
@@ -45,14 +45,23 @@ type statesGolden struct {
 	} `json:"states"`
 }
 
+// withoutFill are the cases the service answers otherwise than the platform,
+// on purpose. Without a fill the platform did not read its cache, so that a warm
+// one was answered in German; the service reads it and shows what it holds.
+var withoutFill = map[string]translation.Result{
+	"none": {State: translation.None, Lang: "tr"},
+	"none, cache warm": {State: translation.Done, Lang: "fr", Machine: true,
+		Text: "<fr> Die Klara-Zobel-Allee ist zwischen Quillstraße und Bahnhof Quillau voll gesperrt. <fr> Eine Umleitung ist ausgeschildert."},
+}
+
 // TestTheTranslationStatesAreThePlatforms: for each case of the golden
 // (done from the template table, done from the cache through the English
 // pivot, pending, pending with one sentence held, none without a fill, and
 // a cached translation that doubles a placeholder, refused and pending
-// again; without a fill a warm cache unread and none, a table sentence
-// done), the API answers the state, the text and the machine mark the
+// again; without a fill a table sentence done), the service answers the state, the text and the machine mark the
 // platform answers, reads the cache under its model value and keys, and
-// hands the fill the very masked sentences it hands its queue.
+// hands the fill the very masked sentences it hands its queue. In two cases
+// it answers otherwise on purpose (withoutFill).
 func TestTheTranslationStatesAreThePlatforms(t *testing.T) {
 	raw, err := os.ReadFile("../../../test/parity/translation/golden.json")
 	if err != nil {
@@ -66,36 +75,43 @@ func TestTheTranslationStatesAreThePlatforms(t *testing.T) {
 		t.Fatalf("%d cases", len(g.States))
 	}
 	// Planned as the platform plans: the safety glossary's term slots are
-	// the API's own (#105 B2), held by the glossary's tests, and so is the
-	// reading of a message's lines (#105 E1), held by its own.
+	// the service's own, held by the glossary's tests, and so is the
+	// reading of a message's lines, held by its own.
 	defer func(p func([]string, string, translation.NameSet) translation.Plan) { planMessage = p }(planMessage)
 	planMessage = func(lines []string, lang string, names translation.NameSet) translation.Plan {
 		return translation.PlanOf(strings.Join(lines, " "), lang, names)
 	}
 	defer func(p func([]string, string, string, translation.NameSet) []translation.Plan) { planHeld = p }(planHeld)
 	planHeld = func([]string, string, string, translation.NameSet) []translation.Plan { return nil }
+	otherwise := 0
 	for _, c := range g.States {
 		m := g.Messages[c.Message]
 		row := translation.Row{Road: str(m.Item.Road), Place: str(m.Place), Junction: str(m.Item.Junction),
 			NearStreet: str(m.Item.NearStreet), Section: str(m.Item.Section), Direction: str(m.Item.Direction)}
 		cache := &cacheFake{rows: c.Cache}
-		var fill TranslationFill
+		var fill Fill
 		f := &fillFake{}
 		if c.Queue {
 			fill = f
 		}
 		s := translating(cache, fill)
-		got := s.translate(WithMessageLanguage(context.Background(), c.Lang), []translation.Message{{Text: m.Text, Family: "traffic_kassel", Row: row}})[0]
+		got := s.Translate(context.Background(), c.Lang, []Text{{Text: m.Text, Kind: Message, Row: row}})[0].Result
 		want := translation.Result{State: translation.State(c.Result.State), Lang: c.Lang, Text: str(c.Result.Text), Machine: c.Result.Machine != nil && *c.Result.Machine}
-		if got != nil {
-			// The glossary's terms are the API's own (#105 B2), no platform's.
-			got.Terms, got.LeftOut = nil, false
+		reads := len(c.Reads)
+		if ours, ok := withoutFill[c.Name]; ok {
+			if c.Queue || want.State != translation.None || reads != 0 {
+				t.Errorf("%s: the platform answers %+v after %d reads", c.Name, want, reads)
+			}
+			want, reads = ours, 1
+			otherwise++
 		}
-		if got == nil || !reflect.DeepEqual(*got, want) {
-			t.Errorf("%s: %+v, the platform %+v", c.Name, got, want)
+		// The glossary's terms are the service's own, no platform's.
+		got.Terms, got.LeftOut = nil, false
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %+v, not %+v", c.Name, got, want)
 		}
-		if cache.reads != len(c.Reads) {
-			t.Errorf("%s: %d reads, the platform %d", c.Name, cache.reads, len(c.Reads))
+		if cache.reads != reads {
+			t.Errorf("%s: %d reads, not %d", c.Name, cache.reads, reads)
 		}
 		for _, r := range c.Reads {
 			if cache.got.model != r.Model || !slices.Equal(cache.got.keys, r.Keys) {
@@ -107,13 +123,16 @@ func TestTheTranslationStatesAreThePlatforms(t *testing.T) {
 			jobs[i] = translation.Job{Key: j.Key, Lang: j.Lang, Text: j.Masked, Slots: j.Slots}
 		}
 		for i := range f.jobs {
-			// What the placeholders stand for is the API's own (#105 E1), and
-			// so is how soon a sentence is wanted (#551).
+			// What the placeholders stand for is the service's own, and
+			// so is how soon a sentence is wanted.
 			f.jobs[i].Kinds, f.jobs[i].Rank = nil, 0
 		}
 		if !reflect.DeepEqual(f.jobs, jobs) && (len(f.jobs) > 0 || len(jobs) > 0) {
 			t.Errorf("%s: jobs %+v, the platform %+v", c.Name, f.jobs, jobs)
 		}
+	}
+	if otherwise != len(withoutFill) {
+		t.Errorf("%d of the %d cases answered otherwise are in the golden", otherwise, len(withoutFill))
 	}
 }
 
