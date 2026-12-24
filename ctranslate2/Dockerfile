@@ -24,7 +24,7 @@
 # the workflow compares the real ones.
 
 ARG VARIANT=onednn
-FROM quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7 AS tools
+FROM quay.io/pypa/manylinux_2_28_x86_64:2026.12.24-1@sha256:bebc4d849e2a03ded5255f6ab2bc20accf34e892eb2f2e5d9d8341acf8836058 AS tools
 # dnf checks the signature of each package.
 RUN dnf -y --setopt=gpgcheck=1 --setopt='*.gpgcheck=1' install \
       gcc-toolset-10-gcc-10.3.1-1.2.el8_5 gcc-toolset-10-gcc-c++-10.3.1-1.2.el8_5 \
