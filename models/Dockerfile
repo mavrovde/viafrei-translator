@@ -17,7 +17,7 @@
 # at the repository's root, which the build is given as the context `papers`;
 # the image carries them, as the licences of the models ask.
 
-FROM --platform=$BUILDPLATFORM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254 AS convert
+FROM --platform=$BUILDPLATFORM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS convert
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
 COPY convert.txt ./
@@ -28,7 +28,7 @@ ARG FETCH_TRIES=5
 ARG FETCH_WAIT_S=2
 RUN python fetch_models.py models.json /models
 
-FROM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
+FROM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt /tmp/
 # No installer stays: the server needs none, and each is a package more to watch.
