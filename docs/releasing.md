@@ -85,7 +85,8 @@ The models image is to take CTranslate2 from a release of its own in this reposi
    ```
 
    The last job adds up the results of all attempts. For each model the Intel runs alone count, and of several the one with most
-   differing lines. Look at a part that is red for another reason before you repeat it.
+   differing lines, also when its time was over before the end. A build that crashed or answered in two ways stays a fault: find
+   the cause and start a new run.
    Do not use "Re-run all jobs": it builds new wheels, and the last job refuses results about different wheels. Start a new run.
 3. Start "Publish CTranslate2" with the number of that run, the variant for amd64 and how many lines may differ from the published
    wheel (0). It refuses a run that is red, that misses a model or an Intel run, or whose source is not that of `main`,

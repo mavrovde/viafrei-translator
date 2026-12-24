@@ -8,6 +8,7 @@ import copy
 import hashlib
 import io
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -179,12 +180,22 @@ class Compare(unittest.TestCase):
                 if model == "opus-mt-de-pl":
                     time.sleep(30)
                 return super().ask(model, text)
-        for last, why in ((Slow("mkl", []), "the 1 seconds were over"), (Fake("mkl", [], moody=True), "differently the second time")):
+        class Crashed(Fake):
+            def ask(self, model: str = "", text: str = "") -> dict:
+                if text == "b":
+                    raise RuntimeError("mkl ended with -11")
+                return super().ask(model, text)
+        for last, why, lasting in ((Slow("mkl", []), "the 1 seconds were over", False), (Crashed("mkl", []), "mkl ended with -11", True),
+                                   (Fake("mkl", [], moody=True), "differently the second time", True)):
+            done: dict = {}
+            begun: dict = {}
             with contextlib.redirect_stderr(io.StringIO()):
-                done, fault, moody = compare.within(1, [Fake("published", []), last], ["a"], MODELS)
+                fault, stays = compare.within(1, lambda b=last, d=done, g=begun: compare.compare([Fake("published", []), b], ["a", "b"], MODELS, d, g))
             self.assertIn(why, fault)
-            self.assertEqual(moody, not isinstance(last, Slow))
+            self.assertEqual(stays, lasting)
             self.assertEqual(list(done), ["opus-mt-de-en"] if isinstance(last, Slow) else [])
+            if isinstance(last, Crashed):
+                self.assertEqual(compare.so_far(begun), {"opus-mt-de-en": {"asked": ["a"], "out": {"published": ["en:a"], "mkl": ["en:a"]}}})
         run = {**a_run(), "fault": "the time was over", "unfinished": ["opus-mt-x"]}
         self.assertIn("NOT FINISHED: the time was over. Without a result: opus-mt-x.", compare.report(run))
 
@@ -201,11 +212,28 @@ class Compare(unittest.TestCase):
         bad, good = a_run(change="de-en"), a_run()
         for runs in ([bad, good], [good, bad], [a_run(intel=False), bad, good]):
             self.assertEqual(compare.total(runs)["amd64"]["opus-mt-de-en"]["differing"]["onednn"], 2)
-        moody = {**a_run(models={}), "fault": "mkl: two answers", "moody": True}
-        t = compare.total([moody, good, a_run("arm64", False)])
-        self.assertEqual(compare.judge(t, "mkl", 0, MODELS), ["amd64: mkl: two answers"])
-        late = {**a_run(models={"opus-mt-de-en": {"src": "de"}}), "fault": "the time was over", "moody": False}
+        for fault in ("mkl ended with -11", "mkl: two answers"):
+            t = compare.total([{**a_run(), "models": {}, "fault": fault, "lasting": True}, good, a_run("arm64", False)])
+            self.assertEqual(compare.judge(t, "mkl", 0, MODELS), [f"amd64: {fault}"])
+        late = {**a_run(), "models": {}, "fault": "the time was over", "lasting": False}
         self.assertEqual(compare.judge(compare.total([late, good, a_run("arm64", False)]), "mkl", 0, MODELS), [])
+        late["begun"] = {"opus-mt-de-en": {"asked": ["a"], "out": {"published": ["x"], "mkl": ["y"], "onednn": ["x"]}}}
+        self.assertEqual(compare.judge(compare.total([late, good, a_run("arm64", False)]), "mkl", 0, MODELS),
+                         ["amd64: mkl gives 1 other lines, allowed are 0"])
+        self.assertIn("| a | x | y | x |", compare.report({**late, "unfinished": ["opus-mt-de-en"]}))
+
+    def test_a_build_that_does_not_start_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(io.StringIO()):
+            old = compare.RUN, compare.PYTHON
+            compare.RUN, compare.PYTHON = os.path.join(d, "run.json"), {n: shutil.which("false") for n in compare.PYTHON}
+            try:
+                machine, compare.platform.machine = compare.platform.machine, lambda: "x86_64"
+                self.assertEqual(compare.main_run(["mkl=" + "0" * 64]), 1)
+                run = compare.read(compare.RUN)
+            finally:
+                (compare.RUN, compare.PYTHON), compare.platform.machine = old, machine
+        self.assertEqual((run["fault"], run["lasting"], run["wheels"]), ("published ended with 1", True, {"mkl": "0" * 64}))
+        self.assertIn("NOT FINISHED: published ended with 1", compare.report(run))
 
     def test_a_line_that_differs_is_shown_when_it_comes(self) -> None:
         shown = io.StringIO()

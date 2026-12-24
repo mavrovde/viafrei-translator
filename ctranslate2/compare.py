@@ -21,7 +21,9 @@ English by the FIRST build, the published wheel.
 `total` puts the parts together, with the results of every attempt of a run.
 Where a model was compared on several runners, those with Intel's processor
 count alone, and of these the one with most differing lines: a good result never
-hides a bad one. It fails when a model is missing, or
+hides a bad one. A run whose time was over may be repeated, and the differing
+lines it had found still count. A build that crashed, or that gave one sentence
+two translations, stays a fault whatever comes later. It fails when a model is missing, or
 when a build that should do just what the wheel does (LIKE) gives more than
 <limit> other lines. It also fails when the parts did not all compare the same
 wheels: a workflow run again builds new ones, and an Intel result of the wheels
@@ -81,10 +83,6 @@ class NotFinished(Exception):
     """The time is over."""
 
 
-class Moody(ValueError):
-    """A build translated a sentence in two ways. Repeating the run does not make that good."""
-
-
 def extra(name: str) -> bool:
     """Whether this is a build run in another way, which is not judged."""
     return name.endswith((NATIVE, AGAIN))
@@ -142,11 +140,11 @@ def worker() -> int:
 
 
 class Build:
-    def __init__(self, name: str, wheel: str = "") -> None:
+    def __init__(self, name: str) -> None:
         env = {**os.environ, "CT2_VERBOSE": "1"}
         if platform.machine() == "x86_64" and not name.endswith(NATIVE):
             env |= FORCED
-        self.name, self.wheel = name, wheel
+        self.name = name
         self.proc = subprocess.Popen([PYTHON[name.partition("-")[0]], os.path.abspath(__file__), "worker"], env=env, text=True, encoding="utf-8",
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.version = self._answer()["version"]
@@ -179,9 +177,10 @@ def show_differing(model: str, asked: str, texts: dict, i: int) -> None:
             tell(f"DIFFERS {model}: {asked!r}: {ref} {texts[ref][i]!r}, {name} {answers[i]!r}")
 
 
-def ask_all(builds: list, model: str, asked: list[str]) -> tuple[dict, dict]:
-    """Every sentence to every build in turn, ROUNDS times (the extra ones once): the answers and the times."""
-    texts, times = {b.name: [] for b in builds}, {b.name: [] for b in builds}
+def ask_all(builds: list, model: str, asked: list[str], texts: dict) -> dict:
+    """Every sentence to every build in turn, ROUNDS times (the extra ones once): the answers go into `texts`, the times back."""
+    texts |= {b.name: [] for b in builds}
+    times = {b.name: [] for b in builds}
     judged = [b for b in builds if not extra(b.name)]
     for n in range(ROUNDS * len(asked)):
         r, i = divmod(n, len(asked))
@@ -193,26 +192,28 @@ def ask_all(builds: list, model: str, asked: list[str]) -> tuple[dict, dict]:
             if r == 0:
                 texts[b.name].append(a["text"])
             elif texts[b.name][i] != a["text"]:
-                raise Moody(f"{b.name}: {model} translates {asked[i]!r} differently the second time")
+                raise ValueError(f"{b.name}: {model} translates {asked[i]!r} differently the second time")
         if r == 0:
             show_differing(model, asked[i], texts, i)
         if (n + 1) % STEP == 0:
             tell(f"{model}: {n + 1} of {ROUNDS * len(asked)}")
-    return texts, times
+    return times
 
 
-def compare(builds: list, sentences: list[str], models: dict, out: dict | None = None) -> dict:
-    """What each build answers, and the time of each answer; a model goes into `out` when it is complete. The first of
-    the builds sets the English sentences."""
+def compare(builds: list, sentences: list[str], models: dict, out: dict | None = None, begun: dict | None = None) -> dict:
+    """What each build answers, and the time of each answer; a model goes into `out` when it is complete and is in
+    `begun` until then. The first of the builds sets the English sentences."""
     out = {} if out is None else out
+    begun = {} if begun is None else begun
     for number, model in enumerate(sorted(models, key=lambda n: (n != INTO_ENGLISH, n)), 1):
         tell(f"{model}: model {number} of {len(models)}")
         asked = sentences if models[model]["src"] == "de" else out[INTO_ENGLISH]["out"][builds[0].name]
         for b in builds:
             b.ask(model=model)
             b.ask(text=asked[0])  # the first call also fills caches
-        texts, times = ask_all(builds, model, asked)
-        out[model] = {"asked": asked, "out": texts, "ms": times}
+        begun[model] = {"asked": asked, "out": {}}
+        times = ask_all(builds, model, asked, begun[model]["out"])
+        out[model] = {**begun.pop(model), "ms": times}
         tell(f"{model}: " + ", ".join(f"{n} {statistics.median(t):.0f} ms" for n, t in times.items()))
     return out
 
@@ -248,11 +249,21 @@ def table(head: list[str], rows: list[list]) -> list[str]:
     return [row(head), "|" + "-|" * len(head), *(row(r) for r in rows), ""]
 
 
+def so_far(begun: dict) -> dict:
+    """Of the model that was not completed: the sentences that every build has answered."""
+    out = {}
+    for model, m in begun.items():
+        n = min(map(len, m["out"].values()), default=0)
+        if n:
+            out[model] = {"asked": m["asked"][:n], "out": {b: t[:n] for b, t in m["out"].items()}}
+    return out
+
+
 def side_by_side(run: dict) -> list[str]:
     """Every sentence that a judged build translates otherwise than the wheel, all answers beside each other."""
     names = [n for n in run["builds"] if not extra(n)]
     out = []
-    for model, m in run["models"].items():
+    for model, m in {**run["models"], **run.get("begun", {})}.items():
         rows = [[q, *(a if keeps(q, a) else f"{a} **(placeholder lost)**" for a in answers)]
                 for q, *answers in zip(m["asked"], *(m["out"][n] for n in names)) if len(set(answers)) > 1]
         if rows:
@@ -263,7 +274,7 @@ def side_by_side(run: dict) -> list[str]:
 def report(run: dict) -> str:
     """The speeds, how many lines differ, and every line that does."""
     names = list(run["builds"])
-    lines = [f"Processor: {run['processor']}; compared with **{FIRST}** ({run['builds'][FIRST]}): "
+    lines = [f"Processor: {run['processor']}; compared with **{FIRST}** ({run['builds'].get(FIRST, 'did not start')}): "
              + ", ".join(f"{n} {v}" for n, v in run["builds"].items() if not extra(n) and n != FIRST), ""]
     if run.get("fault"):
         lines += [f"**✗ NOT FINISHED: {run['fault']}. Without a result: {', '.join(run['unfinished']) or 'none'}.**", ""]
@@ -284,8 +295,11 @@ def report(run: dict) -> str:
 def total(runs: list[dict]) -> dict:
     """Per platform and model: compared on Intel?, sentences, and per build the differing lines and the ratio of the times."""
     seen: dict = {}
+    cut_off: dict = {}
     speeds: dict = {arch: {} for arch in LIKE}
     for r in runs:
+        for model, m in r.get("begun", {}).items():
+            cut_off.setdefault((r["arch"], model, r["intel"]), []).append(m)
         for model, m in r["models"].items():
             seen.setdefault((r["arch"], model), []).append((r["intel"], m))
             speeds[r["arch"]].setdefault(model, {})[r["processor"]] = {b: speed(t) for b, t in m["ms"].items()}
@@ -294,14 +308,14 @@ def total(runs: list[dict]) -> dict:
     out["wheels"] = {arch: {n: sorted({r["wheels"].get(n, "") for r in runs if r["arch"] == arch})
                             for n in sorted({n for r in runs if r["arch"] == arch for n in r["builds"] if n in PYTHON} - {FIRST})} for arch in LIKE}
     out["speeds"] = speeds
-    out["moody"] = sorted({f"{r['arch']}: {r['fault']}" for r in runs if r.get("moody")})
+    out["lasting"] = sorted({f"{r['arch']}: {r['fault']}" for r in runs if r.get("lasting")})
     for (arch, model), found in sorted(seen.items()):
         intel = any(i for i, _ in found)
         counted = [m for i, m in found if i == intel]
         names = [n for n in counted[0]["out"] if n != FIRST]
         out[arch][model] = {
             "intel": intel, "sentences": len(counted[0]["asked"]),
-            "differing": {n: max(len(differing(m, n)) for m in counted) for n in names},
+            "differing": {n: max(len(differing(m, n)) for m in counted + cut_off.get((arch, model, intel), [])) for n in names},
             "lost": {n: max(lost(m, n) for m in counted) for n in counted[0]["out"]},
             "ratio": {n: statistics.median(ratio(m, n) for m in counted) for n in names},
         }
@@ -341,7 +355,7 @@ def other_wheels(t: dict, variant: str, where: str) -> list[str]:
 
 def judge(t: dict, variant: str, limit: int, models) -> list[str]:
     """Why the variant must not be published; empty when it may."""
-    out = missing(t, models) + mixed(t) + t["moody"]
+    out = missing(t, models) + mixed(t) + t["lasting"]
     out += [f"amd64: {m} was not compared on an Intel processor" for m, x in t["amd64"].items() if not x["intel"]]
     return out + too_many(t, "amd64", variant, limit) + too_many(t, "arm64", LIKE["arm64"], limit)
 
@@ -393,30 +407,38 @@ def read(path: str) -> dict:
         return json.load(fh)
 
 
-def within(seconds: int, builds: list, sentences: list[str], models: dict) -> tuple[dict, str, bool]:
-    """The comparison as far as it came, what ended it early, and whether that was a build that is Moody; the alarm also ends the wait for a build that hangs."""
+def within(seconds: int, work) -> tuple[str, bool]:
+    """Does the work; what ended it early, and whether that is a lasting fault, which the end of the time is not. The
+    alarm also ends the wait for a build that hangs."""
     def over(*_) -> None:
         raise NotFinished(f"the {seconds} seconds were over")
-    done: dict = {}
     signal.signal(signal.SIGALRM, over)
     signal.alarm(seconds)
     try:
-        compare(builds, sentences, models, done)
-    except (NotFinished, ValueError, RuntimeError, OSError) as e:
-        return done, str(e), isinstance(e, Moody)
+        work()
+    except NotFinished as e:
+        return str(e), False
+    except (ValueError, RuntimeError, OSError) as e:
+        return str(e) or repr(e), True
     finally:
         signal.alarm(0)
-    return done, "", False
+    return "", False
 
 
 def main_run(args: list[str]) -> int:
     ours = [a.partition("=")[::2] for a in args]
     if any(name not in PYTHON or name == FIRST for name, _ in ours):
         raise SystemExit(f"compare: the builds are {', '.join(n for n in PYTHON if n != FIRST)}")
-    builds = [Build(FIRST), *(Build(name, wheel) for name, wheel in ours), Build(FIRST + AGAIN)]
+    names = [FIRST, *(name for name, _ in ours), FIRST + AGAIN]
     if platform.machine() == "x86_64":  # arm64 has one instruction set here
-        builds += [Build(name + NATIVE) for name in (FIRST, *(name for name, _ in ours))]
-    done, fault, moody = within(BUDGET_S, builds, read(SENTENCES), every_model())
+        names += [name + NATIVE for name in names[:-1]]
+    builds, done, begun = [], {}, {}
+
+    def work() -> None:
+        for name in names:
+            builds.append(Build(name))
+        compare(builds, read(SENTENCES), every_model(), done, begun)
+    fault, lasting = within(BUDGET_S, work)
     for b in builds:
         b.end()
     if fault:
@@ -425,8 +447,8 @@ def main_run(args: list[str]) -> int:
     with open(RUN, "w", encoding="utf-8") as fh:
         json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": intel,
                    "builds": {b.name: b.version for b in builds},
-                   "wheels": {b.name: b.wheel for b in builds if b.wheel},
-                   "fault": fault, "moody": moody, "unfinished": sorted(set(every_model()) - set(done)), "models": done}, fh, ensure_ascii=False)
+                   "wheels": dict(ours), "begun": so_far(begun),
+                   "fault": fault, "lasting": lasting, "unfinished": sorted(set(every_model()) - set(done)), "models": done}, fh, ensure_ascii=False)
     return 1 if fault else 0
 
 
@@ -437,7 +459,7 @@ def main_report() -> int:
 
 def main_total(limit: int) -> int:
     t = total([read(p) for p in sorted(glob.glob(os.path.join(COMPARED, "*.json")))])
-    wrong = missing(t, every_model()) + mixed(t) + t["moody"]
+    wrong = missing(t, every_model()) + mixed(t) + t["lasting"]
     for arch, name in LIKE.items():
         wrong += too_many(t, arch, name, limit)
     with open(TOTAL, "w", encoding="utf-8") as fh:
