@@ -94,6 +94,7 @@ class Licences(unittest.TestCase):
             at = notice.find(f"  {name}\n    https://huggingface.co/{m['repo']}/tree/{m['revision']}\n")
             self.assertTrue(apache < at < cc if m["hub_license_tag"] == "apache-2.0" else m["hub_license_tag"] == "cc-by-4.0" and at > cc, name)
         for owed in (f"carries {len(models)} OPUS-MT models", "University of Helsinki", "CHANGED: ViaFrei converted every model", "without any warranty",
+                     "The image contains no training data.",
                      "https://creativecommons.org/licenses/by/4.0/"):
             self.assertIn(owed, notice)
         for text in ("Apache-2.0.txt", "CC-BY-4.0.txt", "libyaml.txt", "python-incorporated.rst"):

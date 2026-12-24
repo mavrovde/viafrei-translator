@@ -36,12 +36,18 @@ section 5 of CC BY 4.0 and section 7 of the Apache License.
 
 Licences: the author publishes the first list under the Apache License, Version
 2.0 on the pages named here, and in the author's own packages the same models
-come with Creative Commons Attribution 4.0 International. The second list is
+come with Creative Commons Attribution 4.0 International. Of opus-mt-de-uk the
+author's package (2020-06-17) is no longer there; a newer release of the author
+for the same languages (2021-02-18) comes with CC BY 4.0. The second list is
 under CC BY 4.0 in both places. So this notice gives for every model what both
 licences ask for. The texts: THIRD_PARTY_LICENSES/Apache-2.0.txt and
 THIRD_PARTY_LICENSES/CC-BY-4.0.txt, or
 https://www.apache.org/licenses/LICENSE-2.0 and
 https://creativecommons.org/licenses/by/4.0/
+
+The image contains no training data. The author publishes the training data of
+the Tatoeba Translation Challenge under CC BY-NC-SA 4.0 and the models under
+CC BY 4.0.
 
 Apache License 2.0, and CC BY 4.0 in the author's packages:
   opus-mt-de-bg
@@ -95,7 +101,7 @@ compares every file with models/models.json.
 Wheels of CTranslate2 built here (ctranslate2/Dockerfile)
 ---------------------------------------------------------
 The image viafrei-translator-models holds them, from this repository's release
-ctranslate2-4.5.0-1: for amd64 the variant "mkl", for arm64 "ruy". Each wheel
+ctranslate2-4.5.0-1: the variant "mkl" for linux/amd64. Each wheel
 carries the texts of all it holds in its .dist-info/licenses, and its build stops
 when one is missing. In the image they lie under /licenses/packages/ctranslate2.
   In each:    CTranslate2 (MIT), spdlog and fmt (MIT), pybind11 (BSD-3-Clause),
@@ -106,13 +112,9 @@ when one is missing. In the image they lie under /licenses/packages/ctranslate2.
               (Apache License 2.0) and Whisper (MIT), and of GCC, under GPL-3.0
               with the GCC Runtime Library Exception 3.1: libgomp (the wheel
               names its source package), and what the compiler links in from
-              libstdc++_nonshared.a and libgcc
-  For amd64:  cpu_features (Apache License 2.0), oneDNN (Apache License 2.0,
-              with its list of third-party programs)
-  For arm64:  Ruy (Apache License 2.0), cpuinfo (BSD-2-Clause), OpenBLAS
-              0.3.21 (BSD-3-Clause; changed: the declaration of one function
-              was added to driver/others/blas_server_omp.c, as OpenBLAS 0.3.22
-              has it)
+              libstdc++_nonshared.a and libgcc; also cpu_features (Apache
+              License 2.0) and oneDNN (Apache License 2.0, with its list of
+              third-party programs)
   In the variant "mkl" only: Intel oneAPI Math Kernel Library 2023.2.0, under the
               Intel Simplified Software License (Version October 2022): "You may
               use and redistribute the software, which is provided in binary

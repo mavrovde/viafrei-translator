@@ -43,8 +43,8 @@ from server import MODELS_JSON  # one path to the manifest, the server's
 URL = "http://127.0.0.1:8793"
 MIN_SURVIVAL = 0.8
 READY_S = 240
-# What ctranslate2/ builds for each platform; its name is part of the version ("4.5.0+cpu.mkl.1").
-BUILT = {"x86_64": ("mkl", "onednn"), "aarch64": ("ruy",)}
+# What ctranslate2/ builds; its name is part of the version ("4.5.0+cpu.mkl.1").
+BUILT = ("mkl", "onednn")
 
 SENTENCES = [
     "[1] Richtung [2] zwischen [3] und [4] Unfall, ein Fahrstreifen gesperrt.",
@@ -173,12 +173,12 @@ def route(lang: str, steps: list[str]) -> bool:
     return passed
 
 
-def engine_fault(version: str, machine: str) -> str:
+def engine_fault(version: str) -> str:
     """Why this CTranslate2 must not be in the image; empty when it may."""
     built = re.fullmatch(r"[0-9.]+\+cpu\.([a-z]+)\.[0-9]+", version)
-    if built and built.group(1) in BUILT.get(machine, ()):
+    if built and built.group(1) in BUILT:
         return ""
-    return f"CTranslate2 {version} is not one that ctranslate2/ builds for {machine}"
+    return f"CTranslate2 {version} is not one that ctranslate2/ builds"
 
 
 def main() -> int:
@@ -191,7 +191,7 @@ def main() -> int:
     with open(MODELS_JSON, encoding="utf-8") as fh:
         plan = routes(json.load(fh))
     engine = metadata.version("ctranslate2")
-    wrong = engine_fault(engine, platform.machine())
+    wrong = engine_fault(engine)
     print(f"✗ {wrong}" if wrong else f"CTranslate2 {engine} on {platform.machine()}")
     failed = [lang for lang, steps in plan.items() if not route(lang, steps)]
     print("\nMANIFEST.sha256 (what this image runs):")

@@ -21,8 +21,7 @@ install() { # name, and the wheel to put in the published one's place
   builds+=("$name=$sum") # the result names the wheel it is about
 }
 install published
-if [[ $(uname -m) == x86_64 ]]; then variants=(mkl onednn); else variants=(ruy); fi
-for v in "${variants[@]}"; do
+for v in mkl onednn; do
   found=(wheels/*+cpu."$v".*.whl)
   [[ ${#found[@]} -eq 1 && -f ${found[0]} ]] || { echo "compare: expected one wheel of $v, found ${found[*]}" >&2; exit 1; }
   install "$v" "${found[0]}"

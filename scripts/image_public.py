@@ -1,14 +1,17 @@
-"""May everybody see this image? scripts/image-public.sh runs it.
+"""May everybody see this image? CI and the release run it before anything is pushed.
 
-    python3 scripts/image_public.py text   < the image's configuration, history or provenance
-    python3 scripts/image_public.py files  < the image's files, as a tar
+    docker save <image> | python3 scripts/image_public.py
+
+It reads every file of every layer, because everybody can read a file that a
+later layer deletes, and every JSON file beside the layers: the image's
+settings, labels and history.
 
 Everything published here can be read by anyone and is never taken back. So a
 fault is: a key or a password; an address of a private network; a host of
 viafrei.de, a repository or a name "viafrei-..." that is not on the lists below
 (they hold what is public, so that nothing private has to be named here); a path
-of somebody's own computer; a file that keeps credentials. `files` also wants
-LICENSE and NOTICE, and the copyright text of every Debian package.
+of somebody's own computer; a file that keeps credentials. It also wants LICENSE
+and NOTICE, and the copyright text of every Debian package.
 
 A fault is named by its kind and place and never printed in full, for this log is
 public too. Exit 1 with a fault, 2 when there is nothing to read.
@@ -29,7 +32,8 @@ SECRETS = {
     "a private key": re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----\s+[A-Za-z0-9+/=]{40}"),
     "a token of GitHub": re.compile(rb"\b(gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60})"),
     "a token of a service": re.compile(rb"\b(hf_[A-Za-z0-9]{34}|npm_[A-Za-z0-9]{36}|AKIA[0-9A-Z]{16}|xox[abpr]-[0-9A-Za-z-]{20}|eyJ[\w-]{16,}\.eyJ[\w-]{16,}\.[\w-]{20})"),
-    "a password in an address": re.compile(rb"\b(postgres(ql)?|https?|redis)://[\w.-]+:[\w!#$%&*+.-]{6,}@[\w.-]+\.[a-z]{2,}"),
+    # Not the example in the documentation of urllib3, which pip brings along.
+    "a password in an address": re.compile(rb"\b(postgres(ql)?|https?|redis)://(?!username:password@)[\w.-]+:[\w!#$%&*+.-]{6,}@[\w.-]+\.[a-z]{2,}"),
 }
 # Bounded, for a library of 70 MB has long rows of letters.
 HOST = re.compile(rb"(?<![a-z0-9.-])([a-z0-9.-]{1,80})\.viafrei\.de\b")
@@ -52,6 +56,7 @@ OWN = ("licenses/LICENSE", "licenses/NOTICE")
 OF_OTHERS = ("usr/", "etc/security/", "etc/ssl/")
 # Weights and vocabularies: numbers, in which anything may turn up by chance.
 NUMBERS = (".bin", ".spm")
+DELETED = re.compile(r"^(licenses|usr/share/doc)/(.*/)?\.wh\.|^(usr/(share/)?)?\.wh\.(licenses|share|doc|usr)$")
 DOC = re.compile(r"^usr/share/doc/([^/]+)(/copyright)?$")
 
 
@@ -88,10 +93,13 @@ class Papers:
         self.texts: set[str] = set()
         self.links: dict[str, str] = {}
         self.own: set[str] = set()
+        self.deleted: list[str] = []
 
     def see(self, path: str, member: tarfile.TarInfo) -> None:
         doc = DOC.match(path)
-        if doc and member.issym():
+        if DELETED.search(path):
+            self.deleted.append(path)
+        elif doc and member.issym():
             self.links[doc.group(1)] = member.linkname
         elif doc and doc.group(2) and member.isfile():
             self.texts.add(doc.group(1))
@@ -101,13 +109,13 @@ class Papers:
     def missing(self) -> list[str]:
         # The texts of some packages are those of another one they link to.
         there = self.texts | {p for p, to in self.links.items() if os.path.basename(to.removesuffix("/copyright")) in self.texts}
-        return [f"no {p}" for p in OWN if p not in self.own] + [f"no copyright text of the Debian package {p}" for p in sorted(self.packages - there)]
+        return [f"{p}: a layer deletes licence texts" for p in self.deleted] + [f"no {p}" for p in OWN if p not in self.own] + [f"no copyright text of the Debian package {p}" for p in sorted(self.packages - there)]
 
 
-def file_faults(tar: tarfile.TarFile) -> tuple[list[str], int]:
-    """The faults of all files, and how many files there were."""
+def file_faults(tar: tarfile.TarFile, papers: Papers) -> tuple[list[str], int]:
+    """The faults of all files of one layer, and how many files there were."""
     out: list[str] = []
-    n, papers = 0, Papers()
+    n = 0
     for member in tar:
         path = member.name.removeprefix("./").strip("/")
         papers.see(path, member)
@@ -120,28 +128,40 @@ def file_faults(tar: tarfile.TarFile) -> tuple[list[str], int]:
             content = tar.extractfile(member).read()
             papers.packages |= set(packages_in(path, content))
             out += [f"{path}: {f}" for f in text_faults(content, not path.startswith(OF_OTHERS))]
+    return out, n
+
+
+def layer_faults(archive: tarfile.TarFile) -> tuple[list[str], int]:
+    """The faults of every layer and every JSON file of an image's archive, and how many files the layers hold."""
+    out: list[str] = []
+    n, papers = 0, Papers()
+    for member in archive:
+        if not member.isfile() or not member.size:
+            continue
+        name, blob = member.name[-12:], archive.extractfile(member)
+        head = blob.peek(512)[:512]
+        if head[:2] == b"\x1f\x8b" or head[257:262] == b"ustar":
+            with tarfile.open(fileobj=blob, mode="r|*") as layer:
+                found, files = file_faults(layer, papers)
+            out += [f"layer {name}: {f}" for f in found]
+            n += files
+        elif head.lstrip()[:1] in (b"{", b"["):
+            out += [f"{name}: {f}" for f in text_faults(blob.read())]
+        elif member.size > 10240 or blob.read().strip(b"\0"):  # an empty layer is zeros; else not passed over: what cannot be read may hold anything
+            out.append(f"{name}: neither a layer nor JSON, so nobody has looked at it")
     return out + papers.missing(), n
 
 
 def main() -> int:
-    if sys.argv[1:] == ["text"]:
-        content = sys.stdin.buffer.read()
-        wrong, n = text_faults(content), len(content.strip())
-        if content.strip() in (b"null", b"{}"):
-            n = 0
-    elif sys.argv[1:] == ["files"]:
-        with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as tar:
-            wrong, n = file_faults(tar)
-    else:
-        print("usage: image_public.py text|files", file=sys.stderr)
-        return 2
+    with tarfile.open(fileobj=sys.stdin.buffer, mode="r|") as archive:
+        wrong, n = layer_faults(archive)
     if not n:
-        print("image_public: nothing to read", file=sys.stderr)
+        print("image_public: no file in any layer", file=sys.stderr)
         return 2
     for w in wrong:
         print(f"✗ {w}", file=sys.stderr)
     if not wrong:
-        print(f"✓ nothing in it that may not be public ({n} {'files' if sys.argv[1] == 'files' else 'bytes'})")
+        print(f"✓ nothing in it that may not be public, and every licence text is there ({n} files)")
     return 1 if wrong else 0
 
 

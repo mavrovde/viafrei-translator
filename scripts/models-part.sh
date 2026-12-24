@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One part of models/models.json: the models of some routes, to build and smoke
-# an image that holds only these. CI does so for every part side by side,
-# because all models together take too long for one job.
+# One part of models/models.json: the models of some routes. ctranslate2.yml
+# compares the builds of CTranslate2 part by part, side by side, because all
+# models together take too long for one job.
 #
 #   scripts/models-part.sh <part> <of how many>     prints the smaller list
 #

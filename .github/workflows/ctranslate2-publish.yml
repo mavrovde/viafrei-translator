@@ -21,12 +21,12 @@ on:
         description: The number (id) of the finished run of "CTranslate2"
         required: true
       variant:
-        description: The variant for amd64
+        description: The variant
         type: choice
         options: [onednn, mkl]
         required: true
       limit:
-        description: How many lines may differ from the published wheel, for each platform
+        description: How many lines may differ from the published wheel, in all
         default: "0"
 
 permissions:
@@ -41,7 +41,7 @@ env:
 
 jobs:
   publish:
-    name: Publish the wheels
+    name: Publish the wheel
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -81,16 +81,16 @@ jobs:
         with:
           run-id: ${{ inputs.run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          pattern: "{total,wheel-amd64-${{ inputs.variant }},wheel-arm64-ruy}"
+          pattern: "{total,wheel-${{ inputs.variant }}}"
           path: found
           merge-multiple: true
       - name: Every model, on Intel, within the limit, and with these very wheels
         run: python3 ctranslate2/compare.py judge "$VARIANT" "$LIMIT"
-      - name: The two wheels are those of that run
+      - name: The wheel is that of that run
         run: |
           cd found
           wheels=(*.whl)
-          [[ ${#wheels[@]} -eq 2 ]] || { echo "::error::expected two wheels, found ${wheels[*]}"; exit 1; }
+          [[ ${#wheels[@]} -eq 1 ]] || { echo "::error::expected one wheel, found ${wheels[*]}"; exit 1; }
           for w in "${wheels[@]}"; do
             gh attestation verify "$w" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/ctranslate2.yml" --source-ref refs/heads/main --source-digest "$SHA"
           done
@@ -99,7 +99,7 @@ jobs:
         run: |
           cat > notes.md <<EOF
           CTranslate2 4.5.0 (MIT, https://github.com/OpenNMT/CTranslate2) for the CPU, built from its source without CUDA by
-          ctranslate2/Dockerfile. For the image viafrei-translator-models; not a release of the service. Each wheel carries the licence
+          ctranslate2/Dockerfile. For the image viafrei-translator-models; not a release of the service. The wheel carries the licence
           text of everything compiled into it, in its .dist-info/licenses.
 
           Built and compared in https://github.com/$GH_REPO/actions/runs/$RUN

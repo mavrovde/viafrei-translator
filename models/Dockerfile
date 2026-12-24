@@ -1,6 +1,6 @@
 # The model server of viafrei-translator: Opus-MT on CTranslate2, int8.
 #
-#   docker build -t viafrei-translator-models:local --build-context papers=. models
+#   docker build --platform linux/amd64 -t viafrei-translator-models:local --build-context papers=. models
 #
 # The converter stage downloads the twenty-one pinned models from the Hugging
 # Face hub at their pinned REVISION COMMITS, verifies every file's hash against
@@ -19,7 +19,7 @@
 # at the repository's root, which the build is given as the context `papers`;
 # the image carries them, as the licences of the models ask.
 
-FROM --platform=$BUILDPLATFORM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254 AS convert
+FROM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254 AS convert
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
 COPY convert.txt ./
@@ -28,48 +28,11 @@ COPY models.json fetch_models.py ./
 # How often a lost download is tried, and the first wait in seconds (fetch_models.py).
 ARG FETCH_TRIES=5
 ARG FETCH_WAIT_S=2
-
-# All models, or one part of them: PART=2/7. The release converts seven parts in
-# jobs of their own, pushes each (the stage `part`) to the models' package, and
-# gives them to the build in place of the stages part-1 to part-7
-# (--build-context part-2=docker-image://...@sha256:...). Here the first holds
-# everything and the others nothing.
-ARG PART=1/1
 RUN python fetch_models.py
 
-FROM scratch AS part-1
-COPY --from=convert /models /models
-FROM scratch AS part-2
-WORKDIR /models
-FROM scratch AS part-3
-WORKDIR /models
-FROM scratch AS part-4
-WORKDIR /models
-FROM scratch AS part-5
-WORKDIR /models
-FROM scratch AS part-6
-WORKDIR /models
-FROM scratch AS part-7
-WORKDIR /models
-
+# The converted models alone, for ctranslate2.yml.
 FROM scratch AS converted
-COPY --from=part-1 /models /
-COPY --from=part-2 /models /
-COPY --from=part-3 /models /
-COPY --from=part-4 /models /
-COPY --from=part-5 /models /
-COPY --from=part-6 /models /
-COPY --from=part-7 /models /
-
-# What the release pushes of a part. Everybody can pull it, so it carries the
-# credits and the licences of the models as the whole image does.
-FROM scratch AS part
-LABEL org.opencontainers.image.title="viafrei-translator-models (a part)" \
-      org.opencontainers.image.description="Some of the OPUS-MT models of Helsinki-NLP, converted; credits and licences in /licenses" \
-      org.opencontainers.image.source="https://github.com/mavrovde/viafrei-translator"
-COPY --from=part-1 /models /models
-COPY --from=papers LICENSE NOTICE /licenses/
-COPY --from=papers THIRD_PARTY_LICENSES /licenses/THIRD_PARTY_LICENSES
+COPY --from=convert /models /
 
 # No wheel: the image takes the CTranslate2 that requirements.txt names, one built
 # by ctranslate2/ and published in this repository's releases. To try another
@@ -99,12 +62,8 @@ LABEL org.opencontainers.image.title="viafrei-translator-models" \
       org.opencontainers.image.source="https://github.com/mavrovde/viafrei-translator" \
       org.opencontainers.image.documentation="https://github.com/mavrovde/viafrei-translator/blob/main/docs/container.md"
 WORKDIR /app
-COPY --from=converted / /models
+COPY --from=convert /models /models
 COPY models.json server.py smoke.py ./
-# Every model of the list is there, each file is the converted one, and the
-# parts' lists become one.
-COPY fetch_models.py ./
-RUN python fetch_models.py --check && rm fetch_models.py
 COPY --from=papers LICENSE NOTICE /licenses/
 COPY --from=papers THIRD_PARTY_LICENSES /licenses/THIRD_PARTY_LICENSES
 # The texts of Python and of every package; stops when one is missing. A release

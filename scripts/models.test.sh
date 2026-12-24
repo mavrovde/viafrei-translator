@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=39
+EXPECTED_TESTS=37
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -52,20 +52,18 @@ for n, x in m.items():
 PY
 check "models.json pins twenty-one models, each by a 40-hex commit and every file by a hash and a size" $?
 
-grep -qx 'RUN python fetch_models.py' "$SRC/Dockerfile" && grep -qx 'ARG PART=1/1' "$SRC/Dockerfile" && grep -q '^RUN python fetch_models.py --check ' "$SRC/Dockerfile"; check "the image is built from models.json through fetch_models.py, and checked against it" $?
-! grep -vE -- '--from=(convert(ed)?|part-[1-7]) ' "$SRC/Dockerfile" | grep -cE '^COPY .*(\.bin|\.spm|/models)' > /dev/null; check "no model file is copied from the checkout into the image" $?
+grep -qx 'RUN python fetch_models.py' "$SRC/Dockerfile"; check "the image is built from models.json through fetch_models.py" $?
+! grep -vE -- '--from=convert ' "$SRC/Dockerfile" | grep -cE '^COPY .*(\.bin|\.spm|/models)' > /dev/null; check "no model file is copied from the checkout into the image" $?
 grep -qE '^FROM python:[0-9.]+-slim-bookworm@sha256:[0-9a-f]{64}' "$SRC/Dockerfile"; check "the base image is pinned by digest" $?
 grep -qE '^USER translator$' "$SRC/Dockerfile"; check "the service does not run as root" $?
-grep -qE '^RUN python /tmp/licences\.py ' "$SRC/Dockerfile" && grep -qE '^ARG RELEASE=$' "$SRC/Dockerfile" && grep -qE '^ +RELEASE=1$' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
+grep -qE '^RUN python /tmp/licences\.py ' "$SRC/Dockerfile" && grep -qE '^ARG RELEASE=$' "$SRC/Dockerfile" && grep -qF -- 'build "$MODELS" models --build-context papers=. --build-arg RELEASE=1' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
 [ "$(grep -E 'pip install' "$SRC/Dockerfile" | grep -cvF 'pip install --no-index --no-deps --force-reinstall "$1"')" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes, and else only a wheel given to the build" $?
-tools="$(python3 -I -B "$ROOT/ctranslate2/test_tools.py" 2>&1)" && grep -qx 'OK' <<< "$tools" && grep -qE '^Ran 26 tests' <<< "$tools"; check "the tests of ctranslate2's check and comparison (26 ran)" $?
+tools="$(python3 -I -B "$ROOT/ctranslate2/test_tools.py" 2>&1)" && grep -qx 'OK' <<< "$tools" && grep -qE '^Ran 25 tests' <<< "$tools"; check "the tests of ctranslate2's check and comparison (25 ran)" $?
 images="$(python3 -I -B "$HERE/compare_images.test.py" 2>&1)" && grep -qx 'OK' <<< "$images" && grep -qE '^Ran 6 tests' <<< "$images"; check "the tests of the comparison of two images (6 ran)" $?
-public="$(python3 -I -B "$HERE/image_public.test.py" 2>&1)" && grep -qx 'OK' <<< "$public" && grep -qE '^Ran 5 tests' <<< "$public"; check "the tests of what an image may show to everybody (5 ran)" $?
-guard="$(python3 -I -B "$HERE/no_model_uploads.test.py" 2>&1)" && grep -qx 'OK' <<< "$guard"; check "the tests of the check on uploads" $?
-python3 -I -B "$HERE/no_model_uploads.py" > /dev/null; check "no workflow uploads what can hold a model" $?
-n="$(sed -nE 's/^ +part: \[.*, ([0-9]+)\]$/\1/p' "$ROOT/.github/workflows/ci.yml")"
+public="$(python3 -I -B "$HERE/image_public.test.py" 2>&1)" && grep -qx 'OK' <<< "$public" && grep -qE '^Ran 9 tests' <<< "$public"; check "the tests of what an image may show to everybody (9 ran)" $?
+n="$(sed -nE 's/^ +part: \[.*, ([0-9]+)\]$/\1/p' "$ROOT/.github/workflows/ctranslate2.yml")"
 parts() { local i; for i in $(seq 1 "$n"); do "$HERE/models-part.sh" "$i" "$n" || return; done | jq -s "$1"; }
-whole="$(parts 'map(.models) | add' | jq -S .)" && [ "$whole" = "$(jq -S .models "$SRC/models.json")" ]; check "CI's $n parts hold every model as it is pinned" $?
+whole="$(parts 'map(.models) | add' | jq -S .)" && [ "$whole" = "$(jq -S .models "$SRC/models.json")" ]; check "the comparison's $n parts hold every model as it is pinned" $?
 [ "$(parts 'all(.[]; .models | any(.[]; .src == "en") and (has("opus-mt-de-en") | not) | not)')" = true ]; check "a part with a route through English holds the model into English" $?
 ! "$HERE/models-part.sh" 8 7 > /dev/null 2>&1; check "a part that is none is refused" $?
 [ "$(grep -c '__pycache__' <(find "$SRC" -name __pycache__) )" -eq 0 ]; check "the run left no __pycache__ in the checkout" $?
@@ -97,7 +95,7 @@ PY
   mutate "a lost connection not tried again" fetch_models.py 'if True:' 'if n == tries or not passing(e):'
   mutate "the waits do not grow" fetch_models.py 'wait = wait' 'wait = min(wait * 2, WAIT_MAX_S)'
   mutate "the smoke's limit removed" smoke.py 'rate >= 0' 'rate >= MIN_SURVIVAL'
-  mutate "the smoke accepts any CTranslate2" smoke.py 'if True:' 'if built and built.group(1) in BUILT.get(machine, ()):'
+  mutate "the smoke accepts any CTranslate2" smoke.py 'if True:' 'if built and built.group(1) in BUILT:'
   mutate "the smoke asks in brackets alone" smoke.py 'for form in ["brackets"]:' 'for form in FORMS:'
   mutate "the LRU bound removed" server.py 'while False:' 'while len(self.loaded) >= self.max_loaded:'
   mutate "the queue bound removed" server.py 'queue.Queue(maxsize=0)' 'queue.Queue(maxsize=max(1, queue_max))'

@@ -23,7 +23,6 @@ ARCHIVES = {
     "onednn": "third_party/cpu_features/libcpu_features.a /usr/local/lib64/libdnnl.a",
     "mkl": "third_party/cpu_features/libcpu_features.a -Wl,--start-group /opt/mkl/lib/libmkl_core.a /opt/mkl/lib/libmkl_intel_ilp64.a "
            "/opt/mkl/lib/libmkl_gnu_thread.a -Wl,--end-group /usr/local/lib64/libdnnl.a",
-    "ruy": "/opt/OpenBLAS/lib/libopenblas.a third_party/ruy/ruy/libruy_ctx.a third_party/ruy/ruy/libruy_kernel_arm.a libcpuinfo.a libclog.a",
 }
 
 
@@ -82,13 +81,6 @@ class CheckWheel(unittest.TestCase):
         more = " -Wl,-rpath,/opt/x.so.d:/x -Wl,-soname,libother.so.1 -Wl,-z,relro,--gc-sections -ldl"
         self.assertEqual(faults("onednn", wheel("onednn"), link("onednn").replace(" -ldl", more)), [])
 
-    def test_ruy_in_a_wheel_for_amd64_is_a_fault(self) -> None:
-        files = wheel("onednn")
-        files["ctranslate2.libs/libctranslate2-0a.so.4.5.0"] += check_wheel.MARKS["ruy"]
-        self.assertEqual(faults("onednn", files), ["holds ruy, which onednn should not"])
-        got = faults("onednn", wheel("onednn"), link("onednn").replace(" -ldl", " libruy_ctx.a -ldl"))
-        self.assertEqual(got, ["is linked with ruy, which onednn should not hold"])
-
     def test_a_library_too_many_or_too_few_is_a_fault(self) -> None:
         self.assertEqual(faults("onednn", wheel("mkl"), link("mkl")),
                          ["is linked with MKL, which onednn should not hold", "holds MKL, which onednn should not", "a text that onednn does not owe: MKL/LICENSE"])
@@ -135,10 +127,10 @@ def sum_of(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def a_run(arch: str = "amd64", intel: bool = True, change: str = "none", models: dict | None = None, wheels: str = "1") -> dict:
-    names = ["published", "mkl", "onednn"] if arch == "amd64" else ["published", "ruy"]
+def a_run(intel: bool = True, change: str = "none", models: dict | None = None, wheels: str = "1") -> dict:
+    names = ["published", "mkl", "onednn"]
     builds = [Fake(n, [], change if n == names[-1] else "none") for n in names]
-    return {"arch": arch, "intel": intel, "processor": "Intel X" if intel else "AMD Y", "builds": {n: "1" for n in names},
+    return {"arch": "amd64", "intel": intel, "processor": "Intel X" if intel else "AMD Y", "builds": {n: "1" for n in names},
             "wheels": {n: sum_of(n + wheels) for n in names[1:]}, "models": compare.compare(builds, ["a", "b"], models or MODELS)}
 
 
@@ -213,12 +205,12 @@ class Compare(unittest.TestCase):
         for runs in ([bad, good], [good, bad], [a_run(intel=False), bad, good]):
             self.assertEqual(compare.total(runs)["amd64"]["opus-mt-de-en"]["differing"]["onednn"], 2)
         for fault in ("mkl ended with -11", "mkl: two answers"):
-            t = compare.total([{**a_run(), "models": {}, "fault": fault, "lasting": True}, good, a_run("arm64", False)])
+            t = compare.total([{**a_run(), "models": {}, "fault": fault, "lasting": True}, good])
             self.assertEqual(compare.judge(t, "mkl", 0, MODELS), [f"amd64: {fault}"])
         late = {**a_run(), "models": {}, "fault": "the time was over", "lasting": False}
-        self.assertEqual(compare.judge(compare.total([late, good, a_run("arm64", False)]), "mkl", 0, MODELS), [])
+        self.assertEqual(compare.judge(compare.total([late, good]), "mkl", 0, MODELS), [])
         late["begun"] = {"opus-mt-de-en": {"asked": ["a"], "out": {"published": ["x"], "mkl": ["y"], "onednn": ["x"]}}}
-        self.assertEqual(compare.judge(compare.total([late, good, a_run("arm64", False)]), "mkl", 0, MODELS),
+        self.assertEqual(compare.judge(compare.total([late, good]), "mkl", 0, MODELS),
                          ["amd64: mkl gives 1 other lines, allowed are 0"])
         self.assertIn("| a | x | y | x |", compare.report({**late, "unfinished": ["opus-mt-de-en"]}))
 
@@ -227,11 +219,10 @@ class Compare(unittest.TestCase):
             old = compare.RUN, compare.PYTHON
             compare.RUN, compare.PYTHON = os.path.join(d, "run.json"), {n: shutil.which("false") for n in compare.PYTHON}
             try:
-                machine, compare.platform.machine = compare.platform.machine, lambda: "x86_64"
                 self.assertEqual(compare.main_run(["mkl=" + "0" * 64]), 1)
                 run = compare.read(compare.RUN)
             finally:
-                (compare.RUN, compare.PYTHON), compare.platform.machine = old, machine
+                compare.RUN, compare.PYTHON = old
         self.assertEqual((run["fault"], run["lasting"], run["wheels"]), ("published ended with 1", True, {"mkl": "0" * 64}))
         self.assertIn("NOT FINISHED: published ended with 1", compare.report(run))
 
@@ -263,10 +254,9 @@ class Compare(unittest.TestCase):
         self.assertIn("#### opus-mt-de-en: 2 sentences\n\n| Sentence | published | mkl | onednn |\n|-|-|-|-|\n| a | en:a | en:a | en:a! |", got)
         self.assertNotIn("not Intel's", got)
         self.assertIn("not Intel's", compare.report(a_run(intel=False)))
-        self.assertNotIn("not Intel's", compare.report(a_run("arm64", intel=False)))
 
     def test_an_intel_run_counts_alone_and_stays(self) -> None:
-        t = compare.total([a_run(change="de-en"), a_run(intel=False), a_run("arm64", False)])
+        t = compare.total([a_run(change="de-en"), a_run(intel=False)])
         self.assertEqual(t["amd64"]["opus-mt-de-en"], {"intel": True, "sentences": 2, "differing": {"mkl": 0, "onednn": 2}, "lost": {"published": 0, "mkl": 0, "onednn": 0}, "ratio": {"mkl": 0.5, "onednn": 0.5}})
         t = compare.total([a_run(intel=False, change="de-en")])
         self.assertFalse(t["amd64"]["opus-mt-de-en"]["intel"])
@@ -279,45 +269,42 @@ class Compare(unittest.TestCase):
             self.assertIn(f"| opus-mt-de-en | {cpu} | 2 (2) | 1 (1) | 1 (1) |", both)
 
     def test_a_variant_is_published_only_when_all_is_known_and_alike(self) -> None:
-        good = compare.total([a_run(change="de-en"), a_run("arm64", False)])
+        good = compare.total([a_run(change="de-en")])
         self.assertEqual(compare.judge(good, "mkl", 0, MODELS), [])
         self.assertEqual(compare.judge(good, "onednn", 0, MODELS), ["amd64: onednn gives 2 other lines, allowed are 0"])
         self.assertEqual(compare.judge(good, "onednn", 2, MODELS), [])
         self.assertEqual(compare.judge(good, "mkl", 0, {**MODELS, "opus-mt-de-xx": {}}),
-                         ["amd64: opus-mt-de-xx was not compared", "arm64: opus-mt-de-xx was not compared"])
-        amd = compare.total([a_run(intel=False), a_run("arm64", False)])
+                         ["amd64: opus-mt-de-xx was not compared"])
+        amd = compare.total([a_run(intel=False)])
         self.assertEqual(len(compare.judge(amd, "mkl", 0, MODELS)), 3)
-        arm = compare.total([a_run(), a_run("arm64", False, "en-ru")])
-        self.assertEqual(compare.judge(arm, "mkl", 0, MODELS), ["arm64: ruy gives 2 other lines, allowed are 0"])
         lost = copy.deepcopy(good)
         del lost["amd64"]["opus-mt-de-pl"]["differing"]["mkl"]
         self.assertEqual(compare.judge(lost, "mkl", 0, MODELS), ["amd64: opus-mt-de-pl was not compared with mkl"])
-        self.assertEqual(len(compare.judge(compare.total([]), "mkl", 0, MODELS)), 6)
+        self.assertEqual(len(compare.judge(compare.total([]), "mkl", 0, MODELS)), 3)
 
     def test_a_result_speaks_only_for_the_wheels_it_compared(self) -> None:
         # "Re-run all jobs": the first attempt had an Intel processor and no
         # difference; the second built other wheels, had AMD's, and they differ.
         first, again = a_run(), a_run(intel=False, change="de-en", wheels="2")
-        t = compare.total([first, again, a_run("arm64", False)])
+        t = compare.total([first, again])
         self.assertEqual(t["amd64"]["opus-mt-de-en"]["differing"]["onednn"], 0)  # Intel's alone: this is what misled
         self.assertEqual([w.split(" (")[0] for w in compare.mixed(t)],
                          ["amd64: the runs compared 2 wheels of mkl or do not name them", "amd64: the runs compared 2 wheels of onednn or do not name them"])
         self.assertEqual(compare.judge(t, "onednn", 0, MODELS), compare.mixed(t))
-        same = compare.total([first, a_run(intel=False), a_run("arm64", False)])
+        same = compare.total([first, a_run(intel=False)])
         self.assertEqual(compare.judge(same, "onednn", 0, MODELS), [])
         unnamed = a_run()
         del unnamed["wheels"]["mkl"]
-        self.assertEqual(len(compare.mixed(compare.total([unnamed, a_run("arm64", False)]))), 1)
+        self.assertEqual(len(compare.mixed(compare.total([unnamed]))), 1)
 
     def test_the_wheels_to_publish_are_the_compared_ones(self) -> None:
-        t = compare.total([a_run(), a_run("arm64", False)])
+        t = compare.total([a_run()])
         with tempfile.TemporaryDirectory() as where:
             def put(name: str, text: str) -> None:
                 with open(os.path.join(where, f"ctranslate2-4.5.0+cpu.{name}.1-cp311-cp311-x.whl"), "w", encoding="utf-8") as fh:
                     fh.write(text)
-            self.assertEqual(len(compare.other_wheels(t, "onednn", where)), 2)
+            self.assertEqual(len(compare.other_wheels(t, "onednn", where)), 1)
             put("onednn", "onednn1")
-            put("ruy", "ruy1")
             self.assertEqual(compare.other_wheels(t, "onednn", where), [])
             self.assertEqual(compare.other_wheels(t, "mkl", where), ["amd64: expected one wheel of mkl to publish, found 0"])
             put("onednn", "onednn2")
