@@ -2,5 +2,5 @@
 # the integration tests (scripts/integration.sh). The role viafrei_translate
 # may read the streets and the places from schema 442 on (release 0.37.0).
 # A change of the schema is a release of viafrei-database first, then of this pin.
-image=ghcr.io/mavrovde/viafrei-database:0.36.1@sha256:8ae1dee5668960f3757331cfb8163f9a0256c1605d436b92632917ff590057f0
-schema-head=437
+image=ghcr.io/mavrovde/viafrei-database:0.37.0@sha256:594f4b5b917c7f97f861bc7965e4d88501d15eebe3a71d847b1bbc39c27c01c4
+schema-head=442
