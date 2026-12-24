@@ -15,11 +15,13 @@ tr through English), and prints:
   * for each sentence that failed, on one line: the route, the sentence's number,
     the model and what went wrong;
   * one sample line per route, so a person can read the quality;
+  * the CTranslate2 it runs on, which must be one that ctranslate2/ builds for this
+    platform, with the licence texts in its metadata: never the published wheel;
   * the image's MANIFEST.sha256: the sha256 of every verified source file and
     every converted file — what this container actually runs.
 
 Exit 0 when every route answered and in each at least MIN_SURVIVAL of the answers
-kept their placeholders; 1 otherwise; 2 when the service never became ready. It
+kept their placeholders, on the right CTranslate2; 1 otherwise; 2 when the service never became ready. It
 writes nothing anywhere; no message text of ours is involved, the sentences are
 below.
 """
@@ -27,18 +29,22 @@ below.
 from __future__ import annotations
 
 import json
+import platform
 import re
 import statistics
 import sys
 import time
 import urllib.error
 import urllib.request
+from importlib import metadata
 
 from server import MODELS_JSON  # one path to the manifest, the server's
 
 URL = "http://127.0.0.1:8793"
 MIN_SURVIVAL = 0.8
 READY_S = 240
+# What ctranslate2/ builds for each platform; its name is part of the version ("4.5.0+cpu.mkl.1").
+BUILT = {"x86_64": ("mkl", "onednn"), "aarch64": ("ruy",)}
 
 SENTENCES = [
     "[1] Richtung [2] zwischen [3] und [4] Unfall, ein Fahrstreifen gesperrt.",
@@ -167,6 +173,14 @@ def route(lang: str, steps: list[str]) -> bool:
     return passed
 
 
+def engine_fault(version: str, machine: str) -> str:
+    """Why this CTranslate2 must not be in the image; empty when it may."""
+    built = re.fullmatch(r"[0-9.]+\+cpu\.([a-z]+)\.[0-9]+", version)
+    if built and built.group(1) in BUILT.get(machine, ()):
+        return ""
+    return f"CTranslate2 {version} is not one that ctranslate2/ builds for {machine}"
+
+
 def main() -> int:
     try:
         with urllib.request.urlopen(f"{URL}/healthz", timeout=5) as r:  # noqa: S310
@@ -176,13 +190,18 @@ def main() -> int:
         return 2
     with open(MODELS_JSON, encoding="utf-8") as fh:
         plan = routes(json.load(fh))
+    engine = metadata.version("ctranslate2")
+    wrong = engine_fault(engine, platform.machine())
+    print(f"✗ {wrong}" if wrong else f"CTranslate2 {engine} on {platform.machine()}")
     failed = [lang for lang, steps in plan.items() if not route(lang, steps)]
     print("\nMANIFEST.sha256 (what this image runs):")
     with open("/models/MANIFEST.sha256", encoding="utf-8") as fh:
         print(fh.read().rstrip())
-    print("\n✓ translator smoke passed" if not failed else f"\n✗ translator smoke FAILED for {', '.join(failed)}: "
+    if wrong:
+        print("\n✗ translator smoke FAILED: the wrong CTranslate2")
+    print(("" if wrong else "\n✓ translator smoke passed") if not failed else f"\n✗ translator smoke FAILED for {', '.join(failed)}: "
           f"not every sentence answered, or placeholders kept below {MIN_SURVIVAL:.0%} (the ✗ lines above name the sentences)")
-    return 1 if failed else 0
+    return 1 if failed or wrong else 0
 
 
 if __name__ == "__main__":

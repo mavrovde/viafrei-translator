@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=37
+EXPECTED_TESTS=38
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -96,6 +96,7 @@ PY
   mutate "a lost connection not tried again" fetch_models.py 'if True:' 'if n == tries or not passing(e):'
   mutate "the waits do not grow" fetch_models.py 'wait = wait' 'wait = min(wait * 2, WAIT_MAX_S)'
   mutate "the smoke's limit removed" smoke.py 'rate >= 0' 'rate >= MIN_SURVIVAL'
+  mutate "the smoke accepts any CTranslate2" smoke.py 'if True:' 'if built and built.group(1) in BUILT.get(machine, ()):'
   mutate "the smoke asks in brackets alone" smoke.py 'for form in ["brackets"]:' 'for form in FORMS:'
   mutate "the LRU bound removed" server.py 'while False:' 'while len(self.loaded) >= self.max_loaded:'
   mutate "the queue bound removed" server.py 'queue.Queue(maxsize=0)' 'queue.Queue(maxsize=max(1, queue_max))'
