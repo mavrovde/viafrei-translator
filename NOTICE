@@ -48,9 +48,10 @@ No image holds them yet. Each wheel carries the texts of all it holds in its
               half (MIT, Christian Rau), JSON for Modern C++ (MIT, Niels
               Lohmann), maths headers (MIT, zlib, BSD-2-Clause), short pieces
               adapted from PyTorch (BSD-3-Clause), Marian (MIT), oneDNN
-              (Apache License 2.0) and Whisper (MIT), libgomp of GCC (GPL-3.0
-              with the GCC Runtime Library Exception 3.1; the wheel names its
-              source package)
+              (Apache License 2.0) and Whisper (MIT), and of GCC, under GPL-3.0
+              with the GCC Runtime Library Exception 3.1: libgomp (the wheel
+              names its source package), and what the compiler links in from
+              libstdc++_nonshared.a and libgcc
   For amd64:  cpu_features (Apache License 2.0), oneDNN (Apache License 2.0,
               with its list of third-party programs)
   For arm64:  Ruy (Apache License 2.0), cpuinfo (BSD-2-Clause), OpenBLAS

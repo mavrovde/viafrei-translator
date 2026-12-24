@@ -71,7 +71,8 @@ class CheckWheel(unittest.TestCase):
 
     def test_an_unknown_static_library_is_a_fault(self) -> None:
         for planted in ("/usr/lib64/libunknown.a", "-lunknown", "-Wl,--whole-archive,/x/libunknown.a", "/usr/lib64/libunknown.so",
-                        "-Wl,--as-needed,-lunknown", "-Wl,-Bstatic,-lunknown,-Bdynamic", "-Wl,/x/libunknown.so", "-Wl,--push-state,/x/libunknown.so.3"):
+                        "-Wl,--as-needed,-lunknown", "-Wl,-Bstatic,-lunknown,-Bdynamic", "-Wl,/x/libunknown.so", "-Wl,--push-state,/x/libunknown.so.3",
+                        "-Wl,--library=unknown", "-Wl,--library,unknown", "-Wl,-l,unknown", "-Xlinker --library=unknown"):
             got = faults("onednn", wheel("onednn"), link("onednn").replace(" -ldl", f" {planted} -ldl"))
             self.assertEqual(len(got), 1, planted)
             self.assertRegex(got[0], r"^is linked with (-l|lib)unknown\S*, which is not known$")
@@ -222,7 +223,10 @@ class Compare(unittest.TestCase):
         t = compare.total([a_run(intel=False, change="de-en")])
         self.assertFalse(t["amd64"]["opus-mt-de-en"]["intel"])
         self.assertIn("| opus-mt-de-en | no | 2 |", compare.total_report(t, []))
-        both = compare.total_report(compare.total([a_run(), a_run(intel=False)]), [])
+        self.assertIn("MKL not compared for: opus-mt-de-en, opus-mt-de-pl, opus-mt-en-ru.**", compare.total_report(t, []).split("###")[0])
+        self.assertIn("MKL not compared for: opus-mt-x.**", compare.total_report(compare.total([a_run()]), [], ["opus-mt-x", *MODELS]))
+        both = compare.total_report(compare.total([a_run(), a_run(intel=False)]), [], MODELS)
+        self.assertNotIn("MKL not compared", both)
         for cpu in ("Intel X", "AMD Y"):
             self.assertIn(f"| opus-mt-de-en | {cpu} | 2 (2) | 1 (1) | 1 (1) |", both)
 

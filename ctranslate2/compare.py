@@ -358,8 +358,15 @@ def speed_table(speeds: dict) -> list[str]:
             *table(["Model", "Processor", *names], rows)] if rows else []
 
 
-def total_report(t: dict, wrong: list[str]) -> str:
+def without_mkl(t: dict, models) -> list[str]:
+    """The models that no Intel run compared on amd64: MKL is used on Intel's processors alone."""
+    return [m for m in sorted({*models, *t["amd64"]}) if not t["amd64"].get(m, {}).get("intel")]
+
+
+def total_report(t: dict, wrong: list[str], models=()) -> str:
     lines = ["## All parts together", ""]
+    if bare := without_mkl(t, models):
+        lines += [f"**⚠ MKL not compared for: {', '.join(bare)}.** No Intel processor ran these parts; publishing is refused until one did.", ""]
     for arch in LIKE:
         lines += [f"### {arch}", "", *count_tables(t[arch]), *speed_table(t["speeds"][arch])]
         lines += [*(f"{n}: wheel {', '.join(s or 'not named' for s in sums)}" for n, sums in t["wheels"][arch].items()), ""]
@@ -426,7 +433,7 @@ def main_total(limit: int) -> int:
         wrong += too_many(t, arch, name, limit)
     with open(TOTAL, "w", encoding="utf-8") as fh:
         json.dump(t, fh, indent=1)
-    print(total_report(t, wrong))
+    print(total_report(t, wrong, every_model()))
     return 1 if wrong else 0
 
 
