@@ -33,7 +33,7 @@ RUN dnf -y --setopt=gpgcheck=1 --setopt='*.gpgcheck=1' install \
       gcc-toolset-10-libstdc++-devel-10.3.1-1.2.el8_5 gcc-toolset-10-binutils-2.35-11.el8 \
     && dnf clean all
 ENV PATH=/opt/rh/gcc-toolset-10/root/usr/bin:$PATH
-FROM quay.io/pypa/manylinux_2_28_aarch64:2026.12.19-1@sha256:1f465d74b21124b939ef162897c89b92d97d287e3e82480618edd5a9ae5126a6 AS base-arm64
+FROM quay.io/pypa/manylinux_2_28_aarch64:2026.12.24-1@sha256:d2196af56918e44fe6bac0940fd5b8eeb5ca320fa0e451b1eb314780f7516ace AS base-arm64
 
 FROM base-${TARGETARCH} AS tools
 ENV PATH=/opt/python/cp311-cp311/bin:$PATH PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
