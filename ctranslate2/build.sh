@@ -8,6 +8,11 @@ variant=${1:?usage: build.sh onednn|mkl|ruy}
 # Part of the version, so that no one takes this wheel for the published one.
 build=1
 export SOURCE_DATE_EPOCH=1731000000
+# With another compiler some sentences get other words: see the Dockerfile.
+if [[ $variant != ruy && $(g++ -dumpfullversion) != 10.3.1 ]]; then
+  echo "build: amd64 is built with GCC 10.3.1, this is $(g++ -dumpfullversion)" >&2
+  exit 1
+fi
 text() { # name, file, name of the text
   local name=$1 file=$2 as=$3
   mkdir -p "/licences/$name"

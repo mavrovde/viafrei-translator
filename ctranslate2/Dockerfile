@@ -15,13 +15,20 @@
 # CUDA, cuDNN, NCCL and MPI. The result is one wheel that carries the licence
 # text of everything compiled into it.
 #
-# One thing differs: the compiler. The published wheel was built with GCC 10.2.1
-# on manylinux2014, this one with GCC 14 (gcc-toolset-14) on manylinux_2_28, as
-# manylinux2014 is no longer kept up. A compiler may order float operations in
-# another way, so a line that differs from the wheel can come from here alone.
+# The compiler counts too. The published wheel was built with GCC 10.2.1 on
+# manylinux2014, which is no longer kept up; this one is built on manylinux_2_28.
+# Its GCC 14 joins other multiplications and additions into one operation (FMA)
+# in CTranslate2's kernels for AVX2 than GCC 10 did. The last digits then differ,
+# the eight-bit steps after them round otherwise, and some sentences get other
+# words. So amd64 is built with GCC 10.3.1 (gcc-toolset-10), whose kernels give
+# the published wheel's scores to the last bit. arm64 showed no such difference
+# and keeps GCC 14.
 
 ARG VARIANT=onednn
 FROM quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7 AS base-amd64
+# dnf checks the signature of each package.
+RUN dnf -y install gcc-toolset-10-gcc-c++-10.3.1-1.2.el8_5 gcc-toolset-10-binutils-2.35-11.el8 && dnf clean all
+ENV PATH=/opt/rh/gcc-toolset-10/root/usr/bin:$PATH
 FROM quay.io/pypa/manylinux_2_28_aarch64:2026.12.19-1@sha256:1f465d74b21124b939ef162897c89b92d97d287e3e82480618edd5a9ae5126a6 AS base-arm64
 
 FROM base-${TARGETARCH} AS tools

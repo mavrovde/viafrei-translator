@@ -10,6 +10,11 @@ case "$variant-$(uname -m)" in
   onednn-x86_64 | mkl-x86_64 | ruy-aarch64) ;;
   *) echo "backend: no variant $variant for $(uname -m)" >&2; exit 2 ;;
 esac
+# With another compiler some sentences get other words: see the Dockerfile.
+if [[ $variant != ruy && $(g++ -dumpfullversion) != 10.3.1 ]]; then
+  echo "backend: amd64 is built with GCC 10.3.1, this is $(g++ -dumpfullversion)" >&2
+  exit 1
+fi
 text() { # name, file, name of the text
   local name=$1 file=$2 as=$3
   mkdir -p "/licences/$name"
