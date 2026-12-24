@@ -5,7 +5,9 @@
 name: Security
 
 on:
+  # Into main alone: a pull request moved to main from another base has no run, never the green one of that base.
   pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
