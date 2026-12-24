@@ -73,7 +73,8 @@ gh api -X DELETE "$package/$id"
 
 ## The wheels of CTranslate2
 
-The models image is to take CTranslate2 from a release of its own in this repository (`ctranslate2-4.5.0-1`), built without CUDA.
+The models image takes CTranslate2 from a release of its own in this repository (`ctranslate2-4.5.0-1`), built without CUDA. For
+a new one, raise `build` in `ctranslate2/build.sh` and `RELEASE` in `ctranslate2-publish.yml`, and then:
 
 1. Start the workflow "CTranslate2" on `main`. It builds the wheels and compares them with the published one, in parts.
 2. The published wheel uses Intel MKL on Intel's processors alone, so in a run started by hand each part for amd64 needs one. A
@@ -91,7 +92,9 @@ The models image is to take CTranslate2 from a release of its own in this reposi
 3. Start "Publish CTranslate2" with the number of that run, the variant for amd64 and how many lines may differ from the published
    wheel (0). It refuses a run that is red, that misses a model or an Intel run, or whose source is not that of `main`,
    and wheels whose checksums are not those of the compared ones.
-4. Put the wheels' addresses and checksums into `models/requirements.txt` and `models/convert.txt`.
+4. Put the wheels' addresses (`gh release view <tag> --json assets`) into `models/requirements.in` and `models/convert.in`, one per
+   platform, and make both lock files anew with the command in their first lines. It adds the checksums: compare them with
+   `SHA256SUMS`. Correct `NOTICE` when the wheels hold something else.
 
 ## Verifying an image
 

@@ -33,21 +33,28 @@ class Licences(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             texts, out = os.path.join(root, "texts"), os.path.join(root, "out")
             os.makedirs(texts)
-            with open(os.path.join(texts, "ctranslate2.txt"), "w", encoding="utf-8") as fh:
-                fh.write("MIT")
+            with open(os.path.join(texts, "Apache-2.0.txt"), "w", encoding="utf-8") as fh:
+                fh.write("Apache")
+            wheel = package(root, "ctranslate2", ["licenses/CTranslate2/LICENSE", "licenses/MKL/LICENSE", "licenses/libgomp/COPYING.RUNTIME", "licenses/libgomp/NOTICE"])
             missing = licences.collect(
-                [package(root, "Alpha", ["LICENSE.txt", "licenses/NOTICE", "Alpha/_vendor/in-1.dist-info/LICENSE.txt"]), package(root, "ctranslate2", []),
+                [package(root, "Alpha", ["LICENSE.txt", "licenses/NOTICE", "Alpha/_vendor/in-1.dist-info/LICENSE.txt"]), wheel,
                  package(root, "sentencepiece", []), package(root, "beta", ["NOTICE"]),
                  package(root, "gamma", ["gamma/_vendor/in-1.dist-info/LICENSE"])], texts, out)
-            self.assertEqual([m for m in missing if " " not in m], ["sentencepiece", "beta", "gamma"])
+            self.assertEqual([m for m in missing if " " not in m], ["beta", "gamma"])
             self.assertIn("sentencepiece (sentencepiece/esaxx.txt)", missing)
             with open(os.path.join(out, "alpha", "Alpha-1.dist-info", "LICENSE.txt"), encoding="utf-8") as fh:
                 self.assertEqual(fh.read(), "Alpha: LICENSE.txt")
             self.assertTrue(os.path.isfile(os.path.join(out, "alpha", "Alpha-1.dist-info", "licenses", "NOTICE")))
             self.assertTrue(os.path.isfile(os.path.join(out, "alpha", "Alpha", "_vendor", "in-1.dist-info", "LICENSE.txt")))
-            with open(os.path.join(out, "ctranslate2", "ctranslate2.dist-info", "LICENSE"), encoding="utf-8") as fh:
-                self.assertEqual(fh.read(), "MIT")
+            with open(os.path.join(out, "sentencepiece", "sentencepiece.dist-info", "LICENSE"), encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), "Apache")
+            for text in ("CTranslate2/LICENSE", "MKL/LICENSE", "libgomp/COPYING.RUNTIME", "libgomp/NOTICE"):
+                self.assertTrue(os.path.isfile(os.path.join(out, "ctranslate2", "ctranslate2-1.dist-info", "licenses", text)), text)
             self.assertFalse(os.path.exists(os.path.join(out, "beta")))
+
+    def test_the_published_ctranslate2_has_no_text_and_stops_the_build(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(licences.collect([package(root, "ctranslate2", [])], root, os.path.join(root, "out")), ["ctranslate2"])
 
     def test_a_text_outside_the_directory_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as root:

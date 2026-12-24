@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=36
+EXPECTED_TESTS=37
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }

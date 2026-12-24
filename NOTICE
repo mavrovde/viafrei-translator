@@ -41,8 +41,10 @@ Under the Apache License, Version 2.0 (THIRD_PARTY_LICENSES/Apache-2.0.txt):
 
 Wheels of CTranslate2 built here (ctranslate2/Dockerfile)
 ---------------------------------------------------------
-No image holds them yet. Each wheel carries the texts of all it holds in its
-.dist-info/licenses, and its build stops when one is missing.
+The image viafrei-translator-models holds them, from this repository's release
+ctranslate2-4.5.0-1: for amd64 the variant "mkl", for arm64 "ruy". Each wheel
+carries the texts of all it holds in its .dist-info/licenses, and its build stops
+when one is missing. In the image they lie under /licenses/packages/ctranslate2.
   In each:    CTranslate2 (MIT), spdlog and fmt (MIT), pybind11 (BSD-3-Clause),
               BS::thread_pool (MIT, https://github.com/bshoshany/thread-pool),
               half (MIT, Christian Rau), JSON for Modern C++ (MIT, Niels
@@ -68,13 +70,11 @@ No image holds them yet. Each wheel carries the texts of all it holds in its
 
 Python packages in the image viafrei-translator-models
 ------------------------------------------------------
-NO MODELS IMAGE IS RELEASED YET, AND THIS LIST IS NOT COMPLETE. It names the
-Python packages. The libraries compiled into the published wheel of CTranslate2
-are not fully listed; on amd64 NVIDIA's CUDA runtime and Intel MKL are among
-them. The first released image will hold a CTranslate2 built from source without
-CUDA, and the complete list. A release refuses the wheel's CUDA runtime.
+CTranslate2 is the one built here, without NVIDIA's CUDA runtime; what it holds
+is listed above. The image's build stops for a CTranslate2 without its texts, and
+a release's build also when NVIDIA's CUDA runtime is inside.
 
-  CTranslate2     MIT                 THIRD_PARTY_LICENSES/ctranslate2.txt
+  CTranslate2     MIT
   SentencePiece   Apache License 2.0  THIRD_PARTY_LICENSES/Apache-2.0.txt
   NumPy           BSD-3-Clause
   PyYAML          MIT
