@@ -54,7 +54,9 @@ No image holds them yet. Each wheel carries the texts of all it holds in its
   For amd64:  cpu_features (Apache License 2.0), oneDNN (Apache License 2.0,
               with its list of third-party programs)
   For arm64:  Ruy (Apache License 2.0), cpuinfo (BSD-2-Clause), OpenBLAS
-              (BSD-3-Clause)
+              0.3.21 (BSD-3-Clause; changed: the declaration of one function
+              was added to driver/others/blas_server_omp.c, as OpenBLAS 0.3.22
+              has it)
   In the variant "mkl" only: Intel oneAPI Math Kernel Library 2023.2.0, under the
               Intel Simplified Software License (Version October 2022): "You may
               use and redistribute the software, which is provided in binary

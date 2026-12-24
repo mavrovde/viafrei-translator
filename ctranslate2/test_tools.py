@@ -52,6 +52,14 @@ class CheckWheel(unittest.TestCase):
         for variant in check_wheel.HOLDS:
             self.assertEqual(faults(variant, wheel(variant)), [], variant)
 
+    def test_libgomp_is_known_by_its_file_and_by_its_flag(self) -> None:
+        # CMake names the file or the flag, as it finds the library.
+        for variant in check_wheel.HOLDS:
+            by_flag = link(variant).replace("/opt/x/libgomp.so", "-lgomp")
+            self.assertNotEqual(by_flag, link(variant))
+            self.assertEqual(faults(variant, wheel(variant), by_flag), [])
+            self.assertEqual(faults(variant, wheel(variant), by_flag.replace("-lgomp ", "")), ["is not linked with libgomp"])
+
     def test_cuda_is_refused_in_every_variant(self) -> None:
         for variant in check_wheel.HOLDS:
             for mark in check_wheel.FORBIDDEN["NVIDIA CUDA"]:

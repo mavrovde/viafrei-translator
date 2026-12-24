@@ -51,7 +51,7 @@ LINKED = {
     "OpenBLAS": r"libopenblas\.a",
     "ruy": r"libruy(_\w+)?\.a",
     "cpuinfo": r"lib(cpuinfo|clog)\.a",
-    "libgomp": r"libgomp\.so",
+    "libgomp": r"libgomp\.so|-lgomp",
 }
 SYSTEM_LINK = re.compile(r"-l(pthread|dl|m|rt)|lib(pthread|dl|m|rt)\.so")
 # Compiled in from headers, in every variant.
