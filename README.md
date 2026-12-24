@@ -19,8 +19,8 @@ the German original, so this service never shows one:
 | the service | Go; the tables, the masks, the queue, the stored translations, the HTTP contract | `ghcr.io/mavrovde/viafrei-translator-service` |
 | the model server ([models/](models)) | Python; 21 [OPUS-MT](https://huggingface.co/Helsinki-NLP) models on CTranslate2 | `ghcr.io/mavrovde/viafrei-translator-models` |
 
-The code is public, the images are private: build them yourself with `make image` and `make image-models`. The repository holds no
-model; the build of the second image downloads the 21 at pinned revisions, checks every file against
+The code and the images are public: pull them without a sign-in, or build them yourself with `make image` and `make image-models`.
+The repository holds no model; the build of the second image downloads the 21 at pinned revisions, checks every file against
 [models/models.json](models/models.json), and converts them.
 
 Only the service talks to the model server. Its own only client is
@@ -53,7 +53,6 @@ source and the commit, and `make moved API=<checkout>` lists what changed there 
 
 ## Licence
 
-Apache-2.0 for the code, see [LICENSE](LICENSE). It covers neither the translation models, of which 18 are under Apache-2.0 and three
-under CC BY 4.0, nor the texts sent through the service, which keep their publishers' terms. [NOTICE](NOTICE) names every model, Go
-module, Python package and source of names with its licence, and says what is not listed yet: the libraries compiled into a Python
-package. No models image is released before that list is complete.
+Apache-2.0 for the code, see [LICENSE](LICENSE). It covers neither the translation models, which their authors, Helsinki-NLP, publish
+under Apache-2.0 and CC BY 4.0, nor the texts sent through the service, which keep their publishers' terms. [NOTICE](NOTICE) names
+every model, Go module, Python package and source of names with its licence. Both images carry it with every licence text under `/licenses`.

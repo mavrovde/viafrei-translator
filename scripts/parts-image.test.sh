@@ -26,7 +26,8 @@ contexts=(--build-context "papers=$root")
 for n in 1 2 3 4 5 6 7; do
   mkdir "$work/$n"
   echo "part $n" > "$work/$n/part-$n.txt"
-  printf 'FROM scratch\nCOPY part-*.txt /\n' > "$work/$n/Dockerfile"
+  # As the stage `part`: the models, and the credits, which do not go into the models of the whole.
+  printf 'FROM scratch\nCOPY part-*.txt /models/\nCOPY part-*.txt /licenses/\n' > "$work/$n/Dockerfile"
   docker buildx build --quiet --builder "$name" --platform linux/amd64 --provenance=false --sbom=false \
     --output "type=image,name=localhost:$port/part,push-by-digest=true,name-canonical=true,push=true" \
     --metadata-file "$work/$n.json" "$work/$n" > /dev/null
@@ -41,6 +42,7 @@ done
 docker buildx build --quiet --builder "$name" --platform linux/amd64,linux/arm64 --provenance=false --target converted \
   "${contexts[@]}" --output "type=local,dest=$work/out" "$root/models" > /dev/null
 for platform in linux_amd64 linux_arm64; do
+  [[ $(find "$work/out/$platform" -type f | wc -l) -eq 7 ]] || { echo "parts-image: $platform holds more than the seven parts" >&2; exit 1; }
   for n in 1 2 3 4 5 6 7; do
     [[ $(cat "$work/out/$platform/part-$n.txt") == "part $n" ]] || { echo "parts-image: $platform lacks part $n" >&2; exit 1; }
   done

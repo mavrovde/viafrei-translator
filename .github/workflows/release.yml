@@ -4,11 +4,10 @@
 #   ghcr.io/mavrovde/viafrei-translator-service   the service (Dockerfile)
 #   ghcr.io/mavrovde/viafrei-translator-models    the model server (models/Dockerfile)
 #
-# Both are PRIVATE while this repository is public. A package that a workflow
-# of a public repository pushes for the first time is public from that moment,
-# so nothing is built unless both packages exist and refuse a reader who is not
-# signed in (scripts/ghcr-private.sh before); the same is asked again after the
-# push. docs/releasing.md says how the two packages are created.
+# Both are public, as this repository is. A package that its workflow pushes for
+# the first time is public from that moment, so nobody creates or opens one by
+# hand; the release asks that everybody can read what it pushed
+# (scripts/ghcr-public.sh), and verifies and scans it without a sign-in.
 #
 # It always runs ON a tag: started by release-please.yml after it created the
 # tag, by a push of a tag made by hand, or by a maintainer to retry
@@ -18,11 +17,12 @@
 # In this order; a failure at any step leaves no tag behind:
 #   1. gate: an annotated tag vX.Y.Z equal to version.txt, on main, on the
 #      commit this run was started for; CI and Security succeeded on it; no
-#      published release page yet; both packages exist and are private;
-#   2. convert: the models in seven parts, pushed by digest into the private
-#      package; publish: each image for linux/amd64 and linux/arm64 (the build of the
+#      published release page yet; neither package was made private;
+#   2. convert: the models in seven parts, pushed by digest into the models'
+#      package, each with its credits and licences; publish: each image for
+#      linux/amd64 and linux/arm64 (the build of the
 #      models image stops when NVIDIA's CUDA runtime is inside), pushed BY DIGEST
-#      only, asked whether it stayed private, signed keyless with cosign, with
+#      only, asked whether everybody can read it, signed keyless with cosign, with
 #      SLSA provenance and an SPDX SBOM attested;
 #   3. verify: signature and both attestations of each, bound to this workflow
 #      and the gate's commit, and its smoke, that of the models image, with all
@@ -124,18 +124,18 @@ jobs:
         run: |
           gh api --paginate --slurp "repos/$GH_REPO/actions/runs?head_sha=$SHA&per_page=100" > "$RUNNER_TEMP/runs.json"
           scripts/ci-gate.sh "$SHA" "$GH_REPO" < "$RUNNER_TEMP/runs.json"
-      # Before anything is built: a package that does not exist yet would be
-      # public from its first push.
-      - name: Both packages exist and are private
+      # Before anything is built: a package that somebody made private stays so.
+      - name: Neither package is private
         if: steps.tag.outputs.publish == 'true'
         run: |
-          scripts/ghcr-private.sh before "$REGISTRY/viafrei-translator-service"
-          scripts/ghcr-private.sh before "$REGISTRY/viafrei-translator-models"
+          scripts/ghcr-public.sh before "$REGISTRY/viafrei-translator-service"
+          scripts/ghcr-public.sh before "$REGISTRY/viafrei-translator-models"
 
   # The models in parts, side by side: all together take too long for one job.
-  # Each part goes to the private package, by digest and without a tag, and
-  # nowhere else: an artifact of this public repository could be read by others
-  # (scripts/no_model_uploads.py). docs/releasing.md says how the parts go.
+  # Each part goes to the models' package, by digest and without a tag. Everybody
+  # can pull it, so it carries the credits and licences of the models; an artifact
+  # or a cache would not (scripts/no_model_uploads.py). The parts stay
+  # (docs/releasing.md).
   convert:
     name: Convert the models (part ${{ matrix.part }} of 7)
     needs: gate
@@ -161,24 +161,25 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: The package is private (asked again, right before the push)
-        run: scripts/ghcr-private.sh before "$IMAGE"
+      - name: The package is not private (asked again, right before the push)
+        run: scripts/ghcr-public.sh before "$IMAGE"
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: models
-          target: converted
+          build-contexts: papers=.
+          target: part
           build-args: PART=${{ matrix.part }}/7
-          # One manifest and nothing beside it, so that one deletion removes a
-          # part. It holds data alone and serves every platform.
+          # One manifest and nothing beside it. It holds data alone and serves
+          # every platform.
           platforms: linux/amd64
           provenance: false
           sbom: false
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-      - name: What was pushed is private
+      - name: Everybody can read what was pushed
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: scripts/ghcr-private.sh after "$IMAGE" "$DIGEST"
+        run: scripts/ghcr-public.sh after "$IMAGE" "$DIGEST"
       - name: Hand the digest on
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -187,7 +188,7 @@ jobs:
           [[ $DIGEST =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the build gave no digest: '$DIGEST'"; exit 1; }
           mkdir part
           echo "$DIGEST" > "part/$PART.digest"
-          echo "Part $PART of the models, to be deleted after the release: \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Part $PART of the models: \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: part-${{ matrix.part }}
@@ -237,7 +238,7 @@ jobs:
           merge-multiple: true
       # They take the place of the stages part-1 to part-7. The build stops when
       # a model is missing or a file is not what its part's list says.
-      - name: The parts, from the private package
+      - name: The parts, from the package
         id: parts
         if: matrix.image == 'viafrei-translator-models'
         run: |
@@ -256,8 +257,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.gate.outputs.version }}
         run: scripts/ghcr-not-released.sh "$IMAGE" "$VERSION"
-      - name: The package is private (asked again, right before the push)
-        run: scripts/ghcr-private.sh before "$IMAGE"
+      - name: The package is not private (asked again, right before the push)
+        run: scripts/ghcr-public.sh before "$IMAGE"
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -276,10 +277,11 @@ jobs:
             org.opencontainers.image.version=${{ needs.gate.outputs.version }}
             org.opencontainers.image.revision=${{ needs.gate.outputs.commit }}
             org.opencontainers.image.url=https://github.com/${{ github.repository }}
-      - name: What was pushed is private
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Everybody can read what was pushed
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: scripts/ghcr-private.sh after "$IMAGE" "$DIGEST"
+        run: scripts/ghcr-public.sh after "$IMAGE" "$DIGEST"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the digest (keyless)
         env:
@@ -323,9 +325,9 @@ jobs:
     needs: [gate, publish]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
+    # No docker login in this job: it works as anybody would.
     permissions:
       contents: read
-      packages: read
       attestations: read
     strategy:
       fail-fast: false
@@ -351,11 +353,6 @@ jobs:
         env:
           NAME: ${{ matrix.image }}
         run: echo "REF=$IMAGE@$(cat "digests/$NAME.digest")" >> "$GITHUB_ENV"
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: cosign verify (this workflow, on a release tag, built from the gate's commit)
         run: cosign verify "$REF" --certificate-identity-regexp "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --certificate-github-workflow-sha "$COMMIT" > /dev/null
@@ -381,14 +378,19 @@ jobs:
       - name: Smoke the model server
         if: matrix.image == 'viafrei-translator-models'
         run: scripts/models-smoke.sh "$REF"
+      - name: Nothing in it that may not be public, and every licence text
+        run: scripts/image-public.sh "$REF"
+      - name: Nothing in its provenance either
+        run: |
+          docker buildx imagetools inspect "$REF" --format '{{json .Provenance}}' > "$RUNNER_TEMP/provenance.json"
+          python3 scripts/image_public.py text < "$RUNNER_TEMP/provenance.json"
 
   scan:
     name: Trivy (${{ matrix.image }}, ${{ matrix.platform }})
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      packages: read
+    permissions: {} # the images are public
     strategy:
       fail-fast: false
       matrix:
@@ -404,10 +406,8 @@ jobs:
         env:
           NAME: ${{ matrix.image }}
           PLATFORM: ${{ matrix.platform }}
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD \
+          docker run --rm \
             aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
             image --image-src remote --platform "$PLATFORM" --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --scanners vuln \
             --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 "$REGISTRY/$NAME@$(cat "digests/$NAME.digest")"
@@ -473,6 +473,10 @@ jobs:
     permissions:
       contents: write # edits and publishes the draft release
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.commit }}
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: digest-*
@@ -502,17 +506,19 @@ jobs:
           notes=$RUNNER_TEMP/notes.md
           {
             printf '%s\n\n## Container images\n\n' "$body"
-            printf 'Private; tags :%s, for linux/amd64 and linux/arm64, built from %s.\n\n' "$VERSION" "$COMMIT"
+            printf 'Public, no sign-in needed; tags :%s, for linux/amd64 and linux/arm64, built from %s.\n\n' "$VERSION" "$COMMIT"
             for name in viafrei-translator-service viafrei-translator-models; do
               printf -- '- \x60%s/%s@%s\x60\n' "$REGISTRY" "$name" "$(cat "digests/$name.digest")" # \x60 is a backquote
             done
-            printf '\n## Verify\n\nAfter docker login ghcr.io with an account that may read the packages:\n\n```sh\n'
+            printf '\n## Verify\n\n```sh\n'
             for name in viafrei-translator-service viafrei-translator-models; do
               ref="$REGISTRY/$name@$(cat "digests/$name.digest")"
               printf "cosign verify %s \\\\\n  --certificate-identity-regexp '%s' \\\\\n  --certificate-oidc-issuer %s \\\\\n  --certificate-github-workflow-sha %s\n" "$ref" "$IDENTITY" "$ISSUER" "$COMMIT"
               printf "gh attestation verify oci://%s --repo %s \\\\\n  --signer-workflow %s/.github/workflows/release.yml \\\\\n  --source-ref %s --source-digest %s\n" "$ref" "$GH_REPO" "$GH_REPO" "$GITHUB_REF" "$COMMIT"
             done
-            printf '```\n'
+            printf '```\n\n## Credits and licences\n\nThe models image holds 21 OPUS-MT models of the Language Technology Research Group at the University of Helsinki (Helsinki-NLP), converted to 8-bit CTranslate2, under the Apache License 2.0 and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All credits, which the images carry with every licence text under /licenses:\n\n<details><summary>NOTICE</summary>\n\n~~~text\n'
+            cat NOTICE
+            printf '\n~~~\n\n</details>\n'
           } > "$notes"
           gh api -X PATCH "repos/$GH_REPO/releases/$id" -F "body=@$notes" -F draft=false -f make_latest="$HIGHEST" > /dev/null
           got=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '"\(.id) \(.draft)"')

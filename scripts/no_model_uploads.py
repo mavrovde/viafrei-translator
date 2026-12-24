@@ -1,15 +1,16 @@
-"""Can a workflow hand the translation models to others?
+"""Do the translation models leave a workflow only with their credits?
 
     python3 scripts/no_model_uploads.py
 
-Only the service may reach the models, and their image is private; but what a
-workflow of this public repository uploads as an artifact, keeps in the cache or
-adds to a release can be read by others. So a step may upload only what is on
-the lists below, each a kind of file that is no model. The models leave a job by
-one way: pushed to the private package. So every image a workflow pushes goes to
-one of the two private packages, by the one form below, and only known actions
-are used: no action of this repository, no workflow called by another. The
-shell scripts beside may push to a registry on the same machine alone.
+Everybody may have the converted models, and their licences ask that the authors'
+names, the change and the licence go along (NOTICE). The images carry all that,
+the parts of the release too; an artifact, a cache or a file of a release would
+be the bare model. So a step may upload only what is on the lists below, each a
+kind of file that is no model, and every image a workflow pushes goes to one of
+this repository's two packages, by the one form below: never to another package
+of the owner. Only known actions are used: no action of this repository, no
+workflow called by another. The shell scripts beside may push to a registry on
+the same machine alone.
 
 Exit 1 with every step that does more. It reads the files as text (the standard
 library has no YAML), so it wants the form the workflows have, and what it cannot
@@ -40,11 +41,11 @@ RELEASED = {
     'gh release create "$RELEASE" --target "$SHA" --prerelease --latest=false --title "$RELEASE" --notes-file notes.md found/*.whl found/SHA256SUMS',
 }
 # Where images may go, and the one form of a build that pushes.
-PRIVATE = {"ghcr.io/mavrovde/viafrei-translator-service", "ghcr.io/mavrovde/viafrei-translator-models"}
+PACKAGES = {"ghcr.io/mavrovde/viafrei-translator-service", "ghcr.io/mavrovde/viafrei-translator-models"}
 PUSH = re.compile(r"^type=image,name=(.+),push-by-digest=true,name-canonical=true,push=true$")
 NO_PUSH = re.compile(r"^type=(local|docker|oci|cacheonly)(,dest=[\w./-]+)?$")
 # A push by hand, and its two exceptions: the tags of a release, which the lines
-# before keep to the private packages, and the registry of parts-image.test.sh.
+# before keep to the two packages, and the registry of parts-image.test.sh.
 BY_HAND = re.compile(r"\bdocker\s+(\w+\s+)?push\b|--push\b|\bpush=|type=registry|\bimagetools\s+create\b|\bbuildx\s+bake\b"
                      r"|\b(crane|skopeo|oras|regctl|podman|buildah|buildctl|nerdctl|kaniko)\b")
 TAGS = 'docker buildx imagetools create "${args[@]}" "$image@$digest"'
@@ -110,15 +111,15 @@ def built(job: str, step: str) -> list[str]:
     for x in [x for key in ("outputs", "output") for x in value(step, key) or []]:
         m = PUSH.match(x)
         names = targets(job, m.group(1)) if m else set()
-        if m and (not names or names - PRIVATE):
-            out.append(f"pushes to {', '.join(sorted(names)) or m.group(1)}, which is not one of the private packages")
+        if m and (not names or names - PACKAGES):
+            out.append(f"pushes to {', '.join(sorted(names)) or m.group(1)}, which is not one of this repository's packages")
         elif not m and not NO_PUSH.match(x):
             out.append(f"has an output that is not known: {x}")
     return out
 
 
 def pushes(text: str) -> list[str]:
-    """Every image goes to a private package."""
+    """Every image goes to a package of this repository."""
     out = []
     for job in jobs(text):
         if re.search(r"^ {4}[\"']?uses[\"']? *:", job, re.MULTILINE):
@@ -129,7 +130,7 @@ def pushes(text: str) -> list[str]:
             if "docker/build-push-action@" in step:
                 out += built(job, step)
             else:
-                out += [f"pushes by hand: {x}" for x in by_hand(step) if x != TAGS or not tags_are_private(text, step)]
+                out += [f"pushes by hand: {x}" for x in by_hand(step) if x != TAGS or not tags_stay_here(text, step)]
     return out
 
 
@@ -142,7 +143,7 @@ def by_hand(text: str) -> list[str]:
     return out
 
 
-def tags_are_private(text: str, step: str) -> bool:
+def tags_stay_here(text: str, step: str) -> bool:
     lines = [x.strip() for x in step.split("\n")]
     at = [lines.index(x) if lines.count(x) == 1 else -1 for x in (*TAGS_FOR, TAGS)]
     others = [x for x in lines if re.search(r"\b(image|name|digest|args)\+?=", x) and x not in TAGS_FOR and x != "args=()"]
@@ -215,7 +216,7 @@ def main() -> int:
     for w in wrong:
         print(f"✗ {w}", file=sys.stderr)
     if not wrong:
-        print(f"✓ no upload of {len(names)} workflows can hold a model, and images go to the private packages alone")
+        print(f"✓ no upload of {len(names)} workflows can hold a model, and images go to the two packages alone")
     return 1 if wrong else 0
 
 

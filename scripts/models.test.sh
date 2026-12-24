@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=38
+EXPECTED_TESTS=39
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -60,6 +60,7 @@ grep -qE '^RUN python /tmp/licences\.py ' "$SRC/Dockerfile" && grep -qE '^ARG RE
 [ "$(grep -E 'pip install' "$SRC/Dockerfile" | grep -cvF 'pip install --no-index --no-deps --force-reinstall "$1"')" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes, and else only a wheel given to the build" $?
 tools="$(python3 -I -B "$ROOT/ctranslate2/test_tools.py" 2>&1)" && grep -qx 'OK' <<< "$tools" && grep -qE '^Ran 26 tests' <<< "$tools"; check "the tests of ctranslate2's check and comparison (26 ran)" $?
 images="$(python3 -I -B "$HERE/compare_images.test.py" 2>&1)" && grep -qx 'OK' <<< "$images" && grep -qE '^Ran 6 tests' <<< "$images"; check "the tests of the comparison of two images (6 ran)" $?
+public="$(python3 -I -B "$HERE/image_public.test.py" 2>&1)" && grep -qx 'OK' <<< "$public" && grep -qE '^Ran 5 tests' <<< "$public"; check "the tests of what an image may show to everybody (5 ran)" $?
 guard="$(python3 -I -B "$HERE/no_model_uploads.test.py" 2>&1)" && grep -qx 'OK' <<< "$guard"; check "the tests of the check on uploads" $?
 python3 -I -B "$HERE/no_model_uploads.py" > /dev/null; check "no workflow uploads what can hold a model" $?
 n="$(sed -nE 's/^ +part: \[.*, ([0-9]+)\]$/\1/p' "$ROOT/.github/workflows/ci.yml")"

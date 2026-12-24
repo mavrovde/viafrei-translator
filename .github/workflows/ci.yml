@@ -42,7 +42,7 @@ jobs:
         run: shellcheck --severity=warning --exclude=SC2319 scripts/*.sh ctranslate2/*.sh
       - name: The scripts' self-tests
         run: |
-          bash scripts/ghcr-private.test.sh
+          bash scripts/ghcr-public.test.sh
           bash scripts/ci-gate.test.sh
 
   unit:
@@ -120,6 +120,8 @@ jobs:
             COMMIT=${{ github.sha }}
       - name: Smoke (read-only, no capability, non-root, translates, stops)
         run: scripts/image-smoke.sh viafrei-translator-service:ci 0.0.0-ci
+      - name: Nothing in it that may not be public, and every licence text
+        run: scripts/image-public.sh viafrei-translator-service:ci
       - name: Trivy (HIGH and CRITICAL with a fix fail)
         run: |
           mkdir -p sarif
@@ -164,7 +166,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          paths=(models scripts/models-smoke.sh scripts/models-part.sh LICENSE NOTICE THIRD_PARTY_LICENSES .dockerignore .github/workflows/ci.yml)
+          paths=(models scripts/models-smoke.sh scripts/models-part.sh scripts/image-public.sh scripts/image_public.py LICENSE NOTICE THIRD_PARTY_LICENSES .dockerignore .github/workflows/ci.yml)
           changed=true
           if git cat-file -e "$BASE^{commit}" 2>/dev/null && git diff --quiet "$BASE...HEAD" -- "${paths[@]}"; then changed=false; fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
@@ -208,6 +210,8 @@ jobs:
           tags: viafrei-translator-models:ci
       - name: Every route of this part answers and keeps its placeholders
         run: scripts/models-smoke.sh viafrei-translator-models:ci
+      - name: Nothing in it that may not be public, and every licence text
+        run: scripts/image-public.sh viafrei-translator-models:ci
       # Once per platform: the parts differ in their models alone. Vulnerabilities alone: the
       # search for secrets would read every weight.
       - name: Trivy (HIGH and CRITICAL with a fix fail)

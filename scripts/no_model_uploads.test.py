@@ -71,7 +71,7 @@ class Uploads(unittest.TestCase):
         for name, step in ways.items():
             self.assertTrue(guard.faults(HEAD + GOOD + step), name)
 
-    def test_images_go_to_the_private_packages(self) -> None:
+    def test_images_go_to_the_two_packages(self) -> None:
         by_env = build("${{ env.IMAGE }}")
         two = "    strategy:\n      matrix:\n        include:\n          - image: viafrei-translator-service\n            context: .\n          - image: %s\n"
         by_matrix = "ghcr.io/mavrovde/${{ matrix.image }}"
@@ -90,7 +90,7 @@ class Uploads(unittest.TestCase):
             "push with tags": "      - uses: docker/build-push-action@1\n        with:\n          context: models\n          push: true\n          tags: ghcr.io/x/y\n",
             "push by an expression": "      - uses: docker/build-push-action@1\n        with:\n          context: .\n          push: ${{ x }}\n",
             "docker push": "      - run: docker push ghcr.io/x/y\n",
-            "docker push to the private one": f"      - run: docker push {MODELS}:x\n",
+            "docker push to one of the two": f"      - run: docker push {MODELS}:x\n",
             "docker image push": "      - run: |\n          docker image push ghcr.io/x/y\n",
             "over two lines": "      - run: |\n          docker \\\n            push ghcr.io/x/y\n",
             "buildx --push": "      - run: docker buildx build --push -t ghcr.io/x/y models\n",

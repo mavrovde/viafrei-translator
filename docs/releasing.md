@@ -8,39 +8,19 @@
 
 To retry a release that failed: `gh workflow run release.yml --ref vX.Y.Z`. A version that is published is never built again.
 
-## The packages are private, and that takes a step by hand
+## The packages are public, and nothing is done by hand
 
-This repository is public and its images are not. **A container package that a workflow of a public repository pushes for the
-first time is public from that moment.** So the workflow never creates one: `scripts/ghcr-private.sh before` stops the release
-before the build when a package does not exist or can be read without signing in, and `after` asks again for what was pushed.
+`ghcr.io/mavrovde/viafrei-translator-service` and `ghcr.io/mavrovde/viafrei-translator-models` are public, as this repository is.
+A container package that a workflow of a public repository pushes for the first time is public from that moment, so the first
+release creates both: no empty image, no sign-in and no setting before it.
 
-Once, before the first release, for each of `viafrei-translator-service` and `viafrei-translator-models`:
+`scripts/ghcr-public.sh before` stops a release before the build when somebody made a package private, and `after` asks for what was
+pushed. The jobs that verify and scan have no sign-in at all, so they work as everybody would. A package that is private all the
+same is made public by its owner in the package's settings; then start the release again (above).
 
-1. On a maintainer's computer, sign in with an account that may write packages (`docker login ghcr.io`) and push an empty image.
-   A package first pushed by a person is private.
-
-   ```sh
-   name=viafrei-translator-service        # then viafrei-translator-models
-   dir=$(mktemp -d)
-   echo "This package is filled by the releases of viafrei-translator." > "$dir/README"
-   printf 'FROM scratch\nCOPY README /README\n' > "$dir/Dockerfile"
-   docker build -t "ghcr.io/mavrovde/$name:empty" "$dir"
-   docker push "ghcr.io/mavrovde/$name:empty"
-   ```
-
-2. `scripts/ghcr-private.sh before "ghcr.io/mavrovde/$name"` must say that it exists and refuses a reader who is not signed in.
-3. In the package's settings, under "Manage Actions access", add the repository `viafrei-translator` with the role **Write**. Do not
-   connect the package to the repository in another way, and leave "Inherit access from source repository" off.
-4. Run the check of step 2 again.
-
-The images carry no `org.opencontainers.image.source` label, because the registry links a package to the repository that label
-names.
-
-The registry answers a token request without a sign-in with 200 for a public package, 401 for a private one and 403 for one that
-does not exist. That is all the check needs, so it needs no secret.
-
-What is public all the same: the signatures' log and the attestations name the images, their digests and the commit they were built
-from. They hold nothing of the images' content.
+What is pushed can be read at once and by everybody, before it is verified and has a tag. So nothing may be in an image that is not
+public: `scripts/image-public.sh` looks at every file, the labels and the history, in CI and in the release, and the release looks at
+the provenance too. It knows what is public (hosts, repositories) and refuses the rest.
 
 ## Settings of the repository
 
@@ -53,23 +33,18 @@ from. They hold nothing of the images' content.
 
 ## The parts of the models
 
-A release converts the models in seven jobs, and each pushes its part into the private package `viafrei-translator-models`, by digest
-and without a tag. The image holds a copy of all, so nobody needs the parts after the release. Artifacts, caches and releases of this
-public repository never hold a model: others could read them. `scripts/no_model_uploads.py` checks the workflows for that, and
-that images are pushed to the two private packages alone.
+A release converts the models in seven jobs, and each pushes its part into the package `viafrei-translator-models`, by digest and
+without a tag. Everybody can pull a part who knows its digest, which the release's log names. That is allowed, because each part
+carries the credits and licence texts of the models under `/licenses`, as the whole image does. An artifact, a cache or a file of a
+release would be the bare model without them: `scripts/no_model_uploads.py` checks the workflows for that, and that images are
+pushed to the two packages alone.
 
 A part is built for amd64 alone and serves the arm64 image too, because it holds only data. `scripts/parts-image.test.sh` proves it in
 CI with small parts and a registry on the runner.
 
-To delete the parts, take the seven digests from the summary of the release's run (or of a run that failed). Delete these alone: the
-platforms and signatures of a released image have no tag either. The token needs `read:packages` and `delete:packages`.
-
-```sh
-package=user/packages/container/viafrei-translator-models/versions
-digest=sha256:...                      # one part
-id=$(gh api --paginate "$package" --jq ".[] | select(.name == \"$digest\" and (.metadata.container.tags | length) == 0) | .id")
-gh api -X DELETE "$package/$id"
-```
+**The parts stay and get no name.** The whole image holds a copy of all, so nobody needs them after the release, and storage of a
+public package costs nothing. A tag would offer them for use. Nothing deletes them: the platforms and signatures of a released image
+have no tag either, and a mistake there breaks a release that cannot be made again.
 
 ## The wheels of CTranslate2
 
@@ -98,4 +73,4 @@ a new one, raise `build` in `ctranslate2/build.sh` and `RELEASE` in `ctranslate2
 
 ## Verifying an image
 
-The release page holds the commands. They need `docker login ghcr.io` with an account that may read the packages.
+The release page holds the commands. They need no sign-in to the registry; `gh attestation verify` wants `gh` signed in to GitHub.
