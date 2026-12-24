@@ -1,0 +1,2 @@
+go test fuzz v1
+string("Linie[1] f\xc3\xa4hrt.")

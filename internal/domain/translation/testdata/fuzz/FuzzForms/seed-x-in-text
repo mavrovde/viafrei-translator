@@ -1,0 +1,2 @@
+go test fuzz v1
+string("Linie X77 ab [1].")

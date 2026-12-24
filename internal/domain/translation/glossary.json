@@ -1,0 +1,495 @@
+{
+ "terms": [
+  {
+   "key": "fullyClosed",
+   "de": [
+    "Vollsperrung"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "напълно затворено",
+    "cs": "úplná uzavírka",
+    "da": "totalspærret",
+    "el": "ολική διακοπή κυκλοφορίας",
+    "en": "fully closed",
+    "es": "corte total",
+    "fr": "fermeture totale",
+    "hr": "potpuno zatvoreno",
+    "hu": "teljes útlezárás",
+    "it": "chiusura totale",
+    "lt": "visiškai uždaryta",
+    "lv": "pilnīgi slēgts",
+    "nl": "volledig afgesloten",
+    "pl": "całkowite zamknięcie",
+    "pt": "corte total",
+    "ro": "închis complet",
+    "ru": "полностью перекрыто",
+    "sk": "úplná uzávierka",
+    "sr": "потпуно затворено",
+    "tr": "tamamen kapalı",
+    "uk": "повністю перекрито"
+   }
+  },
+  {
+   "key": "closed",
+   "de": [
+    "Sperrung"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "затворено",
+    "cs": "uzavírka",
+    "da": "spærret",
+    "el": "κλειστό",
+    "en": "closed",
+    "es": "cerrado",
+    "fr": "fermé",
+    "hr": "zatvoreno",
+    "hu": "lezárva",
+    "it": "chiuso",
+    "lt": "uždaryta",
+    "lv": "slēgts",
+    "nl": "afgesloten",
+    "pl": "zamknięcie",
+    "pt": "corte",
+    "ro": "închis",
+    "ru": "перекрыто",
+    "sk": "uzávierka",
+    "sr": "затворено",
+    "tr": "kapalı",
+    "uk": "перекрито"
+   }
+  },
+  {
+   "key": "jamRisk",
+   "de": [
+    "Staugefahr"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "опасност от задръстване",
+    "cs": "nebezpečí tvorby kolon",
+    "da": "risiko for kø",
+    "el": "κίνδυνος μποτιλιαρίσματος",
+    "en": "risk of congestion",
+    "es": "riesgo de atasco",
+    "fr": "risque de bouchon",
+    "hr": "opasnost od zastoja",
+    "hu": "torlódás veszélye",
+    "it": "rischio di code",
+    "lt": "spūsties pavojus",
+    "lv": "sastrēgumu risks",
+    "nl": "kans op file",
+    "pl": "ryzyko korka",
+    "pt": "risco de filas de trânsito",
+    "ro": "risc de ambuteiaj",
+    "ru": "возможны пробки",
+    "sk": "nebezpečenstvo tvorby kolón",
+    "sr": "опасност од застоја",
+    "tr": "trafik sıkışıklığı riski",
+    "uk": "можливі затори"
+   }
+  },
+  {
+   "key": "jam",
+   "de": [
+    "Stau"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "задръстване",
+    "cs": "kolona",
+    "da": "kø",
+    "el": "μποτιλιάρισμα",
+    "en": "traffic jam",
+    "es": "atasco",
+    "fr": "bouchon",
+    "hr": "zastoj",
+    "hu": "torlódás",
+    "it": "coda",
+    "lt": "spūstis",
+    "lv": "sastrēgums",
+    "nl": "file",
+    "pl": "korek",
+    "pt": "fila de trânsito",
+    "ro": "ambuteiaj",
+    "ru": "пробка",
+    "sk": "kolóna",
+    "sr": "застој",
+    "tr": "trafik sıkışıklığı",
+    "uk": "затор"
+   }
+  },
+  {
+   "key": "accidentInvestigation",
+   "de": [
+    "Unfallaufnahme"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "оглед на произшествие",
+    "cs": "šetření nehody",
+    "da": "ulykkesundersøgelse",
+    "el": "αυτοψία τροχαίου ατυχήματος",
+    "en": "accident investigation",
+    "es": "atestado del accidente en curso",
+    "fr": "constat d’accident en cours",
+    "hr": "očevid prometne nesreće",
+    "hu": "helyszínelés",
+    "it": "rilievi dell’incidente in corso",
+    "lt": "eismo įvykio tyrimas",
+    "lv": "satiksmes negadījuma noformēšana",
+    "nl": "ongevalsonderzoek",
+    "pl": "czynności po wypadku",
+    "pt": "registo do acidente em curso",
+    "ro": "cercetarea accidentului",
+    "ru": "оформление ДТП",
+    "sk": "vyšetrovanie nehody",
+    "sr": "увиђај саобраћајне незгоде",
+    "tr": "kaza tespit çalışması",
+    "uk": "оформлення ДТП"
+   }
+  },
+  {
+   "key": "accident",
+   "de": [
+    "Unfall"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "пътнотранспортно произшествие",
+    "cs": "nehoda",
+    "da": "ulykke",
+    "el": "τροχαίο ατύχημα",
+    "en": "accident",
+    "es": "accidente",
+    "fr": "accident",
+    "hr": "prometna nesreća",
+    "hu": "baleset",
+    "it": "incidente",
+    "lt": "eismo įvykis",
+    "lv": "satiksmes negadījums",
+    "nl": "ongeval",
+    "pl": "wypadek",
+    "pt": "acidente",
+    "ro": "accident",
+    "ru": "ДТП",
+    "sk": "nehoda",
+    "sr": "саобраћајна незгода",
+    "tr": "kaza",
+    "uk": "ДТП"
+   }
+  },
+  {
+   "key": "longTermWorks",
+   "works": true,
+   "de": [
+    "Dauerbaustelle"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "дълготрайни ремонтни работи",
+    "cs": "dlouhodobé práce na silnici",
+    "da": "langvarigt vejarbejde",
+    "el": "μακροχρόνια έργα",
+    "en": "long-term roadworks",
+    "es": "obras de larga duración",
+    "fr": "travaux de longue durée",
+    "hr": "dugotrajni radovi na cesti",
+    "hu": "hosszú távú útépítés",
+    "it": "lavori di lunga durata",
+    "lt": "ilgalaikiai kelio darbai",
+    "lv": "ilgstoši ceļa darbi",
+    "nl": "langdurige wegwerkzaamheden",
+    "pl": "długotrwałe roboty drogowe",
+    "pt": "obras de longa duração",
+    "ro": "lucrări de lungă durată la drum",
+    "ru": "долгосрочные дорожные работы",
+    "sk": "dlhodobé práce na ceste",
+    "sr": "дуготрајни радови на путу",
+    "tr": "uzun süreli yol çalışması",
+    "uk": "довготривалі дорожні роботи"
+   }
+  },
+  {
+   "key": "dayWorks",
+   "works": true,
+   "de": [
+    "Tagesbaustelle"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "дневни ремонтни работи",
+    "cs": "denní práce na silnici",
+    "da": "vejarbejde i dagtimerne",
+    "el": "ημερήσια έργα",
+    "en": "daytime roadworks",
+    "es": "obras diurnas",
+    "fr": "travaux de jour",
+    "hr": "dnevni radovi na cesti",
+    "hu": "nappali útépítés",
+    "it": "lavori diurni",
+    "lt": "dieniniai kelio darbai",
+    "lv": "dienas ceļa darbi",
+    "nl": "wegwerkzaamheden overdag",
+    "pl": "dzienne roboty drogowe",
+    "pt": "obras diurnas",
+    "ro": "lucrări de zi la drum",
+    "ru": "дневные дорожные работы",
+    "sk": "denné práce na ceste",
+    "sr": "дневни радови на путу",
+    "tr": "gündüz yol çalışması",
+    "uk": "денні дорожні роботи"
+   }
+  },
+  {
+   "key": "mobileWorks",
+   "works": true,
+   "de": [
+    "Wanderbaustelle"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "подвижни ремонтни работи",
+    "cs": "pohyblivé pracovní místo",
+    "da": "mobilt vejarbejde",
+    "el": "κινητά έργα",
+    "en": "mobile roadworks",
+    "es": "obras móviles",
+    "fr": "chantier mobile",
+    "hr": "pokretni radovi na cesti",
+    "hu": "vándorló munkaterület",
+    "it": "cantiere mobile",
+    "lt": "kilnojamieji kelio darbai",
+    "lv": "pārvietojami ceļa darbi",
+    "nl": "mobiele wegwerkzaamheden",
+    "pl": "ruchome roboty drogowe",
+    "pt": "obras móveis",
+    "ro": "lucrări mobile la drum",
+    "ru": "передвижные дорожные работы",
+    "sk": "pohyblivé pracovné miesto",
+    "sr": "покретни радови на путу",
+    "tr": "hareketli yol çalışması",
+    "uk": "пересувні дорожні роботи"
+   }
+  },
+  {
+   "key": "nightWorks",
+   "works": true,
+   "de": [
+    "Nachtbaustelle"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "нощни пътни работи",
+    "cs": "noční práce na silnici",
+    "da": "natarbejde på vejen",
+    "el": "νυχτερινά έργα",
+    "en": "night-time roadworks",
+    "es": "obras nocturnas",
+    "fr": "chantier de nuit",
+    "hr": "noćni radovi na cesti",
+    "hu": "éjszakai útépítés",
+    "it": "cantiere notturno",
+    "lt": "naktiniai kelio darbai",
+    "lv": "nakts ceļa darbi",
+    "nl": "nachtwerkzaamheden",
+    "pl": "nocne roboty drogowe",
+    "pt": "obras noturnas",
+    "ro": "lucrări pe timp de noapte",
+    "ru": "ночные дорожные работы",
+    "sk": "nočné práce na ceste",
+    "sr": "ноћни радови на путу",
+    "tr": "gece yol çalışması",
+    "uk": "нічні дорожні роботи"
+   }
+  },
+  {
+   "key": "roadworks",
+   "works": true,
+   "de": [
+    "Baustelle",
+    "Bauarbeiten",
+    "Baumaßnahme",
+    "Baumaßnahmen"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "ремонтни работи",
+    "cs": "práce na silnici",
+    "da": "vejarbejde",
+    "el": "έργα",
+    "en": "roadworks",
+    "es": "obras",
+    "fr": "travaux",
+    "hr": "radovi na cesti",
+    "hu": "útépítés",
+    "it": "lavori",
+    "lt": "kelio darbai",
+    "lv": "ceļa darbi",
+    "nl": "wegwerkzaamheden",
+    "pl": "roboty drogowe",
+    "pt": "obras",
+    "ro": "lucrări la drum",
+    "ru": "дорожные работы",
+    "sk": "práce na ceste",
+    "sr": "радови на путу",
+    "tr": "yol çalışması",
+    "uk": "дорожні роботи"
+   }
+  },
+  {
+   "key": "hazard",
+   "de": [
+    "Gefahrenstelle"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "опасен участък",
+    "cs": "nebezpečné místo",
+    "da": "farligt sted",
+    "el": "επικίνδυνο σημείο",
+    "en": "hazard",
+    "es": "punto peligroso",
+    "fr": "zone dangereuse",
+    "hr": "opasno mjesto",
+    "hu": "veszélyes hely",
+    "it": "punto pericoloso",
+    "lt": "pavojinga vieta",
+    "lv": "bīstama vieta",
+    "nl": "gevaarlijke plek",
+    "pl": "niebezpieczne miejsce",
+    "pt": "local perigoso",
+    "ro": "zonă periculoasă",
+    "ru": "опасный участок",
+    "sk": "nebezpečné miesto",
+    "sr": "опасно место",
+    "tr": "tehlikeli nokta",
+    "uk": "небезпечна ділянка"
+   }
+  },
+  {
+   "key": "danger",
+   "de": [
+    "Gefahr"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "опасност",
+    "cs": "nebezpečí",
+    "da": "fare",
+    "el": "κίνδυνος",
+    "en": "danger",
+    "es": "peligro",
+    "fr": "danger",
+    "hr": "opasnost",
+    "hu": "veszély",
+    "it": "pericolo",
+    "lt": "pavojus",
+    "lv": "bīstami",
+    "nl": "gevaar",
+    "pl": "niebezpieczeństwo",
+    "pt": "perigo",
+    "ro": "pericol",
+    "ru": "опасность",
+    "sk": "nebezpečenstvo",
+    "sr": "опасност",
+    "tr": "tehlike",
+    "uk": "небезпека"
+   }
+  },
+  {
+   "key": "ice",
+   "de": [
+    "Straßenglätte",
+    "Glatteis",
+    "Glätte"
+   ],
+   "phrase": true,
+   "terms": {
+    "bg": "хлъзгав път",
+    "cs": "kluzká vozovka",
+    "da": "glat føre",
+    "el": "ολισθηρό οδόστρωμα",
+    "en": "icy roads",
+    "es": "calzada deslizante",
+    "fr": "chaussée glissante",
+    "hr": "sklizak kolnik",
+    "hu": "csúszós útburkolat",
+    "it": "strada scivolosa",
+    "lt": "slidi kelio danga",
+    "lv": "slidens ceļš",
+    "nl": "gladheid",
+    "pl": "śliska nawierzchnia",
+    "pt": "piso escorregadio",
+    "ro": "drum alunecos",
+    "ru": "скользкая дорога",
+    "sk": "šmykľavá vozovka",
+    "sr": "клизав коловоз",
+    "tr": "kaygan yol",
+    "uk": "слизька дорога"
+   }
+  },
+  {
+   "key": "wrongWayDriver",
+   "de": [
+    "Falschfahrer",
+    "Geisterfahrer"
+   ],
+   "phrase": false,
+   "terms": {
+    "bg": "водач в насрещното платно",
+    "cs": "řidič jedoucí v protisměru",
+    "da": "spøgelsesbilist",
+    "el": "οδηγός στο αντίθετο ρεύμα",
+    "en": "wrong-way driver",
+    "es": "conductor en sentido contrario",
+    "fr": "conducteur à contresens",
+    "hr": "vozač u suprotnom smjeru",
+    "hu": "forgalommal szemben haladó jármű",
+    "it": "conducente contromano",
+    "lt": "priešinga kryptimi važiuojantis vairuotojas",
+    "lv": "pretējā virzienā braucošs vadītājs",
+    "nl": "spookrijder",
+    "pl": "kierowca jadący pod prąd",
+    "pt": "condutor em contramão",
+    "ro": "șofer pe contrasens",
+    "ru": "водитель на встречной полосе",
+    "sk": "vodič jazdiaci v protismere",
+    "sr": "возач у супротном смеру",
+    "tr": "ters yönde giden sürücü",
+    "uk": "водій на зустрічній смузі"
+   }
+  },
+  {
+   "key": "fog",
+   "de": [
+    "Nebel"
+   ],
+   "phrase": false,
+   "terms": {
+    "bg": "мъгла",
+    "cs": "mlha",
+    "da": "tåge",
+    "el": "ομίχλη",
+    "en": "fog",
+    "es": "niebla",
+    "fr": "brouillard",
+    "hr": "magla",
+    "hu": "köd",
+    "it": "nebbia",
+    "lt": "rūkas",
+    "lv": "migla",
+    "nl": "mist",
+    "pl": "mgła",
+    "pt": "nevoeiro",
+    "ro": "ceață",
+    "ru": "туман",
+    "sk": "hmla",
+    "sr": "магла",
+    "tr": "sis",
+    "uk": "туман"
+   }
+  }
+ ]
+}

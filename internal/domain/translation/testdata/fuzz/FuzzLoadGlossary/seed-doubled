@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"terms\":[{\"key\":\"jam\",\"de\":[\"Stau\",\"Stau\"],\"terms\":{\"en\":\"jam\"}}]}")

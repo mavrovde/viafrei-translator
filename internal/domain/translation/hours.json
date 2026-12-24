@@ -1,0 +1,23 @@
+{
+ "bg": {"Mo": "пн", "Di": "вт", "Mi": "ср", "Do": "чт", "Fr": "пт", "Sa": "сб", "So": "нд", "werktags": " без официалните празници", "durchgehend": "денонощно", "bis": "до", "und": "и"},
+ "cs": {"Mo": "po", "Di": "út", "Mi": "st", "Do": "čt", "Fr": "pá", "Sa": "so", "So": "ne", "werktags": " kromě státních svátků", "durchgehend": "nepřetržitě", "bis": "do", "und": "a"},
+ "da": {"Mo": "man.", "Di": "tirs.", "Mi": "ons.", "Do": "tors.", "Fr": "fre.", "Sa": "lør.", "So": "søn.", "werktags": " undtagen helligdage", "durchgehend": "døgnet rundt", "bis": "til", "und": "og"},
+ "el": {"Mo": "Δευ", "Di": "Τρί", "Mi": "Τετ", "Do": "Πέμ", "Fr": "Παρ", "Sa": "Σάβ", "So": "Κυρ", "werktags": " εκτός αργιών", "durchgehend": "όλο το 24ωρο", "bis": "έως", "und": "και"},
+ "en": {"Mo": "Mon", "Di": "Tue", "Mi": "Wed", "Do": "Thu", "Fr": "Fri", "Sa": "Sat", "So": "Sun", "werktags": " except public holidays", "durchgehend": "at all times", "bis": "until", "und": "and"},
+ "es": {"Mo": "lun", "Di": "mar", "Mi": "mié", "Do": "jue", "Fr": "vie", "Sa": "sáb", "So": "dom", "werktags": " excepto festivos", "durchgehend": "a todas horas", "bis": "hasta las", "und": "y"},
+ "fr": {"Mo": "lun.", "Di": "mar.", "Mi": "mer.", "Do": "jeu.", "Fr": "ven.", "Sa": "sam.", "So": "dim.", "werktags": " sauf jours fériés", "durchgehend": "en permanence", "bis": "jusqu’à", "und": "et"},
+ "hr": {"Mo": "pon", "Di": "uto", "Mi": "sri", "Do": "čet", "Fr": "pet", "Sa": "sub", "So": "ned", "werktags": " osim praznika", "durchgehend": "neprekidno", "bis": "do", "und": "i"},
+ "hu": {"Mo": "H", "Di": "K", "Mi": "Sze", "Do": "Cs", "Fr": "P", "Sa": "Szo", "So": "V", "werktags": " ünnepnapok kivételével", "durchgehend": "folyamatosan", "bis": "eddig:", "und": "és"},
+ "it": {"Mo": "lun", "Di": "mar", "Mi": "mer", "Do": "gio", "Fr": "ven", "Sa": "sab", "So": "dom", "werktags": " esclusi i festivi", "durchgehend": "sempre", "bis": "fino alle", "und": "e"},
+ "lt": {"Mo": "Pr", "Di": "An", "Mi": "Tr", "Do": "Kt", "Fr": "Pn", "Sa": "Št", "So": "Sk", "werktags": ", išskyrus valstybines šventes", "durchgehend": "visą parą", "bis": "iki", "und": "ir"},
+ "lv": {"Mo": "P", "Di": "O", "Mi": "T", "Do": "C", "Fr": "Pk", "Sa": "S", "So": "Sv", "werktags": ", izņemot svētku dienas", "durchgehend": "visu diennakti", "bis": "līdz", "und": "un"},
+ "nl": {"Mo": "ma", "Di": "di", "Mi": "wo", "Do": "do", "Fr": "vr", "Sa": "za", "So": "zo", "werktags": " behalve op feestdagen", "durchgehend": "altijd", "bis": "tot", "und": "en"},
+ "pl": {"Mo": "pon.", "Di": "wt.", "Mi": "śr.", "Do": "czw.", "Fr": "pt.", "Sa": "sob.", "So": "niedz.", "werktags": " z wyjątkiem świąt", "durchgehend": "całą dobę", "bis": "do", "und": "i"},
+ "pt": {"Mo": "seg", "Di": "ter", "Mi": "qua", "Do": "qui", "Fr": "sex", "Sa": "sáb", "So": "dom", "werktags": " exceto feriados", "durchgehend": "a qualquer hora", "bis": "até às", "und": "e"},
+ "ro": {"Mo": "lun.", "Di": "mar.", "Mi": "mie.", "Do": "joi", "Fr": "vin.", "Sa": "sâm.", "So": "dum.", "werktags": ", cu excepția sărbătorilor legale", "durchgehend": "permanent", "bis": "până la", "und": "și"},
+ "ru": {"Mo": "пн", "Di": "вт", "Mi": "ср", "Do": "чт", "Fr": "пт", "Sa": "сб", "So": "вс", "werktags": ", кроме праздничных дней", "durchgehend": "круглосуточно", "bis": "до", "und": "и"},
+ "sk": {"Mo": "po", "Di": "ut", "Mi": "st", "Do": "št", "Fr": "pi", "Sa": "so", "So": "ne", "werktags": " okrem štátnych sviatkov", "durchgehend": "nepretržite", "bis": "do", "und": "a"},
+ "sr": {"Mo": "пон.", "Di": "ут.", "Mi": "ср.", "Do": "чет.", "Fr": "пет.", "Sa": "суб.", "So": "нед.", "werktags": " осим празника", "durchgehend": "непрекидно", "bis": "до", "und": "и"},
+ "tr": {"Mo": "Pzt", "Di": "Sal", "Mi": "Çar", "Do": "Per", "Fr": "Cum", "Sa": "Cmt", "So": "Paz", "werktags": ", resmî tatiller hariç", "durchgehend": "her zaman", "bis": "bitiş", "und": "ve"},
+ "uk": {"Mo": "пн", "Di": "вт", "Mi": "ср", "Do": "чт", "Fr": "пт", "Sa": "сб", "So": "нд", "werktags": ", крім святкових днів", "durchgehend": "цілодобово", "bis": "до", "und": "і"}
+}

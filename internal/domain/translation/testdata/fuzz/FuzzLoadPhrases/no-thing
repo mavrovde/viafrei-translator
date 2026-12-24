@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"phrases\":[{\"key\":\"a\",\"de\":[\"A {n:N}\"],\"all\":\"x {n}\"}]}")

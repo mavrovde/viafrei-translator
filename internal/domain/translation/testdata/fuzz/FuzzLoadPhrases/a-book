@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("{\"lanes\":[{\"key\":\"l\",\"de\":[\"auf der Spur\"],\"all\":\"x\"}],\"things\":[{\"key\":\"t\",\"de\":[\"Ding\"],\"all\":\"y\"}]}")

@@ -1,0 +1,4435 @@
+{
+ "lanes": [
+  {
+   "key": "lane_left",
+   "de": [
+    "auf dem linken Fahrstreifen",
+    "auf linkem Fahrstreifen"
+   ],
+   "text": {
+    "bg": "лява лента",
+    "cs": "levý jízdní pruh",
+    "da": "venstre vognbane",
+    "el": "αριστερή λωρίδα",
+    "en": "left lane",
+    "es": "carril izquierdo",
+    "fr": "voie de gauche",
+    "hr": "lijevi prometni trak",
+    "hu": "bal oldali sáv",
+    "it": "corsia di sinistra",
+    "lt": "kairioji eismo juosta",
+    "lv": "kreisā josla",
+    "nl": "linkerrijstrook",
+    "pl": "lewy pas",
+    "pt": "via da esquerda",
+    "ro": "banda din stânga",
+    "ru": "левая полоса",
+    "sk": "ľavý jazdný pruh",
+    "sr": "лева саобраћајна трака",
+    "tr": "sol şerit",
+    "uk": "ліва смуга"
+   }
+  },
+  {
+   "key": "lane_right",
+   "de": [
+    "auf dem rechten Fahrstreifen",
+    "auf rechtem Fahrstreifen"
+   ],
+   "text": {
+    "bg": "дясна лента",
+    "cs": "pravý jízdní pruh",
+    "da": "højre vognbane",
+    "el": "δεξιά λωρίδα",
+    "en": "right lane",
+    "es": "carril derecho",
+    "fr": "voie de droite",
+    "hr": "desni prometni trak",
+    "hu": "jobb oldali sáv",
+    "it": "corsia di destra",
+    "lt": "dešinioji eismo juosta",
+    "lv": "labā josla",
+    "nl": "rechterrijstrook",
+    "pl": "prawy pas",
+    "pt": "via da direita",
+    "ro": "banda din dreapta",
+    "ru": "правая полоса",
+    "sk": "pravý jazdný pruh",
+    "sr": "десна саобраћајна трака",
+    "tr": "sağ şerit",
+    "uk": "права смуга"
+   }
+  },
+  {
+   "key": "lane_middle",
+   "de": [
+    "auf dem mittleren Fahrstreifen",
+    "auf mittlerem Fahrstreifen"
+   ],
+   "text": {
+    "bg": "средна лента",
+    "cs": "prostřední jízdní pruh",
+    "da": "midterste vognbane",
+    "el": "μεσαία λωρίδα",
+    "en": "middle lane",
+    "es": "carril central",
+    "fr": "voie du milieu",
+    "hr": "srednji prometni trak",
+    "hu": "középső sáv",
+    "it": "corsia centrale",
+    "lt": "vidurinė eismo juosta",
+    "lv": "vidējā josla",
+    "nl": "middelste rijstrook",
+    "pl": "środkowy pas",
+    "pt": "via central",
+    "ro": "banda din mijloc",
+    "ru": "средняя полоса",
+    "sk": "stredný jazdný pruh",
+    "sr": "средња саобраћајна трака",
+    "tr": "orta şerit",
+    "uk": "середня смуга"
+   }
+  },
+  {
+   "key": "lane_shoulder",
+   "de": [
+    "auf dem Standstreifen",
+    "auf Standstreifen"
+   ],
+   "text": {
+    "bg": "аварийна лента",
+    "cs": "odstavný pruh",
+    "da": "nødspor",
+    "el": "λωρίδα έκτακτης ανάγκης",
+    "en": "hard shoulder",
+    "es": "arcén",
+    "fr": "bande d’arrêt d’urgence",
+    "hr": "zaustavni trak",
+    "hu": "leállósáv",
+    "it": "corsia di emergenza",
+    "lt": "kelkraštis",
+    "lv": "nomale",
+    "nl": "vluchtstrook",
+    "pl": "pas awaryjny",
+    "pt": "berma",
+    "ro": "banda de urgență",
+    "ru": "обочина",
+    "sk": "odstavný pruh",
+    "sr": "зауставна трака",
+    "tr": "emniyet şeridi",
+    "uk": "узбіччя"
+   }
+  },
+  {
+   "key": "lane_all",
+   "de": [
+    "auf allen Fahrstreifen"
+   ],
+   "text": {
+    "bg": "всички ленти",
+    "cs": "všechny jízdní pruhy",
+    "da": "alle vognbaner",
+    "el": "όλες οι λωρίδες",
+    "en": "all lanes",
+    "es": "todos los carriles",
+    "fr": "toutes les voies",
+    "hr": "svi prometni trakovi",
+    "hu": "minden sáv",
+    "it": "tutte le corsie",
+    "lt": "visos eismo juostos",
+    "lv": "visas joslas",
+    "nl": "alle rijstroken",
+    "pl": "wszystkie pasy",
+    "pt": "todas as vias",
+    "ro": "toate benzile",
+    "ru": "все полосы",
+    "sk": "všetky jazdné pruhy",
+    "sr": "све саобраћајне траке",
+    "tr": "tüm şeritler",
+    "uk": "усі смуги"
+   }
+  },
+  {
+   "key": "lane_acceleration",
+   "de": [
+    "auf dem Beschleunigungsstreifen"
+   ],
+   "text": {
+    "bg": "лента за ускоряване",
+    "cs": "připojovací pruh",
+    "da": "accelerationsbane",
+    "el": "λωρίδα επιτάχυνσης",
+    "en": "acceleration lane",
+    "es": "carril de aceleración",
+    "fr": "voie d’accélération",
+    "hr": "trak za ubrzavanje",
+    "hu": "gyorsítósáv",
+    "it": "corsia di accelerazione",
+    "lt": "greitėjimo juosta",
+    "lv": "ieskrējiena josla",
+    "nl": "invoegstrook",
+    "pl": "pas włączania",
+    "pt": "via de aceleração",
+    "ro": "bandă de accelerare",
+    "ru": "полоса разгона",
+    "sk": "pripájací pruh",
+    "sr": "трака за убрзавање",
+    "tr": "hızlanma şeridi",
+    "uk": "смуга розгону"
+   }
+  },
+  {
+   "key": "lane_deceleration",
+   "de": [
+    "auf dem Verzögerungsstreifen"
+   ],
+   "text": {
+    "bg": "лента за забавяне",
+    "cs": "odbočovací pruh",
+    "da": "decelerationsbane",
+    "el": "λωρίδα επιβράδυνσης",
+    "en": "deceleration lane",
+    "es": "carril de deceleración",
+    "fr": "voie de décélération",
+    "hr": "trak za usporavanje",
+    "hu": "lassítósáv",
+    "it": "corsia di decelerazione",
+    "lt": "lėtėjimo juosta",
+    "lv": "bremzēšanas josla",
+    "nl": "uitrijstrook",
+    "pl": "pas wyłączania",
+    "pt": "via de desaceleração",
+    "ro": "bandă de decelerare",
+    "ru": "полоса торможения",
+    "sk": "odbočovací pruh",
+    "sr": "трака за успоравање",
+    "tr": "yavaşlama şeridi",
+    "uk": "смуга гальмування"
+   }
+  },
+  {
+   "key": "lane_road",
+   "de": [
+    "auf der Fahrbahn",
+    "auf der Straße"
+   ],
+   "text": {
+    "bg": "платно",
+    "cs": "vozovka",
+    "da": "kørebane",
+    "el": "οδόστρωμα",
+    "en": "carriageway",
+    "es": "calzada",
+    "fr": "chaussée",
+    "hr": "kolnik",
+    "hu": "úttest",
+    "it": "carreggiata",
+    "lt": "važiuojamoji dalis",
+    "lv": "brauktuve",
+    "nl": "rijbaan",
+    "pl": "jezdnia",
+    "pt": "faixa de rodagem",
+    "ro": "carosabil",
+    "ru": "проезжая часть",
+    "sk": "vozovka",
+    "sr": "коловоз",
+    "tr": "yol",
+    "uk": "проїжджа частина"
+   }
+  },
+  {
+   "key": "lane_works",
+   "de": [
+    "im Baustellenbereich"
+   ],
+   "all": "@roadworks"
+  },
+  {
+   "key": "lane_left+middle",
+   "de": [
+    "auf dem linken und dem mittleren Fahrstreifen"
+   ],
+   "of": [
+    "lane_left",
+    "lane_middle"
+   ]
+  },
+  {
+   "key": "lane_left+middle",
+   "de": [
+    "auf dem linken und mittleren Fahrstreifen"
+   ],
+   "of": [
+    "lane_left",
+    "lane_middle"
+   ]
+  },
+  {
+   "key": "lane_right+middle",
+   "de": [
+    "auf dem rechten und dem mittleren Fahrstreifen"
+   ],
+   "of": [
+    "lane_right",
+    "lane_middle"
+   ]
+  },
+  {
+   "key": "lane_right+middle",
+   "de": [
+    "auf dem rechten und mittleren Fahrstreifen"
+   ],
+   "of": [
+    "lane_right",
+    "lane_middle"
+   ]
+  },
+  {
+   "key": "lane_right+shoulder",
+   "de": [
+    "auf dem rechten Fahrstreifen und dem Standstreifen"
+   ],
+   "of": [
+    "lane_right",
+    "lane_shoulder"
+   ]
+  },
+  {
+   "key": "lane_middle+left",
+   "de": [
+    "auf dem mittleren und dem linken Fahrstreifen"
+   ],
+   "of": [
+    "lane_middle",
+    "lane_left"
+   ]
+  },
+  {
+   "key": "lane_middle+right",
+   "de": [
+    "auf dem mittleren und dem rechten Fahrstreifen"
+   ],
+   "of": [
+    "lane_middle",
+    "lane_right"
+   ]
+  },
+  {
+   "key": "lane_right+works",
+   "de": [
+    "auf dem rechten Fahrstreifen im Baustellenbereich"
+   ],
+   "of": [
+    "lane_right",
+    "lane_works"
+   ]
+  },
+  {
+   "key": "lane_left+works",
+   "de": [
+    "auf dem linken Fahrstreifen im Baustellenbereich"
+   ],
+   "of": [
+    "lane_left",
+    "lane_works"
+   ]
+  },
+  {
+   "key": "lane_shoulder+works",
+   "de": [
+    "auf dem Standstreifen im Baustellenbereich"
+   ],
+   "of": [
+    "lane_shoulder",
+    "lane_works"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "key": "thing_accidentSite",
+   "de": [
+    "ungesicherte Unfallstelle"
+   ],
+   "text": {
+    "bg": "необезопасено място на произшествие",
+    "cs": "nezajištěné místo nehody",
+    "da": "usikret ulykkessted",
+    "el": "μη ασφαλισμένο σημείο ατυχήματος",
+    "en": "unsecured accident site",
+    "es": "lugar de accidente sin señalizar",
+    "fr": "lieu d’accident non sécurisé",
+    "hr": "neosigurano mjesto nesreće",
+    "hu": "biztosítatlan baleseti helyszín",
+    "it": "luogo dell’incidente non segnalato",
+    "lt": "neapsaugota eismo įvykio vieta",
+    "lv": "nenodrošināta negadījuma vieta",
+    "nl": "onbeveiligde ongevalslocatie",
+    "pl": "niezabezpieczone miejsce wypadku",
+    "pt": "local de acidente não sinalizado",
+    "ro": "loc de accident nesecurizat",
+    "ru": "неограждённое место ДТП",
+    "sk": "nezabezpečené miesto nehody",
+    "sr": "необезбеђено место незгоде",
+    "tr": "güvenliği sağlanmamış kaza yeri",
+    "uk": "неогороджене місце ДТП"
+   }
+  },
+  {
+   "key": "thing_lorry",
+   "de": [
+    "defekten LKW",
+    "defekter LKW",
+    "liegengebliebenen LKW",
+    "liegengebliebener LKW"
+   ],
+   "text": {
+    "bg": "аварирал камион",
+    "cs": "porouchané nákladní vozidlo",
+    "da": "lastbil med motorstop",
+    "el": "ακινητοποιημένο φορτηγό",
+    "en": "broken-down lorry",
+    "es": "camión averiado",
+    "fr": "poids lourd en panne",
+    "hr": "pokvareno teretno vozilo",
+    "hu": "lerobbant tehergépkocsi",
+    "it": "camion in panne",
+    "lt": "sugedęs sunkvežimis",
+    "lv": "bojāts kravas automobilis",
+    "nl": "vrachtwagen met pech",
+    "pl": "uszkodzony samochód ciężarowy",
+    "pt": "camião avariado",
+    "ro": "camion defect",
+    "ru": "сломавшийся грузовик",
+    "sk": "pokazené nákladné vozidlo",
+    "sr": "покварено теретно возило",
+    "tr": "arızalı kamyon",
+    "uk": "несправна вантажівка"
+   }
+  },
+  {
+   "key": "thing_lorries",
+   "de": [
+    "defekte LKW",
+    "mehrere defekte LKW",
+    "liegengebliebene LKW"
+   ],
+   "text": {
+    "bg": "аварирали камиони",
+    "cs": "porouchaná nákladní vozidla",
+    "da": "lastbiler med motorstop",
+    "el": "ακινητοποιημένα φορτηγά",
+    "en": "broken-down lorries",
+    "es": "camiones averiados",
+    "fr": "poids lourds en panne",
+    "hr": "pokvarena teretna vozila",
+    "hu": "lerobbant tehergépkocsik",
+    "it": "camion in panne",
+    "lt": "sugedę sunkvežimiai",
+    "lv": "bojāti kravas automobiļi",
+    "nl": "vrachtwagens met pech",
+    "pl": "uszkodzone samochody ciężarowe",
+    "pt": "camiões avariados",
+    "ro": "camioane defecte",
+    "ru": "сломавшиеся грузовики",
+    "sk": "pokazené nákladné vozidlá",
+    "sr": "покварена теретна возила",
+    "tr": "arızalı kamyonlar",
+    "uk": "несправні вантажівки"
+   }
+  },
+  {
+   "key": "thing_car",
+   "de": [
+    "defekten PKW",
+    "defekter PKW",
+    "liegengebliebenen PKW",
+    "liegengebliebener PKW"
+   ],
+   "text": {
+    "bg": "аварирал лек автомобил",
+    "cs": "porouchaný osobní automobil",
+    "da": "personbil med motorstop",
+    "el": "ακινητοποιημένο αυτοκίνητο",
+    "en": "broken-down car",
+    "es": "turismo averiado",
+    "fr": "voiture en panne",
+    "hr": "pokvaren osobni automobil",
+    "hu": "lerobbant személygépkocsi",
+    "it": "auto in panne",
+    "lt": "sugedęs lengvasis automobilis",
+    "lv": "bojāts vieglais automobilis",
+    "nl": "personenauto met pech",
+    "pl": "uszkodzony samochód osobowy",
+    "pt": "automóvel avariado",
+    "ro": "autoturism defect",
+    "ru": "сломавшийся легковой автомобиль",
+    "sk": "pokazené osobné vozidlo",
+    "sr": "покварен путнички аутомобил",
+    "tr": "arızalı otomobil",
+    "uk": "несправний легковий автомобіль"
+   }
+  },
+  {
+   "key": "thing_cars",
+   "de": [
+    "defekte PKW",
+    "mehrere defekte PKW",
+    "liegengebliebene PKW"
+   ],
+   "text": {
+    "bg": "аварирали леки автомобили",
+    "cs": "porouchané osobní automobily",
+    "da": "personbiler med motorstop",
+    "el": "ακινητοποιημένα αυτοκίνητα",
+    "en": "broken-down cars",
+    "es": "turismos averiados",
+    "fr": "voitures en panne",
+    "hr": "pokvareni osobni automobili",
+    "hu": "lerobbant személygépkocsik",
+    "it": "auto in panne",
+    "lt": "sugedę lengvieji automobiliai",
+    "lv": "bojāti vieglie automobiļi",
+    "nl": "personenauto’s met pech",
+    "pl": "uszkodzone samochody osobowe",
+    "pt": "automóveis avariados",
+    "ro": "autoturisme defecte",
+    "ru": "сломавшиеся легковые автомобили",
+    "sk": "pokazené osobné vozidlá",
+    "sr": "покварени путнички аутомобили",
+    "tr": "arızalı otomobiller",
+    "uk": "несправні легкові автомобілі"
+   }
+  },
+  {
+   "key": "thing_bus",
+   "de": [
+    "defekten Bus",
+    "defekter Bus"
+   ],
+   "text": {
+    "bg": "аварирал автобус",
+    "cs": "porouchaný autobus",
+    "da": "bus med motorstop",
+    "el": "ακινητοποιημένο λεωφορείο",
+    "en": "broken-down bus",
+    "es": "autobús averiado",
+    "fr": "bus en panne",
+    "hr": "pokvaren autobus",
+    "hu": "lerobbant autóbusz",
+    "it": "autobus in panne",
+    "lt": "sugedęs autobusas",
+    "lv": "bojāts autobuss",
+    "nl": "bus met pech",
+    "pl": "uszkodzony autobus",
+    "pt": "autocarro avariado",
+    "ro": "autobuz defect",
+    "ru": "сломавшийся автобус",
+    "sk": "pokazený autobus",
+    "sr": "покварен аутобус",
+    "tr": "arızalı otobüs",
+    "uk": "несправний автобус"
+   }
+  },
+  {
+   "key": "thing_vehicle",
+   "de": [
+    "defektes Fahrzeug",
+    "liegengebliebenes Fahrzeug",
+    "defekten Fahrzeug"
+   ],
+   "all": "@brokenDown"
+  },
+  {
+   "key": "thing_vehicles",
+   "de": [
+    "defekte Fahrzeuge",
+    "mehrere defekte Fahrzeuge",
+    "liegengebliebene Fahrzeuge"
+   ],
+   "text": {
+    "bg": "аварирали превозни средства",
+    "cs": "porouchaná vozidla",
+    "da": "køretøjer med motorstop",
+    "el": "ακινητοποιημένα οχήματα",
+    "en": "broken-down vehicles",
+    "es": "vehículos averiados",
+    "fr": "véhicules en panne",
+    "hr": "pokvarena vozila",
+    "hu": "lerobbant járművek",
+    "it": "veicoli in panne",
+    "lt": "sugedusios transporto priemonės",
+    "lv": "bojāti transportlīdzekļi",
+    "nl": "voertuigen met pech",
+    "pl": "uszkodzone pojazdy",
+    "pt": "veículos avariados",
+    "ro": "vehicule defecte",
+    "ru": "сломавшиеся автомобили",
+    "sk": "pokazené vozidlá",
+    "sr": "покварена возила",
+    "tr": "arızalı araçlar",
+    "uk": "несправні автомобілі"
+   }
+  },
+  {
+   "key": "thing_burningVehicle",
+   "de": [
+    "brennendes Fahrzeug"
+   ],
+   "all": "@vehicleFire"
+  },
+  {
+   "key": "thing_burningCar",
+   "de": [
+    "brennender PKW",
+    "brennenden PKW"
+   ],
+   "text": {
+    "bg": "горящ лек автомобил",
+    "cs": "hořící osobní automobil",
+    "da": "brændende personbil",
+    "el": "φλεγόμενο αυτοκίνητο",
+    "en": "car on fire",
+    "es": "turismo en llamas",
+    "fr": "voiture en feu",
+    "hr": "osobni automobil u plamenu",
+    "hu": "égő személygépkocsi",
+    "it": "auto in fiamme",
+    "lt": "degantis lengvasis automobilis",
+    "lv": "degošs vieglais automobilis",
+    "nl": "brandende personenauto",
+    "pl": "płonący samochód osobowy",
+    "pt": "automóvel em chamas",
+    "ro": "autoturism în flăcări",
+    "ru": "горящий легковой автомобиль",
+    "sk": "horiace osobné vozidlo",
+    "sr": "путнички аутомобил у пламену",
+    "tr": "yanan otomobil",
+    "uk": "легковий автомобіль, що горить"
+   }
+  },
+  {
+   "key": "thing_burningLorry",
+   "de": [
+    "brennender LKW",
+    "brennenden LKW"
+   ],
+   "text": {
+    "bg": "горящ камион",
+    "cs": "hořící nákladní vozidlo",
+    "da": "brændende lastbil",
+    "el": "φλεγόμενο φορτηγό",
+    "en": "lorry on fire",
+    "es": "camión en llamas",
+    "fr": "poids lourd en feu",
+    "hr": "teretno vozilo u plamenu",
+    "hu": "égő tehergépkocsi",
+    "it": "camion in fiamme",
+    "lt": "degantis sunkvežimis",
+    "lv": "degošs kravas automobilis",
+    "nl": "brandende vrachtwagen",
+    "pl": "płonący samochód ciężarowy",
+    "pt": "camião em chamas",
+    "ro": "camion în flăcări",
+    "ru": "горящий грузовик",
+    "sk": "horiace nákladné vozidlo",
+    "sr": "теретно возило у пламену",
+    "tr": "yanan kamyon",
+    "uk": "вантажівка, що горить"
+   }
+  },
+  {
+   "key": "thing_overturnedLorry",
+   "de": [
+    "umgestürzter LKW",
+    "umgestürzten LKW",
+    "umgekippter LKW",
+    "umgekippten LKW"
+   ],
+   "text": {
+    "bg": "преобърнат камион",
+    "cs": "převrácené nákladní vozidlo",
+    "da": "væltet lastbil",
+    "el": "ανατραπέν φορτηγό",
+    "en": "overturned lorry",
+    "es": "camión volcado",
+    "fr": "poids lourd renversé",
+    "hr": "prevrnuto teretno vozilo",
+    "hu": "felborult tehergépkocsi",
+    "it": "camion ribaltato",
+    "lt": "apvirtęs sunkvežimis",
+    "lv": "apgāzies kravas automobilis",
+    "nl": "gekantelde vrachtwagen",
+    "pl": "przewrócony samochód ciężarowy",
+    "pt": "camião capotado",
+    "ro": "camion răsturnat",
+    "ru": "перевернувшийся грузовик",
+    "sk": "prevrátené nákladné vozidlo",
+    "sr": "преврнуто теретно возило",
+    "tr": "devrilen kamyon",
+    "uk": "перекинута вантажівка"
+   }
+  },
+  {
+   "key": "thing_people",
+   "de": [
+    "Personen",
+    "mehrere Personen"
+   ],
+   "text": {
+    "bg": "хора",
+    "cs": "osoby",
+    "da": "personer",
+    "el": "άνθρωποι",
+    "en": "people",
+    "es": "personas",
+    "fr": "personnes",
+    "hr": "osobe",
+    "hu": "emberek",
+    "it": "persone",
+    "lt": "žmonės",
+    "lv": "cilvēki",
+    "nl": "personen",
+    "pl": "osoby",
+    "pt": "pessoas",
+    "ro": "persoane",
+    "ru": "люди",
+    "sk": "osoby",
+    "sr": "особе",
+    "tr": "kişiler",
+    "uk": "люди"
+   }
+  },
+  {
+   "key": "thing_person",
+   "de": [
+    "Person"
+   ],
+   "text": {
+    "bg": "човек",
+    "cs": "osoba",
+    "da": "person",
+    "el": "άτομο",
+    "en": "person",
+    "es": "persona",
+    "fr": "personne",
+    "hr": "osoba",
+    "hu": "személy",
+    "it": "persona",
+    "lt": "žmogus",
+    "lv": "cilvēks",
+    "nl": "persoon",
+    "pl": "osoba",
+    "pt": "pessoa",
+    "ro": "persoană",
+    "ru": "человек",
+    "sk": "osoba",
+    "sr": "особа",
+    "tr": "kişi",
+    "uk": "людина"
+   }
+  },
+  {
+   "key": "thing_strap",
+   "de": [
+    "Spanngurt",
+    "Spanngurte"
+   ],
+   "text": {
+    "bg": "ремък за укрепване на товар",
+    "cs": "upínací popruh",
+    "da": "spændebånd",
+    "el": "ιμάντας πρόσδεσης",
+    "en": "lashing strap",
+    "es": "correa de sujeción",
+    "fr": "sangle d’arrimage",
+    "hr": "traka za vezanje tereta",
+    "hu": "rakományrögzítő heveder",
+    "it": "cinghia di fissaggio",
+    "lt": "krovinio tvirtinimo diržas",
+    "lv": "kravas stiprinājuma siksna",
+    "nl": "spanband",
+    "pl": "pas mocujący",
+    "pt": "cinta de amarração",
+    "ro": "chingă de ancorare",
+    "ru": "стяжной ремень",
+    "sk": "upínací popruh",
+    "sr": "трака за везивање терета",
+    "tr": "yük bağlama kayışı",
+    "uk": "стяжний ремінь"
+   }
+  },
+  {
+   "key": "thing_children",
+   "de": [
+    "Kinder",
+    "spielende Kinder"
+   ],
+   "text": {
+    "bg": "деца",
+    "cs": "děti",
+    "da": "børn",
+    "el": "παιδιά",
+    "en": "children",
+    "es": "niños",
+    "fr": "enfants",
+    "hr": "djeca",
+    "hu": "gyerekek",
+    "it": "bambini",
+    "lt": "vaikai",
+    "lv": "bērni",
+    "nl": "kinderen",
+    "pl": "dzieci",
+    "pt": "crianças",
+    "ro": "copii",
+    "ru": "дети",
+    "sk": "deti",
+    "sr": "деца",
+    "tr": "çocuklar",
+    "uk": "діти"
+   }
+  },
+  {
+   "key": "thing_cyclists",
+   "de": [
+    "Fahrradfahrer",
+    "Radfahrer"
+   ],
+   "text": {
+    "bg": "велосипедисти",
+    "cs": "cyklisté",
+    "da": "cyklister",
+    "el": "ποδηλάτες",
+    "en": "cyclists",
+    "es": "ciclistas",
+    "fr": "cyclistes",
+    "hr": "biciklisti",
+    "hu": "kerékpárosok",
+    "it": "ciclisti",
+    "lt": "dviratininkai",
+    "lv": "velosipēdisti",
+    "nl": "fietsers",
+    "pl": "rowerzyści",
+    "pt": "ciclistas",
+    "ro": "bicicliști",
+    "ru": "велосипедисты",
+    "sk": "cyklisti",
+    "sr": "бициклисти",
+    "tr": "bisikletliler",
+    "uk": "велосипедисти"
+   }
+  },
+  {
+   "key": "thing_objects",
+   "de": [
+    "Gegenstände",
+    "mehrere Gegenstände"
+   ],
+   "text": {
+    "bg": "предмети",
+    "cs": "předměty",
+    "da": "genstande",
+    "el": "αντικείμενα",
+    "en": "objects",
+    "es": "objetos",
+    "fr": "objets",
+    "hr": "predmeti",
+    "hu": "tárgyak",
+    "it": "oggetti",
+    "lt": "daiktai",
+    "lv": "priekšmeti",
+    "nl": "voorwerpen",
+    "pl": "przedmioty",
+    "pt": "objetos",
+    "ro": "obiecte",
+    "ru": "предметы",
+    "sk": "predmety",
+    "sr": "предмети",
+    "tr": "nesneler",
+    "uk": "предмети"
+   }
+  },
+  {
+   "key": "thing_object",
+   "de": [
+    "Gegenstand"
+   ],
+   "text": {
+    "bg": "предмет",
+    "cs": "předmět",
+    "da": "genstand",
+    "el": "αντικείμενο",
+    "en": "object",
+    "es": "objeto",
+    "fr": "objet",
+    "hr": "predmet",
+    "hu": "tárgy",
+    "it": "oggetto",
+    "lt": "daiktas",
+    "lv": "priekšmets",
+    "nl": "voorwerp",
+    "pl": "przedmiot",
+    "pt": "objeto",
+    "ro": "obiect",
+    "ru": "предмет",
+    "sk": "predmet",
+    "sr": "предмет",
+    "tr": "nesne",
+    "uk": "предмет"
+   }
+  },
+  {
+   "key": "thing_tyreParts",
+   "de": [
+    "Reifenteile"
+   ],
+   "text": {
+    "bg": "части от гуми",
+    "cs": "části pneumatik",
+    "da": "dækrester",
+    "el": "κομμάτια ελαστικών",
+    "en": "tyre debris",
+    "es": "restos de neumáticos",
+    "fr": "débris de pneus",
+    "hr": "dijelovi guma",
+    "hu": "gumiabroncs-darabok",
+    "it": "resti di pneumatici",
+    "lt": "padangų dalys",
+    "lv": "riepu daļas",
+    "nl": "bandendelen",
+    "pl": "części opon",
+    "pt": "restos de pneus",
+    "ro": "bucăți de anvelopă",
+    "ru": "части шин",
+    "sk": "časti pneumatík",
+    "sr": "делови гума",
+    "tr": "lastik parçaları",
+    "uk": "частини шин"
+   }
+  },
+  {
+   "key": "thing_tyre",
+   "de": [
+    "Reifen",
+    "Autoreifen",
+    "LKW-Reifen"
+   ],
+   "text": {
+    "bg": "гума",
+    "cs": "pneumatika",
+    "da": "dæk",
+    "el": "ελαστικό",
+    "en": "tyre",
+    "es": "neumático",
+    "fr": "pneu",
+    "hr": "guma",
+    "hu": "gumiabroncs",
+    "it": "pneumatico",
+    "lt": "padanga",
+    "lv": "riepa",
+    "nl": "band",
+    "pl": "opona",
+    "pt": "pneu",
+    "ro": "anvelopă",
+    "ru": "шина",
+    "sk": "pneumatika",
+    "sr": "гума",
+    "tr": "lastik",
+    "uk": "шина"
+   }
+  },
+  {
+   "key": "thing_vehicleParts",
+   "de": [
+    "Fahrzeugteile"
+   ],
+   "text": {
+    "bg": "части от превозни средства",
+    "cs": "části vozidel",
+    "da": "køretøjsdele",
+    "el": "μέρη οχημάτων",
+    "en": "vehicle parts",
+    "es": "piezas de vehículos",
+    "fr": "pièces de véhicules",
+    "hr": "dijelovi vozila",
+    "hu": "járműalkatrészek",
+    "it": "parti di veicoli",
+    "lt": "transporto priemonių dalys",
+    "lv": "transportlīdzekļu daļas",
+    "nl": "voertuigonderdelen",
+    "pl": "części pojazdów",
+    "pt": "peças de veículos",
+    "ro": "piese de vehicule",
+    "ru": "автомобильные детали",
+    "sk": "časti vozidiel",
+    "sr": "делови возила",
+    "tr": "araç parçaları",
+    "uk": "частини автомобілів"
+   }
+  },
+  {
+   "key": "thing_metalParts",
+   "de": [
+    "Metallteile"
+   ],
+   "text": {
+    "bg": "метални части",
+    "cs": "kovové díly",
+    "da": "metaldele",
+    "el": "μεταλλικά κομμάτια",
+    "en": "metal parts",
+    "es": "piezas metálicas",
+    "fr": "pièces métalliques",
+    "hr": "metalni dijelovi",
+    "hu": "fémdarabok",
+    "it": "parti metalliche",
+    "lt": "metalinės dalys",
+    "lv": "metāla daļas",
+    "nl": "metalen delen",
+    "pl": "metalowe części",
+    "pt": "peças metálicas",
+    "ro": "piese metalice",
+    "ru": "металлические детали",
+    "sk": "kovové diely",
+    "sr": "метални делови",
+    "tr": "metal parçalar",
+    "uk": "металеві деталі"
+   }
+  },
+  {
+   "key": "thing_metalPart",
+   "de": [
+    "Metallteil"
+   ],
+   "text": {
+    "bg": "метална част",
+    "cs": "kovový díl",
+    "da": "metaldel",
+    "el": "μεταλλικό κομμάτι",
+    "en": "metal part",
+    "es": "pieza metálica",
+    "fr": "pièce métallique",
+    "hr": "metalni dio",
+    "hu": "fémdarab",
+    "it": "parte metallica",
+    "lt": "metalinė dalis",
+    "lv": "metāla daļa",
+    "nl": "metalen deel",
+    "pl": "metalowa część",
+    "pt": "peça metálica",
+    "ro": "piesă metalică",
+    "ru": "металлическая деталь",
+    "sk": "kovový diel",
+    "sr": "метални део",
+    "tr": "metal parça",
+    "uk": "металева деталь"
+   }
+  },
+  {
+   "key": "thing_plasticPart",
+   "de": [
+    "Plastikteil",
+    "Kunststoffteil"
+   ],
+   "text": {
+    "bg": "пластмасова част",
+    "cs": "plastový díl",
+    "da": "plastdel",
+    "el": "πλαστικό κομμάτι",
+    "en": "plastic part",
+    "es": "pieza de plástico",
+    "fr": "pièce en plastique",
+    "hr": "plastični dio",
+    "hu": "műanyag darab",
+    "it": "parte in plastica",
+    "lt": "plastikinė dalis",
+    "lv": "plastmasas daļa",
+    "nl": "plastic deel",
+    "pl": "plastikowa część",
+    "pt": "peça de plástico",
+    "ro": "piesă din plastic",
+    "ru": "пластиковая деталь",
+    "sk": "plastový diel",
+    "sr": "пластични део",
+    "tr": "plastik parça",
+    "uk": "пластикова деталь"
+   }
+  },
+  {
+   "key": "thing_woodPart",
+   "de": [
+    "Holzteil",
+    "Holzstück"
+   ],
+   "text": {
+    "bg": "дървена част",
+    "cs": "kus dřeva",
+    "da": "træstykke",
+    "el": "κομμάτι ξύλου",
+    "en": "piece of wood",
+    "es": "trozo de madera",
+    "fr": "morceau de bois",
+    "hr": "komad drva",
+    "hu": "fadarab",
+    "it": "pezzo di legno",
+    "lt": "medžio gabalas",
+    "lv": "koka gabals",
+    "nl": "stuk hout",
+    "pl": "kawałek drewna",
+    "pt": "pedaço de madeira",
+    "ro": "bucată de lemn",
+    "ru": "кусок дерева",
+    "sk": "kus dreva",
+    "sr": "комад дрвета",
+    "tr": "tahta parçası",
+    "uk": "шматок дерева"
+   }
+  },
+  {
+   "key": "thing_glass",
+   "de": [
+    "Glasscherben"
+   ],
+   "text": {
+    "bg": "счупени стъкла",
+    "cs": "skleněné střepy",
+    "da": "glasskår",
+    "el": "σπασμένα γυαλιά",
+    "en": "broken glass",
+    "es": "cristales rotos",
+    "fr": "éclats de verre",
+    "hr": "krhotine stakla",
+    "hu": "üvegszilánkok",
+    "it": "vetri rotti",
+    "lt": "stiklo šukės",
+    "lv": "stikla lauskas",
+    "nl": "glasscherven",
+    "pl": "odłamki szkła",
+    "pt": "vidros partidos",
+    "ro": "cioburi de sticlă",
+    "ru": "осколки стекла",
+    "sk": "sklenené črepiny",
+    "sr": "крхотине стакла",
+    "tr": "cam kırıkları",
+    "uk": "уламки скла"
+   }
+  },
+  {
+   "key": "thing_stone",
+   "de": [
+    "Stein"
+   ],
+   "text": {
+    "bg": "камък",
+    "cs": "kámen",
+    "da": "sten",
+    "el": "πέτρα",
+    "en": "stone",
+    "es": "piedra",
+    "fr": "pierre",
+    "hr": "kamen",
+    "hu": "kő",
+    "it": "pietra",
+    "lt": "akmuo",
+    "lv": "akmens",
+    "nl": "steen",
+    "pl": "kamień",
+    "pt": "pedra",
+    "ro": "piatră",
+    "ru": "камень",
+    "sk": "kameň",
+    "sr": "камен",
+    "tr": "taş",
+    "uk": "камінь"
+   }
+  },
+  {
+   "key": "thing_pallet",
+   "de": [
+    "Holzpalette",
+    "Palette"
+   ],
+   "text": {
+    "bg": "палет",
+    "cs": "paleta",
+    "da": "palle",
+    "el": "παλέτα",
+    "en": "pallet",
+    "es": "palé",
+    "fr": "palette",
+    "hr": "paleta",
+    "hu": "raklap",
+    "it": "pallet",
+    "lt": "padėklas",
+    "lv": "palete",
+    "nl": "pallet",
+    "pl": "paleta",
+    "pt": "palete",
+    "ro": "palet",
+    "ru": "поддон",
+    "sk": "paleta",
+    "sr": "палета",
+    "tr": "palet",
+    "uk": "піддон"
+   }
+  },
+  {
+   "key": "thing_oil",
+   "de": [
+    "Ölspur"
+   ],
+   "all": "@oil"
+  },
+  {
+   "key": "thing_load",
+   "de": [
+    "verlorene Ladung"
+   ],
+   "text": {
+    "bg": "изгубен товар",
+    "cs": "ztracený náklad",
+    "da": "tabt last",
+    "el": "απολεσθέν φορτίο",
+    "en": "lost load",
+    "es": "carga caída",
+    "fr": "chargement perdu",
+    "hr": "izgubljeni teret",
+    "hu": "elveszített rakomány",
+    "it": "carico perso",
+    "lt": "pamestas krovinys",
+    "lv": "nokritusi krava",
+    "nl": "verloren lading",
+    "pl": "zgubiony ładunek",
+    "pt": "carga caída",
+    "ro": "încărcătură pierdută",
+    "ru": "потерянный груз",
+    "sk": "stratený náklad",
+    "sr": "изгубљени терет",
+    "tr": "düşen yük",
+    "uk": "загублений вантаж"
+   }
+  },
+  {
+   "key": "thing_deadAnimal",
+   "de": [
+    "totes Tier"
+   ],
+   "text": {
+    "bg": "умряло животно",
+    "cs": "mrtvé zvíře",
+    "da": "dødt dyr",
+    "el": "νεκρό ζώο",
+    "en": "dead animal",
+    "es": "animal muerto",
+    "fr": "animal mort",
+    "hr": "uginula životinja",
+    "hu": "elhullott állat",
+    "it": "animale morto",
+    "lt": "negyvas gyvūnas",
+    "lv": "beigts dzīvnieks",
+    "nl": "dood dier",
+    "pl": "martwe zwierzę",
+    "pt": "animal morto",
+    "ro": "animal mort",
+    "ru": "мёртвое животное",
+    "sk": "mŕtve zviera",
+    "sr": "угинула животиња",
+    "tr": "ölü hayvan",
+    "uk": "мертва тварина"
+   }
+  },
+  {
+   "key": "thing_animals",
+   "de": [
+    "Tiere"
+   ],
+   "text": {
+    "bg": "животни",
+    "cs": "zvířata",
+    "da": "dyr",
+    "el": "ζώα",
+    "en": "animals",
+    "es": "animales",
+    "fr": "animaux",
+    "hr": "životinje",
+    "hu": "állatok",
+    "it": "animali",
+    "lt": "gyvūnai",
+    "lv": "dzīvnieki",
+    "nl": "dieren",
+    "pl": "zwierzęta",
+    "pt": "animais",
+    "ro": "animale",
+    "ru": "животные",
+    "sk": "zvieratá",
+    "sr": "животиње",
+    "tr": "hayvanlar",
+    "uk": "тварини"
+   }
+  },
+  {
+   "key": "thing_boars",
+   "de": [
+    "Wildschweine"
+   ],
+   "text": {
+    "bg": "диви свине",
+    "cs": "divoká prasata",
+    "da": "vildsvin",
+    "el": "αγριογούρουνα",
+    "en": "wild boar",
+    "es": "jabalíes",
+    "fr": "sangliers",
+    "hr": "divlje svinje",
+    "hu": "vaddisznók",
+    "it": "cinghiali",
+    "lt": "šernai",
+    "lv": "mežacūkas",
+    "nl": "wilde zwijnen",
+    "pl": "dziki",
+    "pt": "javalis",
+    "ro": "mistreți",
+    "ru": "кабаны",
+    "sk": "diviaky",
+    "sr": "дивље свиње",
+    "tr": "yaban domuzları",
+    "uk": "дикі кабани"
+   }
+  },
+  {
+   "key": "thing_pigs",
+   "de": [
+    "Schweine"
+   ],
+   "text": {
+    "bg": "свине",
+    "cs": "prasata",
+    "da": "svin",
+    "el": "γουρούνια",
+    "en": "pigs",
+    "es": "cerdos",
+    "fr": "cochons",
+    "hr": "svinje",
+    "hu": "sertések",
+    "it": "maiali",
+    "lt": "kiaulės",
+    "lv": "cūkas",
+    "nl": "varkens",
+    "pl": "świnie",
+    "pt": "porcos",
+    "ro": "porci",
+    "ru": "свиньи",
+    "sk": "ošípané",
+    "sr": "свиње",
+    "tr": "domuzlar",
+    "uk": "свині"
+   }
+  },
+  {
+   "key": "thing_sheep",
+   "de": [
+    "Schafe"
+   ],
+   "text": {
+    "bg": "овце",
+    "cs": "ovce",
+    "da": "får",
+    "el": "πρόβατα",
+    "en": "sheep",
+    "es": "ovejas",
+    "fr": "moutons",
+    "hr": "ovce",
+    "hu": "juhok",
+    "it": "pecore",
+    "lt": "avys",
+    "lv": "aitas",
+    "nl": "schapen",
+    "pl": "owce",
+    "pt": "ovelhas",
+    "ro": "oi",
+    "ru": "овцы",
+    "sk": "ovce",
+    "sr": "овце",
+    "tr": "koyunlar",
+    "uk": "вівці"
+   }
+  },
+  {
+   "key": "thing_dog",
+   "de": [
+    "Hund"
+   ],
+   "text": {
+    "bg": "куче",
+    "cs": "pes",
+    "da": "hund",
+    "el": "σκύλος",
+    "en": "dog",
+    "es": "perro",
+    "fr": "chien",
+    "hr": "pas",
+    "hu": "kutya",
+    "it": "cane",
+    "lt": "šuo",
+    "lv": "suns",
+    "nl": "hond",
+    "pl": "pies",
+    "pt": "cão",
+    "ro": "câine",
+    "ru": "собака",
+    "sk": "pes",
+    "sr": "пас",
+    "tr": "köpek",
+    "uk": "собака"
+   }
+  },
+  {
+   "key": "thing_accident",
+   "de": [
+    "Unfall"
+   ],
+   "all": "@accident"
+  },
+  {
+   "key": "thing_recovery",
+   "de": [
+    "Bergungsarbeiten"
+   ],
+   "all": "@recovery"
+  },
+  {
+   "key": "thing_jam",
+   "de": [
+    "Stau"
+   ],
+   "all": "@jam"
+  },
+  {
+   "key": "thing_slow",
+   "de": [
+    "stockender Verkehr",
+    "stockendem Verkehr"
+   ],
+   "all": "@slowTraffic"
+  },
+  {
+   "key": "thing_hazard",
+   "de": [
+    "Gefahrenstelle"
+   ],
+   "all": "@hazard"
+  },
+  {
+   "key": "thing_repairs",
+   "de": [
+    "Reparaturarbeiten"
+   ],
+   "all": "@repairs"
+  },
+  {
+   "key": "thing_accidentLorry",
+   "de": [
+    "Unfall mit LKW"
+   ],
+   "text": {
+    "bg": "пътнотранспортно произшествие с камион",
+    "cs": "nehoda nákladního vozidla",
+    "da": "ulykke med lastbil",
+    "el": "τροχαίο ατύχημα με φορτηγό",
+    "en": "accident involving a lorry",
+    "es": "accidente con un camión implicado",
+    "fr": "accident impliquant un poids lourd",
+    "hr": "prometna nesreća s teretnim vozilom",
+    "hu": "baleset tehergépkocsival",
+    "it": "incidente con un camion coinvolto",
+    "lt": "eismo įvykis su sunkvežimiu",
+    "lv": "satiksmes negadījums ar kravas automobili",
+    "nl": "ongeval met een vrachtwagen",
+    "pl": "wypadek z udziałem samochodu ciężarowego",
+    "pt": "acidente com um camião",
+    "ro": "accident cu un camion",
+    "ru": "ДТП с участием грузовика",
+    "sk": "nehoda nákladného vozidla",
+    "sr": "саобраћајна незгода са теретним возилом",
+    "tr": "kamyonun karıştığı kaza",
+    "uk": "ДТП за участю вантажівки"
+   }
+  },
+  {
+   "key": "thing_accidentSeveral",
+   "de": [
+    "Unfall mit mehreren Fahrzeugen"
+   ],
+   "text": {
+    "bg": "пътнотранспортно произшествие с няколко превозни средства",
+    "cs": "nehoda více vozidel",
+    "da": "ulykke med flere køretøjer",
+    "el": "τροχαίο ατύχημα με πολλά οχήματα",
+    "en": "accident involving several vehicles",
+    "es": "accidente con varios vehículos implicados",
+    "fr": "accident impliquant plusieurs véhicules",
+    "hr": "prometna nesreća s više vozila",
+    "hu": "baleset több járművel",
+    "it": "incidente con più veicoli coinvolti",
+    "lt": "eismo įvykis su keliomis transporto priemonėmis",
+    "lv": "satiksmes negadījums ar vairākiem transportlīdzekļiem",
+    "nl": "ongeval met meerdere voertuigen",
+    "pl": "wypadek z udziałem kilku pojazdów",
+    "pt": "acidente com vários veículos",
+    "ro": "accident cu mai multe vehicule",
+    "ru": "ДТП с участием нескольких автомобилей",
+    "sk": "nehoda viacerých vozidiel",
+    "sr": "саобраћајна незгода са више возила",
+    "tr": "birden fazla aracın karıştığı kaza",
+    "uk": "ДТП за участю кількох автомобілів"
+   }
+  },
+  {
+   "key": "thing_works",
+   "de": [
+    "Bauarbeiten",
+    "Baustelle"
+   ],
+   "all": "@roadworks"
+  },
+  {
+   "key": "thing_plate",
+   "de": [
+    "Kennzeichen"
+   ],
+   "text": {
+    "bg": "регистрационен номер",
+    "cs": "registrační značka",
+    "da": "nummerplade",
+    "el": "πινακίδα κυκλοφορίας",
+    "en": "number plate",
+    "es": "matrícula",
+    "fr": "plaque d’immatriculation",
+    "hr": "registarska pločica",
+    "hu": "rendszámtábla",
+    "it": "targa",
+    "lt": "valstybinis numeris",
+    "lv": "numura zīme",
+    "nl": "kentekenplaat",
+    "pl": "tablica rejestracyjna",
+    "pt": "matrícula",
+    "ro": "plăcuță de înmatriculare",
+    "ru": "номерной знак",
+    "sk": "tabuľka s evidenčným číslom",
+    "sr": "регистарска таблица",
+    "tr": "plaka",
+    "uk": "номерний знак"
+   }
+  },
+  {
+   "key": "thing_tarpaulin",
+   "de": [
+    "Plane",
+    "Abdeckplane"
+   ],
+   "text": {
+    "bg": "платнище",
+    "cs": "plachta",
+    "da": "presenning",
+    "el": "μουσαμάς",
+    "en": "tarpaulin",
+    "es": "lona",
+    "fr": "bâche",
+    "hr": "cerada",
+    "hu": "ponyva",
+    "it": "telone",
+    "lt": "tentas",
+    "lv": "tents",
+    "nl": "dekzeil",
+    "pl": "plandeka",
+    "pt": "lona",
+    "ro": "prelată",
+    "ru": "тент",
+    "sk": "plachta",
+    "sr": "церада",
+    "tr": "branda",
+    "uk": "тент"
+   }
+  },
+  {
+   "key": "thing_deer",
+   "de": [
+    "Rehe"
+   ],
+   "text": {
+    "bg": "сърни",
+    "cs": "srnky",
+    "da": "rådyr",
+    "el": "ζαρκάδια",
+    "en": "deer",
+    "es": "corzos",
+    "fr": "chevreuils",
+    "hr": "srne",
+    "hu": "őzek",
+    "it": "caprioli",
+    "lt": "stirnos",
+    "lv": "stirnas",
+    "nl": "reeën",
+    "pl": "sarny",
+    "pt": "corços",
+    "ro": "căprioare",
+    "ru": "косули",
+    "sk": "srny",
+    "sr": "срне",
+    "tr": "karacalar",
+    "uk": "косулі"
+   }
+  },
+  {
+   "key": "thing_swan",
+   "de": [
+    "Schwan"
+   ],
+   "text": {
+    "bg": "лебед",
+    "cs": "labuť",
+    "da": "svane",
+    "el": "κύκνος",
+    "en": "swan",
+    "es": "cisne",
+    "fr": "cygne",
+    "hr": "labud",
+    "hu": "hattyú",
+    "it": "cigno",
+    "lt": "gulbė",
+    "lv": "gulbis",
+    "nl": "zwaan",
+    "pl": "łabędź",
+    "pt": "cisne",
+    "ro": "lebădă",
+    "ru": "лебедь",
+    "sk": "labuť",
+    "sr": "лабуд",
+    "tr": "kuğu",
+    "uk": "лебідь"
+   }
+  }
+ ],
+ "phrases": [
+  {
+   "key": "vehiclesPlain",
+   "de": [
+    "Fahrzeuge"
+   ],
+   "text": {
+    "bg": "превозни средства",
+    "cs": "vozidla",
+    "da": "køretøjer",
+    "el": "οχήματα",
+    "en": "vehicles",
+    "es": "vehículos",
+    "fr": "véhicules",
+    "hr": "vozila",
+    "hu": "járművek",
+    "it": "veicoli",
+    "lt": "transporto priemonės",
+    "lv": "transportlīdzekļi",
+    "nl": "voertuigen",
+    "pl": "pojazdy",
+    "pt": "veículos",
+    "ro": "vehicule",
+    "ru": "автомобили",
+    "sk": "vozidlá",
+    "sr": "возила",
+    "tr": "araçlar",
+    "uk": "автомобілі"
+   }
+  },
+  {
+   "key": "accidentVehicles",
+   "de": [
+    "Unfall mit {n:N} Fahrzeugen"
+   ],
+   "all": "@accident ({n} × @vehiclesPlain)"
+  },
+  {
+   "key": "jamAtWorks",
+   "de": [
+    "{v:MEASURE} Stau im Baustellenbereich"
+   ],
+   "all": "@jamLength (@roadworks)"
+  },
+  {
+   "key": "passableOnShoulder",
+   "de": [
+    "über Standstreifen passierbar",
+    "über den Standstreifen passierbar"
+   ],
+   "text": {
+    "bg": "преминаване по аварийната лента",
+    "cs": "průjezd po odstavném pruhu",
+    "da": "passage via nødsporet",
+    "el": "διέλευση από τη λωρίδα έκτακτης ανάγκης",
+    "en": "passable via the hard shoulder",
+    "es": "paso por el arcén",
+    "fr": "passage par la bande d’arrêt d’urgence",
+    "hr": "prolaz zaustavnim trakom",
+    "hu": "áthaladás a leállósávon",
+    "it": "transito sulla corsia di emergenza",
+    "lt": "pravažiuojama kelkraščiu",
+    "lv": "caurbraukšana pa nomali",
+    "nl": "doorgang via de vluchtstrook",
+    "pl": "przejazd pasem awaryjnym",
+    "pt": "passagem pela berma",
+    "ro": "trecere pe banda de urgență",
+    "ru": "проезд по обочине",
+    "sk": "prejazd po odstavnom pruhu",
+    "sr": "пролаз зауставном траком",
+    "tr": "emniyet şeridinden geçiş mümkün",
+    "uk": "проїзд узбіччям"
+   }
+  },
+  {
+   "key": "onDayFromTo",
+   "de": [
+    "am {a:DT} von {b:TIME} bis {c:TIME}"
+   ],
+   "all": "{a}, {b}–{c}"
+  },
+  {
+   "key": "shoulderBlocked",
+   "de": [
+    "Standstreifen blockiert"
+   ],
+   "text": {
+    "bg": "аварийната лента е блокирана",
+    "cs": "odstavný pruh blokován",
+    "da": "nødspor blokeret",
+    "el": "λωρίδα έκτακτης ανάγκης αποκλεισμένη",
+    "en": "hard shoulder blocked",
+    "es": "arcén bloqueado",
+    "fr": "bande d’arrêt d’urgence bloquée",
+    "hr": "zaustavni trak blokiran",
+    "it": "corsia di emergenza bloccata",
+    "lt": "kelkraštis užblokuotas",
+    "lv": "nomale bloķēta",
+    "nl": "vluchtstrook geblokkeerd",
+    "pl": "pas awaryjny zablokowany",
+    "pt": "berma bloqueada",
+    "ro": "banda de urgență blocată",
+    "ru": "обочина заблокирована",
+    "sk": "odstavný pruh zablokovaný",
+    "sr": "зауставна трака блокирана",
+    "tr": "emniyet şeridi tıkalı",
+    "uk": "узбіччя заблоковано"
+   }
+  },
+  {
+   "key": "rightBlocked",
+   "de": [
+    "rechter Fahrstreifen blockiert"
+   ],
+   "text": {
+    "bg": "дясната лента е блокирана",
+    "cs": "pravý jízdní pruh blokován",
+    "da": "højre vognbane blokeret",
+    "el": "δεξιά λωρίδα αποκλεισμένη",
+    "en": "right lane blocked",
+    "es": "carril derecho bloqueado",
+    "fr": "voie de droite bloquée",
+    "hr": "desni prometni trak blokiran",
+    "it": "corsia di destra bloccata",
+    "lt": "dešinioji eismo juosta užblokuota",
+    "lv": "labā josla bloķēta",
+    "nl": "rechterrijstrook geblokkeerd",
+    "pl": "prawy pas zablokowany",
+    "pt": "via da direita bloqueada",
+    "ro": "banda din dreapta blocată",
+    "ru": "правая полоса заблокирована",
+    "sk": "pravý jazdný pruh zablokovaný",
+    "sr": "десна саобраћајна трака блокирана",
+    "tr": "sağ şerit tıkalı",
+    "uk": "праву смугу заблоковано"
+   }
+  },
+  {
+   "key": "leftBlocked",
+   "de": [
+    "linker Fahrstreifen blockiert"
+   ],
+   "text": {
+    "bg": "лявата лента е блокирана",
+    "cs": "levý jízdní pruh blokován",
+    "da": "venstre vognbane blokeret",
+    "el": "αριστερή λωρίδα αποκλεισμένη",
+    "en": "left lane blocked",
+    "es": "carril izquierdo bloqueado",
+    "fr": "voie de gauche bloquée",
+    "hr": "lijevi prometni trak blokiran",
+    "it": "corsia di sinistra bloccata",
+    "lt": "kairioji eismo juosta užblokuota",
+    "lv": "kreisā josla bloķēta",
+    "nl": "linkerrijstrook geblokkeerd",
+    "pl": "lewy pas zablokowany",
+    "pt": "via da esquerda bloqueada",
+    "ro": "banda din stânga blocată",
+    "ru": "левая полоса заблокирована",
+    "sk": "ľavý jazdný pruh zablokovaný",
+    "sr": "лева саобраћајна трака блокирана",
+    "tr": "sol şerit tıkalı",
+    "uk": "ліву смугу заблоковано"
+   }
+  },
+  {
+   "key": "middleBlocked",
+   "de": [
+    "mittlerer Fahrstreifen blockiert"
+   ],
+   "text": {
+    "bg": "средната лента е блокирана",
+    "cs": "prostřední jízdní pruh blokován",
+    "da": "midterste vognbane blokeret",
+    "el": "μεσαία λωρίδα αποκλεισμένη",
+    "en": "middle lane blocked",
+    "es": "carril central bloqueado",
+    "fr": "voie du milieu bloquée",
+    "hr": "srednji prometni trak blokiran",
+    "it": "corsia centrale bloccata",
+    "lt": "vidurinė eismo juosta užblokuota",
+    "lv": "vidējā josla bloķēta",
+    "nl": "middelste rijstrook geblokkeerd",
+    "pl": "środkowy pas zablokowany",
+    "pt": "via central bloqueada",
+    "ro": "banda din mijloc blocată",
+    "ru": "средняя полоса заблокирована",
+    "sk": "stredný jazdný pruh zablokovaný",
+    "sr": "средња саобраћајна трака блокирана",
+    "tr": "orta şerit tıkalı",
+    "uk": "середню смугу заблоковано"
+   }
+  },
+  {
+   "key": "laneBlocked",
+   "de": [
+    "Fahrstreifen blockiert"
+   ],
+   "text": {
+    "bg": "лента е блокирана",
+    "cs": "jízdní pruh blokován",
+    "da": "vognbane blokeret",
+    "el": "λωρίδα αποκλεισμένη",
+    "en": "lane blocked",
+    "es": "carril bloqueado",
+    "fr": "voie bloquée",
+    "hr": "prometni trak blokiran",
+    "it": "corsia bloccata",
+    "lt": "eismo juosta užblokuota",
+    "lv": "josla bloķēta",
+    "nl": "rijstrook geblokkeerd",
+    "pl": "pas zablokowany",
+    "pt": "via bloqueada",
+    "ro": "bandă blocată",
+    "ru": "полоса заблокирована",
+    "sk": "jazdný pruh zablokovaný",
+    "sr": "саобраћајна трака блокирана",
+    "tr": "şerit tıkalı",
+    "uk": "смугу заблоковано"
+   }
+  },
+  {
+   "key": "lanesBlocked",
+   "de": [
+    "{n:N} Fahrstreifen blockiert"
+   ],
+   "text": {
+    "bg": "блокирани ленти: {n}",
+    "cs": "blokované jízdní pruhy: {n}",
+    "da": "blokerede vognbaner: {n}",
+    "el": "αποκλεισμένες λωρίδες: {n}",
+    "en": "lanes blocked: {n}",
+    "es": "carriles bloqueados: {n}",
+    "fr": "voies bloquées : {n}",
+    "hr": "blokirani prometni trakovi: {n}",
+    "it": "corsie bloccate: {n}",
+    "lt": "užblokuota eismo juostų: {n}",
+    "lv": "bloķētas joslas: {n}",
+    "nl": "rijstroken geblokkeerd: {n}",
+    "pl": "zablokowane pasy: {n}",
+    "pt": "vias bloqueadas: {n}",
+    "ro": "benzi blocate: {n}",
+    "ru": "заблокировано полос: {n}",
+    "sk": "zablokované jazdné pruhy: {n}",
+    "sr": "блокиране саобраћајне траке: {n}",
+    "tr": "tıkalı şerit sayısı: {n}",
+    "uk": "заблоковано смуг: {n}"
+   }
+  },
+  {
+   "key": "carriagewayBlocked",
+   "de": [
+    "Richtungsfahrbahn blockiert"
+   ],
+   "text": {
+    "bg": "платното е блокирано в тази посока",
+    "cs": "vozovka blokována v tomto směru",
+    "da": "kørebane blokeret i denne retning",
+    "el": "οδόστρωμα αποκλεισμένο σε αυτή την κατεύθυνση",
+    "en": "carriageway blocked in this direction",
+    "es": "calzada bloqueada en este sentido",
+    "fr": "chaussée bloquée dans ce sens",
+    "hr": "kolnik blokiran u ovom smjeru",
+    "it": "carreggiata bloccata in questa direzione",
+    "lt": "važiuojamoji dalis užblokuota šia kryptimi",
+    "lv": "brauktuve bloķēta šajā virzienā",
+    "nl": "rijbaan in deze richting geblokkeerd",
+    "pl": "jezdnia zablokowana w tym kierunku",
+    "pt": "faixa de rodagem bloqueada neste sentido",
+    "ro": "carosabil blocat pe acest sens",
+    "ru": "проезжая часть заблокирована в этом направлении",
+    "sk": "vozovka zablokovaná v tomto smere",
+    "sr": "коловоз блокиран у овом смеру",
+    "tr": "bu yönde yol tıkalı",
+    "uk": "проїжджу частину заблоковано в цьому напрямку"
+   }
+  },
+  {
+   "key": "junctionBlocked",
+   "de": [
+    "Anschlussstelle blockiert"
+   ],
+   "text": {
+    "bg": "пътният възел е блокиран",
+    "cs": "křižovatka je blokována",
+    "da": "tilslutningsanlæg blokeret",
+    "el": "ο κόμβος είναι αποκλεισμένος",
+    "en": "junction blocked",
+    "es": "enlace bloqueado",
+    "fr": "échangeur bloqué",
+    "hr": "čvor je blokiran",
+    "it": "svincolo bloccato",
+    "lv": "mezgls ir bloķēts",
+    "nl": "aansluiting geblokkeerd",
+    "pl": "węzeł zablokowany",
+    "pt": "o nó está bloqueado",
+    "ro": "nod rutier blocat",
+    "ru": "развязка заблокирована",
+    "sk": "križovatka je zablokovaná",
+    "sr": "петља је блокирана",
+    "tr": "kavşak tıkalı",
+    "uk": "розв'язка заблокована"
+   }
+  },
+  {
+   "key": "streetClosure",
+   "de": [
+    "Straßensperrung"
+   ],
+   "all": "@roadClosed"
+  },
+  {
+   "key": "bridgeClosure",
+   "de": [
+    "Brückensperrung"
+   ],
+   "all": "@bridgeClosed"
+  },
+  {
+   "key": "partClosed",
+   "de": [
+    "Teilsperrung"
+   ],
+   "text": {
+    "bg": "частично затворено",
+    "cs": "částečná uzavírka",
+    "da": "delvist spærret",
+    "el": "μερικώς κλειστό",
+    "en": "partially closed",
+    "es": "cerrado parcialmente",
+    "fr": "partiellement fermé",
+    "hr": "djelomično zatvoreno",
+    "hu": "részben lezárva",
+    "it": "chiuso parzialmente",
+    "lt": "iš dalies uždaryta",
+    "lv": "daļēji slēgts",
+    "nl": "gedeeltelijk afgesloten",
+    "pl": "częściowo zamknięte",
+    "pt": "parcialmente fechado",
+    "ro": "închis parțial",
+    "ru": "частично перекрыто",
+    "sk": "čiastočne uzavreté",
+    "sr": "делимично затворено",
+    "tr": "kısmen kapalı",
+    "uk": "частково перекрито"
+   }
+  },
+  {
+   "key": "allLanesClosed",
+   "de": [
+    "alle Fahrstreifen gesperrt"
+   ],
+   "text": {
+    "bg": "всички ленти са затворени",
+    "cs": "všechny jízdní pruhy uzavřeny",
+    "da": "alle vognbaner spærret",
+    "el": "όλες οι λωρίδες κλειστές",
+    "en": "all lanes closed",
+    "es": "todos los carriles cerrados",
+    "fr": "toutes les voies fermées",
+    "hr": "svi prometni trakovi zatvoreni",
+    "hu": "minden sáv lezárva",
+    "it": "tutte le corsie chiuse",
+    "lt": "visos eismo juostos uždarytos",
+    "lv": "visas joslas slēgtas",
+    "nl": "alle rijstroken afgesloten",
+    "pl": "wszystkie pasy zamknięte",
+    "pt": "todas as vias fechadas",
+    "ro": "toate benzile închise",
+    "ru": "все полосы перекрыты",
+    "sk": "všetky jazdné pruhy uzavreté",
+    "sr": "све саобраћајне траке затворене",
+    "tr": "tüm şeritler kapalı",
+    "uk": "усі смуги перекрито"
+   }
+  },
+  {
+   "key": "rightLanesClosed",
+   "de": [
+    "{n:N} rechter Fahrstreifen gesperrt",
+    "{n:N} rechte Fahrstreifen gesperrt"
+   ],
+   "text": {
+    "bg": "затворени десни ленти: {n}",
+    "cs": "uzavřené pravé jízdní pruhy: {n}",
+    "da": "spærrede højre vognbaner: {n}",
+    "el": "κλειστές δεξιές λωρίδες: {n}",
+    "en": "right lanes closed: {n}",
+    "es": "carriles derechos cerrados: {n}",
+    "fr": "voies de droite fermées : {n}",
+    "hr": "zatvoreni desni prometni trakovi: {n}",
+    "hu": "lezárt jobb oldali sávok: {n}",
+    "it": "corsie di destra chiuse: {n}",
+    "lt": "uždaryta dešiniųjų eismo juostų: {n}",
+    "lv": "slēgtas labās joslas: {n}",
+    "nl": "rechterrijstroken afgesloten: {n}",
+    "pl": "zamknięte prawe pasy: {n}",
+    "pt": "vias da direita fechadas: {n}",
+    "ro": "benzi din dreapta închise: {n}",
+    "ru": "перекрыто правых полос: {n}",
+    "sk": "uzavreté pravé jazdné pruhy: {n}",
+    "sr": "затворене десне саобраћајне траке: {n}",
+    "tr": "kapalı sağ şerit sayısı: {n}",
+    "uk": "перекрито правих смуг: {n}"
+   }
+  },
+  {
+   "key": "leftLanesClosed",
+   "de": [
+    "{n:N} linker Fahrstreifen gesperrt",
+    "{n:N} linke Fahrstreifen gesperrt"
+   ],
+   "text": {
+    "bg": "затворени леви ленти: {n}",
+    "cs": "uzavřené levé jízdní pruhy: {n}",
+    "da": "spærrede venstre vognbaner: {n}",
+    "el": "κλειστές αριστερές λωρίδες: {n}",
+    "en": "left lanes closed: {n}",
+    "es": "carriles izquierdos cerrados: {n}",
+    "fr": "voies de gauche fermées : {n}",
+    "hr": "zatvoreni lijevi prometni trakovi: {n}",
+    "hu": "lezárt bal oldali sávok: {n}",
+    "it": "corsie di sinistra chiuse: {n}",
+    "lt": "uždaryta kairiųjų eismo juostų: {n}",
+    "lv": "slēgtas kreisās joslas: {n}",
+    "nl": "linkerrijstroken afgesloten: {n}",
+    "pl": "zamknięte lewe pasy: {n}",
+    "pt": "vias da esquerda fechadas: {n}",
+    "ro": "benzi din stânga închise: {n}",
+    "ru": "перекрыто левых полос: {n}",
+    "sk": "uzavreté ľavé jazdné pruhy: {n}",
+    "sr": "затворене леве саобраћајне траке: {n}",
+    "tr": "kapalı sol şerit sayısı: {n}",
+    "uk": "перекрито лівих смуг: {n}"
+   }
+  },
+  {
+   "key": "narrowedThree",
+   "de": [
+    "Fahrbahn auf drei Fahrstreifen verengt",
+    "auf drei Fahrstreifen verengt"
+   ],
+   "text": {
+    "bg": "стеснение до три ленти",
+    "cs": "zúženo na tři jízdní pruhy",
+    "da": "indsnævret til tre vognbaner",
+    "el": "στένωση σε τρεις λωρίδες",
+    "en": "narrowed to three lanes",
+    "es": "reducido a tres carriles",
+    "fr": "réduction à trois voies",
+    "hr": "suženo na tri prometna traka",
+    "hu": "három sávra szűkítve",
+    "it": "ridotto a tre corsie",
+    "lt": "susiaurinta iki trijų eismo juostų",
+    "lv": "sašaurināts līdz trim joslām",
+    "nl": "versmald tot drie rijstroken",
+    "pl": "zwężenie do trzech pasów",
+    "pt": "reduzido a três vias",
+    "ro": "îngustare la trei benzi",
+    "ru": "сужение до трёх полос",
+    "sk": "zúžené na tri jazdné pruhy",
+    "sr": "сужено на три саобраћајне траке",
+    "tr": "yol üç şeride düşürüldü",
+    "uk": "звуження до трьох смуг"
+   }
+  },
+  {
+   "key": "carriagewayClosedUntil",
+   "de": [
+    "bis auf weiteres Richtungsfahrbahn gesperrt",
+    "bis auf Weiteres Richtungsfahrbahn gesperrt",
+    "Richtungsfahrbahn bis auf weiteres gesperrt",
+    "Richtungsfahrbahn bis auf Weiteres gesperrt"
+   ],
+   "all": "@carriagewayClosed, @untilFurther"
+  },
+  {
+   "key": "closedUntil",
+   "de": [
+    "bis auf weiteres gesperrt",
+    "bis auf Weiteres gesperrt"
+   ],
+   "all": "@closed, @untilFurther"
+  },
+  {
+   "key": "carriagewayClosedNow",
+   "de": [
+    "vorübergehend Richtungsfahrbahn gesperrt",
+    "Richtungsfahrbahn vorübergehend gesperrt"
+   ],
+   "all": "@carriagewayClosed (@temporarily)"
+  },
+  {
+   "key": "closedNow",
+   "de": [
+    "vorübergehend gesperrt"
+   ],
+   "all": "@closed (@temporarily)"
+  },
+  {
+   "key": "exitClosedNow",
+   "de": [
+    "Ausfahrt vorübergehend gesperrt"
+   ],
+   "all": "@exitClosed (@temporarily)"
+  },
+  {
+   "key": "entryClosedNow",
+   "de": [
+    "Auffahrt vorübergehend gesperrt",
+    "Einfahrt vorübergehend gesperrt"
+   ],
+   "all": "@entryClosed (@temporarily)"
+  },
+  {
+   "key": "temporarily",
+   "de": [
+    "vorübergehend"
+   ],
+   "text": {
+    "bg": "временно",
+    "cs": "dočasně",
+    "da": "midlertidigt",
+    "el": "προσωρινά",
+    "en": "temporarily",
+    "es": "temporalmente",
+    "fr": "temporairement",
+    "hr": "privremeno",
+    "hu": "ideiglenesen",
+    "it": "temporaneamente",
+    "lt": "laikinai",
+    "lv": "īslaicīgi",
+    "nl": "tijdelijk",
+    "pl": "tymczasowo",
+    "pt": "temporariamente",
+    "ro": "temporar",
+    "ru": "временно",
+    "sk": "dočasne",
+    "sr": "привремено",
+    "tr": "geçici olarak",
+    "uk": "тимчасово"
+   }
+  },
+  {
+   "key": "heavyTraffic",
+   "de": [
+    "zu hohe Verkehrsbelastung",
+    "hohe Verkehrsbelastung"
+   ],
+   "text": {
+    "bg": "натоварено движение",
+    "cs": "hustý provoz",
+    "da": "tæt trafik",
+    "el": "πυκνή κυκλοφορία",
+    "en": "heavy traffic",
+    "es": "tráfico denso",
+    "fr": "trafic dense",
+    "hr": "gust promet",
+    "hu": "sűrű forgalom",
+    "it": "traffico intenso",
+    "lt": "intensyvus eismas",
+    "lv": "intensīva satiksme",
+    "nl": "druk verkeer",
+    "pl": "duże natężenie ruchu",
+    "pt": "trânsito intenso",
+    "ro": "trafic intens",
+    "ru": "плотное движение",
+    "sk": "hustá premávka",
+    "sr": "густ саобраћај",
+    "tr": "yoğun trafik",
+    "uk": "щільний рух"
+   }
+  },
+  {
+   "key": "driveCarefully",
+   "de": [
+    "Vorsicht",
+    "Achtung",
+    "bitte vorsichtig fahren",
+    "vorsichtig fahren"
+   ],
+   "text": {
+    "bg": "карайте внимателно",
+    "cs": "jeďte opatrně",
+    "da": "kør forsigtigt",
+    "el": "οδηγείτε προσεκτικά",
+    "en": "drive carefully",
+    "es": "conduzca con precaución",
+    "fr": "roulez prudemment",
+    "hr": "vozite oprezno",
+    "hu": "vezessen óvatosan",
+    "it": "guidare con prudenza",
+    "lt": "važiuokite atsargiai",
+    "lv": "brauciet uzmanīgi",
+    "nl": "rijd voorzichtig",
+    "pl": "jedź ostrożnie",
+    "pt": "conduza com cuidado",
+    "ro": "conduceți cu atenție",
+    "ru": "будьте осторожны",
+    "sk": "jazdite opatrne",
+    "sr": "возите опрезно",
+    "tr": "dikkatli sürün",
+    "uk": "будьте обережні"
+   }
+  },
+  {
+   "key": "driveSlowly",
+   "de": [
+    "langsam fahren",
+    "bitte langsam fahren"
+   ],
+   "text": {
+    "bg": "карайте бавно",
+    "cs": "jeďte pomalu",
+    "da": "kør langsomt",
+    "el": "οδηγείτε αργά",
+    "en": "drive slowly",
+    "es": "conduzca despacio",
+    "fr": "roulez lentement",
+    "hr": "vozite polako",
+    "hu": "vezessen lassan",
+    "it": "guidare lentamente",
+    "lt": "važiuokite lėtai",
+    "lv": "brauciet lēnām",
+    "nl": "rijd langzaam",
+    "pl": "jedź powoli",
+    "pt": "conduza devagar",
+    "ro": "conduceți încet",
+    "ru": "двигайтесь медленно",
+    "sk": "jazdite pomaly",
+    "sr": "возите полако",
+    "tr": "yavaş sürün",
+    "uk": "рухайтеся повільно"
+   }
+  },
+  {
+   "key": "keepRight",
+   "de": [
+    "rechts fahren",
+    "bitte rechts fahren"
+   ],
+   "text": {
+    "bg": "карайте вдясно",
+    "cs": "jeďte vpravo",
+    "da": "hold til højre",
+    "el": "κινηθείτε δεξιά",
+    "en": "keep right",
+    "es": "circule por la derecha",
+    "fr": "serrez à droite",
+    "hr": "vozite desnom stranom",
+    "hu": "haladjon jobbra tartva",
+    "it": "tenere la destra",
+    "lt": "laikykitės dešinės",
+    "lv": "turieties labajā pusē",
+    "nl": "houd rechts",
+    "pl": "jedź prawą stroną",
+    "pt": "circule pela direita",
+    "ro": "circulați pe dreapta",
+    "ru": "держитесь правее",
+    "sk": "jazdite vpravo",
+    "sr": "возите десном страном",
+    "tr": "sağdan gidin",
+    "uk": "тримайтеся праворуч"
+   }
+  },
+  {
+   "key": "policeInformed",
+   "de": [
+    "Polizei ist benachrichtigt",
+    "Polizei benachrichtigt"
+   ],
+   "text": {
+    "bg": "полицията е уведомена",
+    "cs": "policie byla informována",
+    "da": "politiet er underrettet",
+    "el": "η αστυνομία έχει ενημερωθεί",
+    "en": "police have been notified",
+    "es": "la policía ha sido avisada",
+    "fr": "la police a été avertie",
+    "hr": "policija je obaviještena",
+    "hu": "a rendőrséget értesítették",
+    "it": "la polizia è stata avvisata",
+    "lt": "policijai pranešta",
+    "lv": "policija ir informēta",
+    "nl": "politie is gewaarschuwd",
+    "pl": "policja została powiadomiona",
+    "pt": "a polícia foi avisada",
+    "ro": "poliția a fost anunțată",
+    "ru": "полиция уведомлена",
+    "sk": "polícia bola informovaná",
+    "sr": "полиција је обавештена",
+    "tr": "polise haber verildi",
+    "uk": "поліцію повідомлено"
+   }
+  },
+  {
+   "key": "barrierRenewal",
+   "de": [
+    "Schutzplankenerneuerung",
+    "Erneuerung der Schutzplanken"
+   ],
+   "text": {
+    "bg": "подмяна на мантинели",
+    "cs": "výměna svodidel",
+    "da": "udskiftning af autoværn",
+    "el": "αντικατάσταση στηθαίων ασφαλείας",
+    "en": "crash barrier replacement",
+    "es": "renovación de guardarraíles",
+    "fr": "remplacement des glissières de sécurité",
+    "hr": "zamjena zaštitne ograde",
+    "hu": "szalagkorlát cseréje",
+    "it": "sostituzione dei guardrail",
+    "lt": "apsauginių atitvarų keitimas",
+    "lv": "drošības barjeru nomaiņa",
+    "nl": "vervanging van de vangrail",
+    "pl": "wymiana barier ochronnych",
+    "pt": "substituição das guardas de segurança",
+    "ro": "înlocuirea parapetelor de protecție",
+    "ru": "замена дорожных ограждений",
+    "sk": "výmena zvodidiel",
+    "sr": "замена заштитне ограде",
+    "tr": "bariyer yenileme çalışması",
+    "uk": "заміна дорожнього огородження"
+   }
+  },
+  {
+   "key": "accidentDamage",
+   "de": [
+    "Unfallschadensbeseitigung",
+    "Beseitigung von Unfallschäden"
+   ],
+   "text": {
+    "bg": "отстраняване на щети от произшествие",
+    "cs": "odstraňování škod po nehodě",
+    "da": "udbedring af skader efter ulykke",
+    "el": "αποκατάσταση ζημιών από ατύχημα",
+    "en": "repair of accident damage",
+    "es": "reparación de daños por accidente",
+    "fr": "réparation des dégâts d’un accident",
+    "hr": "otklanjanje štete nakon nesreće",
+    "hu": "baleseti károk helyreállítása",
+    "it": "riparazione dei danni da incidente",
+    "lt": "eismo įvykio žalos šalinimas",
+    "lv": "negadījuma bojājumu novēršana",
+    "nl": "herstel van ongevalsschade",
+    "pl": "usuwanie szkód powypadkowych",
+    "pt": "reparação de danos de acidente",
+    "ro": "remedierea pagubelor produse de accident",
+    "sk": "odstraňovanie škôd po nehode",
+    "sr": "отклањање штете после незгоде",
+    "tr": "kaza hasarının giderilmesi"
+   }
+  },
+  {
+   "key": "surfaceRepairs",
+   "de": [
+    "Fahrbahnausbesserung",
+    "Fahrbahnausbesserungen",
+    "Fahrbahnausbesserungsarbeiten"
+   ],
+   "text": {
+    "bg": "ремонт на пътната настилка",
+    "cs": "oprava povrchu vozovky",
+    "da": "reparation af vejbelægning",
+    "el": "επισκευή οδοστρώματος",
+    "en": "road surface repairs",
+    "es": "reparación del firme",
+    "fr": "réparation de la chaussée",
+    "hr": "popravak kolnika",
+    "hu": "útburkolat javítása",
+    "it": "riparazione del manto stradale",
+    "lt": "kelio dangos remontas",
+    "lv": "ceļa seguma remonts",
+    "nl": "herstel van het wegdek",
+    "pl": "naprawa nawierzchni",
+    "pt": "reparação do pavimento",
+    "ro": "reparații ale carosabilului",
+    "ru": "ремонт дорожного покрытия",
+    "sk": "oprava povrchu vozovky",
+    "sr": "поправка коловоза",
+    "tr": "yol yüzeyi onarımı",
+    "uk": "ремонт дорожнього покриття"
+   }
+  },
+  {
+   "key": "maintenance",
+   "de": [
+    "Wartungsarbeiten"
+   ],
+   "text": {
+    "bg": "работи по поддръжката",
+    "cs": "údržbářské práce",
+    "da": "vedligeholdelsesarbejde",
+    "el": "εργασίες συντήρησης",
+    "en": "maintenance work",
+    "es": "trabajos de mantenimiento",
+    "fr": "travaux d’entretien",
+    "hr": "radovi održavanja",
+    "hu": "karbantartási munkák",
+    "it": "lavori di manutenzione",
+    "lt": "priežiūros darbai",
+    "lv": "uzturēšanas darbi",
+    "nl": "onderhoudswerkzaamheden",
+    "pl": "prace konserwacyjne",
+    "pt": "trabalhos de manutenção",
+    "ro": "lucrări de întreținere",
+    "ru": "работы по техническому обслуживанию",
+    "sk": "údržbárske práce",
+    "sr": "радови на одржавању",
+    "tr": "bakım çalışmaları",
+    "uk": "роботи з технічного обслуговування"
+   }
+  },
+  {
+   "key": "tyreDamage",
+   "de": [
+    "Reifenschaden"
+   ],
+   "text": {
+    "bg": "повредена гума",
+    "cs": "poškozená pneumatika",
+    "da": "dækskade",
+    "el": "ζημιά σε ελαστικό",
+    "en": "tyre damage",
+    "es": "neumático dañado",
+    "fr": "pneu endommagé",
+    "hr": "oštećena guma",
+    "hu": "gumiabroncs-sérülés",
+    "it": "pneumatico danneggiato",
+    "lt": "pažeista padanga",
+    "lv": "bojāta riepa",
+    "nl": "bandenschade",
+    "pl": "uszkodzona opona",
+    "pt": "pneu danificado",
+    "ro": "anvelopă deteriorată",
+    "ru": "повреждённая шина",
+    "sk": "poškodená pneumatika",
+    "sr": "оштећена гума",
+    "tr": "lastik hasarı",
+    "uk": "пошкоджена шина"
+   }
+  },
+  {
+   "key": "trafficDiverted",
+   "de": [
+    "Verkehr wird abgeleitet",
+    "der Verkehr wird abgeleitet",
+    "Verkehr wird umgeleitet"
+   ],
+   "text": {
+    "bg": "движението се отклонява",
+    "cs": "provoz je odkláněn",
+    "da": "trafikken ledes væk",
+    "el": "η κυκλοφορία εκτρέπεται",
+    "en": "traffic is being diverted",
+    "es": "se desvía el tráfico",
+    "fr": "la circulation est déviée",
+    "hr": "promet se preusmjerava",
+    "hu": "a forgalmat elterelik",
+    "it": "il traffico viene deviato",
+    "lt": "eismas nukreipiamas",
+    "lv": "satiksme tiek novirzīta",
+    "nl": "het verkeer wordt omgeleid",
+    "pl": "ruch jest kierowany objazdem",
+    "pt": "o trânsito está a ser desviado",
+    "ro": "circulația este deviată",
+    "ru": "движение перенаправляется",
+    "sk": "premávka je odklonená",
+    "sr": "саобраћај се преусмерава",
+    "uk": "рух перенаправляють"
+   }
+  },
+  {
+   "key": "trafficPastAccident",
+   "de": [
+    "Verkehr wird an der Unfallstelle vorbeigeführt",
+    "Verkehr wird an der Unfallstelle vorbeigeleitet"
+   ],
+   "text": {
+    "bg": "движението се пропуска покрай мястото на произшествието",
+    "cs": "provoz je veden kolem místa nehody",
+    "da": "trafikken ledes forbi ulykkesstedet",
+    "el": "η κυκλοφορία διεξάγεται δίπλα από το σημείο του ατυχήματος",
+    "en": "traffic is being guided past the accident site",
+    "es": "el tráfico pasa junto al lugar del accidente",
+    "fr": "la circulation passe à côté du lieu de l’accident",
+    "hr": "promet se vodi pokraj mjesta nesreće",
+    "hu": "a forgalmat a baleset helyszíne mellett vezetik el",
+    "it": "il traffico viene fatto passare accanto al luogo dell’incidente",
+    "lt": "eismas nukreipiamas pro eismo įvykio vietą",
+    "lv": "satiksme tiek virzīta garām negadījuma vietai",
+    "nl": "het verkeer wordt langs de ongevalslocatie geleid",
+    "pl": "ruch odbywa się obok miejsca wypadku",
+    "pt": "o trânsito passa ao lado do local do acidente",
+    "ro": "circulația se desfășoară pe lângă locul accidentului",
+    "ru": "движение направлено мимо места ДТП",
+    "sk": "premávka je vedená popri mieste nehody",
+    "sr": "саобраћај се води поред места незгоде",
+    "tr": "trafik kaza yerinin yanından geçiriliyor",
+    "uk": "рух спрямовано повз місце ДТП"
+   }
+  },
+  {
+   "key": "trafficOnShoulder",
+   "de": [
+    "Verkehr wird über den Standstreifen geleitet",
+    "Verkehr wird über den Standstreifen geführt"
+   ],
+   "text": {
+    "bg": "движението се пренасочва по аварийната лента",
+    "cs": "provoz je veden po odstavném pruhu",
+    "da": "trafikken ledes ad nødsporet",
+    "el": "η κυκλοφορία διεξάγεται από τη λωρίδα έκτακτης ανάγκης",
+    "en": "traffic is being routed along the hard shoulder",
+    "es": "el tráfico circula por el arcén",
+    "fr": "la circulation se fait par la bande d’arrêt d’urgence",
+    "hr": "promet se vodi zaustavnim trakom",
+    "hu": "a forgalmat a leállósávon vezetik el",
+    "it": "il traffico viene deviato sulla corsia di emergenza",
+    "lt": "eismas nukreipiamas kelkraščiu",
+    "lv": "satiksme tiek virzīta pa nomali",
+    "nl": "het verkeer wordt over de vluchtstrook geleid",
+    "pl": "ruch odbywa się pasem awaryjnym",
+    "pt": "o trânsito circula pela berma",
+    "ro": "circulația se desfășoară pe banda de urgență",
+    "ru": "движение направлено по обочине",
+    "sk": "premávka je vedená po odstavnom pruhu",
+    "sr": "саобраћај се води зауставном траком",
+    "tr": "trafik emniyet şeridinden veriliyor",
+    "uk": "рух спрямовано узбіччям"
+   }
+  },
+  {
+   "key": "detourAdvised",
+   "de": [
+    "empfohlene Umleitung: {s:SIGN}",
+    "empfohlene Umleitungen: {s:SIGN}"
+   ],
+   "text": {
+    "bg": "препоръчителен обходен маршрут: {s}",
+    "cs": "doporučená objížďka: {s}",
+    "da": "anbefalet omkørsel: {s}",
+    "el": "συνιστώμενη παράκαμψη: {s}",
+    "en": "recommended diversion: {s}",
+    "es": "desvío recomendado: {s}",
+    "fr": "déviation conseillée : {s}",
+    "hr": "preporučena obilaznica: {s}",
+    "hu": "ajánlott terelőút: {s}",
+    "it": "deviazione consigliata: {s}",
+    "lt": "rekomenduojamas apvažiavimas: {s}",
+    "lv": "ieteicamais apbraucamais ceļš: {s}",
+    "nl": "aanbevolen omleiding: {s}",
+    "pl": "zalecany objazd: {s}",
+    "pt": "desvio recomendado: {s}",
+    "ro": "ocol recomandat: {s}",
+    "ru": "рекомендуемый объезд: {s}",
+    "sk": "odporúčaná obchádzka: {s}",
+    "sr": "препоручена обилазница: {s}",
+    "tr": "önerilen alternatif güzergâh: {s}",
+    "uk": "рекомендований об'їзд: {s}"
+   }
+  },
+  {
+   "key": "watchSigns",
+   "de": [
+    "auf Beschilderung achten",
+    "Beschilderung beachten",
+    "bitte Beschilderung beachten"
+   ],
+   "text": {
+    "bg": "следете пътните знаци",
+    "cs": "sledujte dopravní značení",
+    "da": "følg skiltningen",
+    "el": "προσέχετε τη σήμανση",
+    "en": "observe the signs",
+    "es": "preste atención a la señalización",
+    "fr": "respectez la signalisation",
+    "hr": "pratite prometne znakove",
+    "hu": "figyelje a jelzőtáblákat",
+    "it": "prestare attenzione alla segnaletica",
+    "lt": "stebėkite kelio ženklus",
+    "lv": "ievērojiet ceļa zīmes",
+    "nl": "let op de borden",
+    "pl": "zwracaj uwagę na oznakowanie",
+    "pt": "preste atenção à sinalização",
+    "ro": "respectați semnalizarea",
+    "ru": "следите за дорожными знаками",
+    "sk": "sledujte dopravné značenie",
+    "sr": "пратите саобраћајне знакове",
+    "tr": "trafik işaretlerine dikkat edin",
+    "uk": "стежте за дорожніми знаками"
+   }
+  },
+  {
+   "key": "watchSpeed",
+   "de": [
+    "auf Geschwindigkeitsbeschränkung achten",
+    "Geschwindigkeitsbeschränkung beachten"
+   ],
+   "text": {
+    "bg": "спазвайте ограничението на скоростта",
+    "cs": "dodržujte omezení rychlosti",
+    "da": "overhold hastighedsbegrænsningen",
+    "el": "τηρείτε το όριο ταχύτητας",
+    "en": "observe the speed limit",
+    "es": "respete el límite de velocidad",
+    "fr": "respectez la limitation de vitesse",
+    "hr": "poštujte ograničenje brzine",
+    "hu": "tartsa be a sebességkorlátozást",
+    "it": "rispettare il limite di velocità",
+    "lt": "laikykitės greičio apribojimo",
+    "lv": "ievērojiet ātruma ierobežojumu",
+    "nl": "houd u aan de maximumsnelheid",
+    "pl": "przestrzegaj ograniczenia prędkości",
+    "pt": "respeite o limite de velocidade",
+    "ro": "respectați limita de viteză",
+    "ru": "соблюдайте ограничение скорости",
+    "sk": "dodržiavajte obmedzenie rýchlosti",
+    "sr": "поштујте ограничење брзине",
+    "tr": "hız sınırına uyun",
+    "uk": "дотримуйтеся обмеження швидкості"
+   }
+  },
+  {
+   "key": "exitHazard",
+   "de": [
+    "gefährliche Situation in der Ausfahrt"
+   ],
+   "text": {
+    "bg": "опасна ситуация на изхода",
+    "cs": "nebezpečná situace na sjezdu",
+    "da": "farlig situation ved frakørslen",
+    "el": "επικίνδυνη κατάσταση στην έξοδο",
+    "en": "dangerous situation at the exit",
+    "es": "situación peligrosa en la salida",
+    "fr": "situation dangereuse à la sortie",
+    "hr": "opasna situacija na izlazu",
+    "hu": "veszélyes helyzet a lehajtón",
+    "it": "situazione pericolosa all’uscita",
+    "lt": "pavojinga situacija išvažiavime",
+    "lv": "bīstama situācija izbrauktuvē",
+    "nl": "gevaarlijke situatie bij de afrit",
+    "pl": "niebezpieczna sytuacja na zjeździe",
+    "pt": "situação perigosa na saída",
+    "ro": "situație periculoasă la ieșire",
+    "ru": "опасная ситуация на съезде",
+    "sk": "nebezpečná situácia na zjazde",
+    "sr": "опасна ситуација на излазу",
+    "tr": "çıkışta tehlikeli durum",
+    "uk": "небезпечна ситуація на з'їзді"
+   }
+  },
+  {
+   "key": "emergencyCorridor",
+   "de": [
+    "Gasse für Rettungsfahrzeuge bilden",
+    "Gasse für Rettungs- und Einsatzfahrzeuge bilden",
+    "Rettungsgasse bilden"
+   ],
+   "text": {
+    "bg": "освободете коридор за специалните автомобили",
+    "cs": "vytvořte uličku pro vozidla záchranných složek",
+    "da": "hold redningskorridoren fri",
+    "el": "αφήστε διάδρομο για τα οχήματα έκτακτης ανάγκης",
+    "en": "form an emergency corridor",
+    "es": "abra un pasillo para los vehículos de emergencia",
+    "fr": "formez un couloir de secours",
+    "hr": "oslobodite prolaz za vozila hitnih službi",
+    "hu": "alkossanak folyosót a mentőjárműveknek",
+    "it": "formare un corridoio di emergenza",
+    "lt": "palikite koridorių specialiosioms tarnyboms",
+    "lv": "atbrīvojiet koridoru operatīvajiem transportlīdzekļiem",
+    "nl": "maak een vrije doorgang voor hulpdiensten",
+    "pl": "utwórz korytarz życia",
+    "pt": "abra um corredor de emergência",
+    "ro": "formați un culoar pentru vehiculele de intervenție",
+    "ru": "освободите коридор для экстренных служб",
+    "sk": "vytvorte uličku pre vozidlá záchranných zložiek",
+    "sr": "ослободите пролаз за возила хитних служби",
+    "tr": "acil durum araçları için yol açın",
+    "uk": "звільніть коридор для екстрених служб"
+   }
+  },
+  {
+   "key": "emergencyVehicles",
+   "de": [
+    "Rettungsfahrzeuge im Einsatz",
+    "Einsatzfahrzeuge vor Ort"
+   ],
+   "text": {
+    "bg": "на място има специални автомобили",
+    "cs": "zasahují záchranné složky",
+    "da": "redningskøretøjer på stedet",
+    "el": "οχήματα έκτακτης ανάγκης επί τόπου",
+    "en": "emergency vehicles on site",
+    "es": "vehículos de emergencia en el lugar",
+    "fr": "véhicules de secours sur place",
+    "hr": "vozila hitnih službi na mjestu događaja",
+    "hu": "mentőjárművek a helyszínen",
+    "it": "mezzi di soccorso sul posto",
+    "lt": "vietoje dirba specialiosios tarnybos",
+    "lv": "notikuma vietā strādā operatīvie dienesti",
+    "nl": "hulpdiensten ter plaatse",
+    "pl": "służby ratunkowe na miejscu",
+    "pt": "veículos de emergência no local",
+    "ro": "vehicule de intervenție la fața locului",
+    "ru": "на месте работают экстренные службы",
+    "sk": "zasahujú záchranné zložky",
+    "sr": "возила хитних служби на месту догађаја",
+    "tr": "acil durum araçları olay yerinde",
+    "uk": "на місці працюють екстрені служби"
+   }
+  },
+  {
+   "key": "noOvertaking",
+   "de": [
+    "nicht überholen"
+   ],
+   "text": {
+    "bg": "не изпреварвайте",
+    "cs": "nepředjíždějte",
+    "da": "overhal ikke",
+    "el": "μην προσπερνάτε",
+    "en": "do not overtake",
+    "es": "no adelante",
+    "fr": "ne dépassez pas",
+    "hr": "ne pretječite",
+    "hu": "ne előzzön",
+    "it": "non sorpassare",
+    "lt": "nelenkite",
+    "lv": "neapdziniet",
+    "nl": "niet inhalen",
+    "pl": "nie wyprzedzaj",
+    "pt": "não ultrapasse",
+    "ro": "nu depășiți",
+    "ru": "не обгоняйте",
+    "sk": "nepredbiehajte",
+    "sr": "не претичите",
+    "tr": "sollama yapmayın",
+    "uk": "не обганяйте"
+   }
+  },
+  {
+   "key": "slowInPlaces",
+   "de": [
+    "streckenweise stockender Verkehr"
+   ],
+   "text": {
+    "bg": "на места бавно движение",
+    "cs": "místy pomalu jedoucí vozidla",
+    "da": "stedvis langsom trafik",
+    "el": "κατά τόπους αργή κυκλοφορία",
+    "en": "slow-moving traffic in places",
+    "es": "circulación lenta por tramos",
+    "fr": "circulation ralentie par endroits",
+    "hr": "mjestimice usporen promet",
+    "hu": "helyenként lassú forgalom",
+    "it": "traffico rallentato a tratti",
+    "lt": "vietomis lėtas eismas",
+    "lv": "vietām lēna satiksme",
+    "nl": "plaatselijk langzaam rijdend verkeer",
+    "pl": "miejscami ruch spowolniony",
+    "pt": "trânsito lento em alguns troços",
+    "ro": "circulație lentă pe alocuri",
+    "ru": "местами медленное движение",
+    "sk": "miestami pomalá premávka",
+    "sr": "местимично успорен саобраћај",
+    "tr": "yer yer yavaş ilerleyen trafik",
+    "uk": "місцями повільний рух"
+   }
+  },
+  {
+   "key": "slowAtWorks",
+   "de": [
+    "{v:MEASURE} stockender Verkehr im Baustellenbereich"
+   ],
+   "all": "@slowLength (@roadworks)"
+  },
+  {
+   "key": "changeAtWorks",
+   "de": [
+    "geänderte Verkehrsführung im Baustellenbereich"
+   ],
+   "all": "@trafficChange (@roadworks)"
+  },
+  {
+   "key": "speedLimitOf",
+   "de": [
+    "Höchstgeschwindigkeit von {v:MEASURE}"
+   ],
+   "all": "@speedLimit"
+  },
+  {
+   "key": "roadCleared",
+   "de": [
+    "Straße geräumt",
+    "Fahrbahn geräumt"
+   ],
+   "text": {
+    "bg": "пътят е разчистен",
+    "cs": "silnice uvolněna",
+    "da": "vejen er ryddet",
+    "en": "road cleared",
+    "es": "calzada despejada",
+    "fr": "chaussée dégagée",
+    "hr": "cesta je raščišćena",
+    "it": "strada sgomberata",
+    "lv": "ceļš atbrīvots",
+    "nl": "weg vrijgemaakt",
+    "pt": "estrada desimpedida",
+    "ro": "drumul a fost eliberat",
+    "ru": "дорога освобождена",
+    "sk": "cesta uvoľnená",
+    "sr": "пут је рашчишћен",
+    "tr": "yol temizlendi",
+    "uk": "дорогу звільнено"
+   }
+  },
+  {
+   "key": "dirtyRoad",
+   "de": [
+    "verschmutzte Fahrbahn",
+    "Fahrbahn verschmutzt"
+   ],
+   "text": {
+    "bg": "замърсено платно",
+    "cs": "znečištěná vozovka",
+    "da": "snavset kørebane",
+    "el": "λερωμένο οδόστρωμα",
+    "en": "dirt on the road",
+    "es": "calzada sucia",
+    "fr": "chaussée souillée",
+    "hr": "onečišćen kolnik",
+    "hu": "szennyezett úttest",
+    "it": "carreggiata sporca",
+    "lt": "užteršta važiuojamoji dalis",
+    "lv": "netīra brauktuve",
+    "nl": "vervuilde rijbaan",
+    "pl": "zanieczyszczona jezdnia",
+    "pt": "faixa de rodagem suja",
+    "ro": "carosabil murdar",
+    "ru": "загрязнённая проезжая часть",
+    "sk": "znečistená vozovka",
+    "sr": "запрљан коловоз",
+    "tr": "kirli yol",
+    "uk": "забруднена проїжджа частина"
+   }
+  },
+  {
+   "key": "seriousAccident",
+   "de": [
+    "schwerer Unfall"
+   ],
+   "text": {
+    "bg": "тежко пътнотранспортно произшествие",
+    "cs": "vážná nehoda",
+    "da": "alvorlig ulykke",
+    "el": "σοβαρό τροχαίο ατύχημα",
+    "en": "serious accident",
+    "es": "accidente grave",
+    "fr": "accident grave",
+    "hr": "teška prometna nesreća",
+    "hu": "súlyos baleset",
+    "it": "incidente grave",
+    "lt": "sunkus eismo įvykis",
+    "lv": "smags satiksmes negadījums",
+    "nl": "ernstig ongeval",
+    "pl": "poważny wypadek",
+    "pt": "acidente grave",
+    "ro": "accident grav",
+    "ru": "тяжёлое ДТП",
+    "sk": "vážna nehoda",
+    "sr": "тешка саобраћајна незгода",
+    "tr": "ağır kaza",
+    "uk": "тяжка ДТП"
+   }
+  },
+  {
+   "key": "christmasMarket",
+   "de": [
+    "Weihnachtsmarkt"
+   ],
+   "text": {
+    "bg": "коледен базар",
+    "cs": "vánoční trh",
+    "da": "julemarked",
+    "el": "χριστουγεννιάτικη αγορά",
+    "en": "Christmas market",
+    "es": "mercado navideño",
+    "fr": "marché de Noël",
+    "hr": "božićni sajam",
+    "hu": "karácsonyi vásár",
+    "it": "mercatino di Natale",
+    "lt": "kalėdinė mugė",
+    "lv": "Ziemassvētku tirdziņš",
+    "nl": "kerstmarkt",
+    "pl": "jarmark bożonarodzeniowy",
+    "pt": "mercado de Natal",
+    "ro": "târg de Crăciun",
+    "ru": "рождественская ярмарка",
+    "sk": "vianočný trh",
+    "sr": "божићни вашар",
+    "tr": "Noel pazarı",
+    "uk": "різдвяний ярмарок"
+   }
+  },
+  {
+   "key": "avoidingTraffic",
+   "de": [
+    "Gesperrt für Ausweichverkehr bei Stau auf der Autobahn"
+   ],
+   "text": {
+    "bg": "затворено за движение, заобикалящо задръстване на магистралата",
+    "cs": "uzavřeno pro vozidla objíždějící kolonu na dálnici",
+    "da": "spærret for trafik, der kører uden om kø på motorvejen",
+    "el": "κλειστό για οχήματα που παρακάμπτουν μποτιλιάρισμα στον αυτοκινητόδρομο",
+    "en": "closed to traffic avoiding a jam on the motorway",
+    "es": "cerrado al tráfico que evita un atasco en la autopista",
+    "fr": "fermé au trafic de contournement en cas de bouchon sur l’autoroute",
+    "hr": "zatvoreno za promet koji zaobilazi zastoj na autocesti",
+    "hu": "az autópályán kialakult torlódást kerülő forgalom elől lezárva",
+    "it": "chiuso al traffico che evita una coda in autostrada",
+    "lt": "uždaryta spūstį automagistralėje apvažiuojančiam eismui",
+    "lv": "slēgts satiksmei, kas apbrauc sastrēgumu uz automaģistrāles",
+    "nl": "afgesloten voor sluipverkeer bij file op de autosnelweg",
+    "pl": "zamknięte dla ruchu omijającego korek na autostradzie",
+    "pt": "fechado ao trânsito que evita um congestionamento na autoestrada",
+    "ro": "închis traficului care ocolește un ambuteiaj de pe autostradă",
+    "ru": "закрыто для объезда пробки на автомагистрали",
+    "sk": "uzavreté pre vozidlá obchádzajúce kolónu na diaľnici",
+    "sr": "затворено за саобраћај који заобилази застој на ауто-путу",
+    "tr": "otoyoldaki sıkışıklıktan kaçan trafiğe kapalı",
+    "uk": "закрито для об’їзду затору на автомагістралі"
+   }
+  },
+  {
+   "key": "weekendsHolidays",
+   "de": [
+    "Gültig an Freitagen, Samstagen, Sonntagen und Feiertagen"
+   ],
+   "text": {
+    "bg": "важи в петък, събота, неделя и в празнични дни",
+    "cs": "platí v pátek, sobotu, neděli a o svátcích",
+    "da": "gælder fredage, lørdage, søndage og helligdage",
+    "el": "ισχύει Παρασκευή, Σάββατο, Κυριακή και αργίες",
+    "en": "applies on Fridays, Saturdays, Sundays and public holidays",
+    "es": "válido los viernes, sábados, domingos y festivos",
+    "fr": "valable les vendredis, samedis, dimanches et jours fériés",
+    "hr": "vrijedi petkom, subotom, nedjeljom i blagdanima",
+    "hu": "péntekenként, szombatonként, vasárnaponként és ünnepnapokon érvényes",
+    "it": "valido il venerdì, il sabato, la domenica e i festivi",
+    "lt": "galioja penktadieniais, šeštadieniais, sekmadieniais ir švenčių dienomis",
+    "lv": "spēkā piektdienās, sestdienās, svētdienās un svētku dienās",
+    "nl": "geldt op vrijdag, zaterdag, zondag en feestdagen",
+    "pl": "obowiązuje w piątki, soboty, niedziele i święta",
+    "pt": "válido às sextas-feiras, sábados, domingos e feriados",
+    "ro": "valabil vinerea, sâmbăta, duminica și în zilele de sărbătoare",
+    "ru": "действует по пятницам, субботам, воскресеньям и праздничным дням",
+    "sk": "platí v piatok, sobotu, nedeľu a počas sviatkov",
+    "sr": "важи петком, суботом, недељом и празницима",
+    "tr": "cuma, cumartesi, pazar ve resmî tatil günlerinde geçerlidir",
+    "uk": "діє у п’ятницю, суботу, неділю та святкові дні"
+   }
+  },
+  {
+   "key": "restrictions",
+   "de": [
+    "Beschränkungen"
+   ],
+   "text": {
+    "bg": "ограничения",
+    "cs": "omezení",
+    "da": "begrænsninger",
+    "el": "περιορισμοί",
+    "en": "restrictions",
+    "es": "restricciones",
+    "fr": "restrictions",
+    "hr": "ograničenja",
+    "hu": "korlátozások",
+    "it": "limitazioni",
+    "lt": "apribojimai",
+    "lv": "ierobežojumi",
+    "nl": "beperkingen",
+    "pl": "ograniczenia",
+    "pt": "restrições",
+    "ro": "restricții",
+    "ru": "ограничения",
+    "sk": "obmedzenia",
+    "sr": "ограничења",
+    "tr": "kısıtlamalar",
+    "uk": "обмеження"
+   }
+  },
+  {
+   "key": "worksPhase",
+   "de": [
+    "Bauphase"
+   ],
+   "text": {
+    "bg": "етап на строежа",
+    "cs": "fáze výstavby",
+    "da": "byggefase",
+    "el": "φάση εργασιών",
+    "en": "construction phase",
+    "es": "fase de obras",
+    "fr": "phase de travaux",
+    "hr": "faza radova",
+    "hu": "építési szakasz",
+    "it": "fase dei lavori",
+    "lt": "statybos etapas",
+    "lv": "būvdarbu posms",
+    "nl": "bouwfase",
+    "pl": "etap budowy",
+    "pt": "fase das obras",
+    "ro": "etapă a lucrărilor",
+    "ru": "этап строительства",
+    "sk": "fáza výstavby",
+    "sr": "фаза радова",
+    "tr": "yapım aşaması",
+    "uk": "етап будівництва"
+   }
+  },
+  {
+   "key": "other",
+   "de": [
+    "Sonstiges"
+   ],
+   "text": {
+    "bg": "други",
+    "cs": "ostatní",
+    "da": "andet",
+    "el": "λοιπά",
+    "en": "other",
+    "es": "otros",
+    "fr": "divers",
+    "hr": "ostalo",
+    "hu": "egyéb",
+    "it": "altro",
+    "lt": "kita",
+    "lv": "cits",
+    "nl": "overige",
+    "pl": "inne",
+    "pt": "outros",
+    "ro": "altele",
+    "ru": "прочее",
+    "sk": "iné",
+    "sr": "остало",
+    "tr": "diğer",
+    "uk": "інше"
+   }
+  },
+  {
+   "key": "newBridge",
+   "de": [
+    "Brückenneubau"
+   ],
+   "text": {
+    "bg": "строеж на нов мост",
+    "cs": "výstavba nového mostu",
+    "da": "bygning af ny bro",
+    "el": "κατασκευή νέας γέφυρας",
+    "en": "new bridge construction",
+    "es": "construcción de un puente nuevo",
+    "fr": "construction d’un nouveau pont",
+    "hr": "gradnja novog mosta",
+    "hu": "új híd építése",
+    "it": "costruzione di un nuovo ponte",
+    "lt": "naujo tilto statyba",
+    "lv": "jauna tilta būvniecība",
+    "nl": "bouw van een nieuwe brug",
+    "pl": "budowa nowego mostu",
+    "pt": "construção de uma nova ponte",
+    "ro": "construcția unui pod nou",
+    "ru": "строительство нового моста",
+    "sk": "výstavba nového mosta",
+    "sr": "изградња новог моста",
+    "tr": "yeni köprü yapımı",
+    "uk": "будівництво нового мосту"
+   }
+  },
+  {
+   "key": "bridgeRepairs",
+   "de": [
+    "Brückeninstandsetzung"
+   ],
+   "text": {
+    "bg": "ремонт на мост",
+    "cs": "oprava mostu",
+    "da": "broreparation",
+    "el": "επισκευή γέφυρας",
+    "en": "bridge repairs",
+    "es": "reparación de un puente",
+    "fr": "réfection d’un pont",
+    "hr": "popravak mosta",
+    "hu": "hídjavítás",
+    "it": "riparazione di un ponte",
+    "lt": "tilto remontas",
+    "lv": "tilta remonts",
+    "nl": "brugherstel",
+    "pl": "remont mostu",
+    "pt": "reparação de uma ponte",
+    "ro": "reparația unui pod",
+    "ru": "ремонт моста",
+    "sk": "oprava mosta",
+    "sr": "поправка моста",
+    "tr": "köprü onarımı",
+    "uk": "ремонт мосту"
+   }
+  },
+  {
+   "key": "detourSigned",
+   "de": [
+    "Eine Umleitung ist ausgeschildert",
+    "Die Umleitung ist ausgeschildert"
+   ],
+   "text": {
+    "bg": "обходният маршрут е обозначен",
+    "cs": "objížďka je vyznačena",
+    "da": "omkørsel er skiltet",
+    "el": "υπάρχει σήμανση παράκαμψης",
+    "en": "a diversion is signposted",
+    "es": "hay un desvío señalizado",
+    "fr": "une déviation est mise en place et fléchée",
+    "hr": "obilazak je označen",
+    "hu": "a terelőút ki van táblázva",
+    "it": "è segnalata una deviazione",
+    "lt": "apylanka pažymėta kelio ženklais",
+    "lv": "apbraucamais ceļš ir norādīts",
+    "nl": "er is een omleiding aangegeven",
+    "pl": "objazd jest oznakowany",
+    "pt": "há um desvio sinalizado",
+    "ro": "ruta ocolitoare este semnalizată",
+    "ru": "объезд обозначен указателями",
+    "sk": "obchádzka je vyznačená",
+    "sr": "обилазак је означен",
+    "tr": "alternatif güzergâh levhalarla gösterilmiştir",
+    "uk": "об’їзд позначено вказівниками"
+   }
+  },
+  {
+   "key": "surfaceRenewal",
+   "de": [
+    "Erneuerung der Fahrbahn",
+    "Erneuerung an der Fahrbahn"
+   ],
+   "text": {
+    "bg": "подновяване на пътното платно",
+    "cs": "obnova vozovky",
+    "da": "fornyelse af kørebanen",
+    "el": "ανακατασκευή οδοστρώματος",
+    "en": "road resurfacing",
+    "es": "renovación de la calzada",
+    "fr": "réfection de la chaussée",
+    "hr": "obnova kolnika",
+    "hu": "az útburkolat felújítása",
+    "it": "rifacimento della carreggiata",
+    "lt": "kelio dangos atnaujinimas",
+    "lv": "brauktuves atjaunošana",
+    "nl": "vernieuwing van het wegdek",
+    "pl": "odnowa nawierzchni jezdni",
+    "pt": "renovação do pavimento",
+    "ro": "refacerea carosabilului",
+    "ru": "обновление дорожного покрытия",
+    "sk": "obnova vozovky",
+    "sr": "обнова коловоза",
+    "tr": "yol kaplamasının yenilenmesi",
+    "uk": "оновлення дорожнього покриття"
+   }
+  },
+  {
+   "key": "routineMaintenance",
+   "de": [
+    "Unterhaltungsarbeiten"
+   ],
+   "text": {
+    "bg": "текуща поддръжка",
+    "cs": "běžná údržba",
+    "da": "løbende vedligeholdelse",
+    "el": "εργασίες τακτικής συντήρησης",
+    "en": "routine maintenance",
+    "es": "trabajos de conservación",
+    "fr": "travaux d’entretien courant",
+    "hr": "redovito održavanje",
+    "hu": "fenntartási munkák",
+    "it": "manutenzione ordinaria",
+    "lt": "einamosios priežiūros darbai",
+    "lv": "ikdienas uzturēšanas darbi",
+    "nl": "regulier onderhoud",
+    "pl": "prace utrzymaniowe",
+    "pt": "trabalhos de conservação",
+    "ro": "lucrări de întreținere curentă",
+    "ru": "текущее содержание дороги",
+    "sk": "bežná údržba",
+    "sr": "редовно одржавање",
+    "tr": "rutin bakım çalışmaları",
+    "uk": "поточне утримання дороги"
+   }
+  },
+  {
+   "key": "civilWorks",
+   "de": [
+    "Tiefbauarbeiten"
+   ],
+   "text": {
+    "bg": "земно-строителни работи",
+    "cs": "zemní práce",
+    "da": "jord- og anlægsarbejde",
+    "el": "χωματουργικές εργασίες",
+    "en": "groundworks",
+    "es": "obras de ingeniería civil",
+    "fr": "travaux de génie civil",
+    "hr": "zemljani radovi",
+    "hu": "mélyépítési munkák",
+    "it": "lavori di ingegneria civile",
+    "lt": "žemės darbai",
+    "lv": "zemes darbi",
+    "nl": "grond- en leidingwerk",
+    "pl": "roboty ziemne",
+    "pt": "obras de engenharia civil",
+    "ro": "lucrări de infrastructură subterană",
+    "ru": "земляные и подземные работы",
+    "sk": "zemné práce",
+    "sr": "земљани радови",
+    "tr": "altyapı çalışmaları",
+    "uk": "земляні та підземні роботи"
+   }
+  },
+  {
+   "key": "siteSetup",
+   "de": [
+    "Baustelleneinrichtung"
+   ],
+   "text": {
+    "bg": "подготовка на строителната площадка",
+    "cs": "zřizování staveniště",
+    "da": "indretning af byggeplads",
+    "el": "εγκατάσταση εργοταξίου",
+    "en": "setting up the construction site",
+    "es": "instalación de la obra",
+    "fr": "installation du chantier",
+    "hr": "uređenje gradilišta",
+    "hu": "az építési terület berendezése",
+    "it": "allestimento del cantiere",
+    "lt": "statybvietės įrengimas",
+    "lv": "būvlaukuma iekārtošana",
+    "nl": "inrichting van de bouwplaats",
+    "pl": "organizacja placu budowy",
+    "pt": "montagem do estaleiro",
+    "ro": "organizare de șantier",
+    "ru": "обустройство стройплощадки",
+    "sk": "zriaďovanie staveniska",
+    "sr": "уређење градилишта",
+    "tr": "şantiye kurulumu",
+    "uk": "облаштування будмайданчика"
+   }
+  },
+  {
+   "key": "barrierWorks",
+   "de": [
+    "Arbeiten an Schutzeinrichtungen"
+   ],
+   "text": {
+    "bg": "работи по предпазните огради",
+    "cs": "práce na svodidlech",
+    "da": "arbejde på autoværn",
+    "el": "εργασίες στα στηθαία ασφαλείας",
+    "en": "work on safety barriers",
+    "es": "trabajos en las barreras de seguridad",
+    "fr": "travaux sur les glissières de sécurité",
+    "hr": "radovi na zaštitnim ogradama",
+    "hu": "munkák a szalagkorlátokon",
+    "it": "lavori alle barriere di sicurezza",
+    "lt": "apsauginių atitvarų darbai",
+    "lv": "darbi pie drošības barjerām",
+    "nl": "werkzaamheden aan de vangrail",
+    "pl": "prace przy barierach ochronnych",
+    "pt": "trabalhos nas barreiras de segurança",
+    "ro": "lucrări la parapete",
+    "ru": "работы на дорожных ограждениях",
+    "sk": "práce na zvodidlách",
+    "sr": "радови на заштитним оградама",
+    "tr": "güvenlik bariyeri çalışmaları",
+    "uk": "роботи на дорожніх огородженнях"
+   }
+  },
+  {
+   "key": "roadUpgrade",
+   "de": [
+    "Straßenausbau"
+   ],
+   "text": {
+    "bg": "разширяване и модернизация на пътя",
+    "cs": "modernizace silnice",
+    "da": "udbygning af vejen",
+    "el": "αναβάθμιση του δρόμου",
+    "en": "road upgrading",
+    "es": "mejora de la carretera",
+    "fr": "aménagement de la route",
+    "hr": "nadogradnja ceste",
+    "hu": "útkorszerűsítés",
+    "it": "ammodernamento della strada",
+    "lt": "kelio plėtra",
+    "lv": "ceļa pārbūve un paplašināšana",
+    "nl": "uitbreiding van de weg",
+    "pl": "rozbudowa drogi",
+    "pt": "beneficiação da estrada",
+    "ro": "modernizarea drumului",
+    "ru": "расширение и модернизация дороги",
+    "sk": "modernizácia cesty",
+    "sr": "проширење и модернизација пута",
+    "tr": "yol iyileştirme çalışması",
+    "uk": "розширення та модернізація дороги"
+   }
+  },
+  {
+   "key": "roadRebuild",
+   "de": [
+    "Straßenumbau"
+   ],
+   "text": {
+    "bg": "преустройство на пътя",
+    "cs": "přestavba silnice",
+    "da": "ombygning af vejen",
+    "el": "ανακατασκευή του δρόμου",
+    "en": "road reconstruction",
+    "es": "remodelación de la carretera",
+    "fr": "réaménagement de la route",
+    "hr": "rekonstrukcija ceste",
+    "hu": "útátépítés",
+    "it": "ricostruzione della strada",
+    "lt": "kelio rekonstrukcija",
+    "lv": "ceļa pārbūve",
+    "nl": "reconstructie van de weg",
+    "pl": "przebudowa drogi",
+    "pt": "remodelação da estrada",
+    "ro": "reconstrucția drumului",
+    "ru": "реконструкция дороги",
+    "sk": "prestavba cesty",
+    "sr": "реконструкција пута",
+    "tr": "yolun yeniden düzenlenmesi",
+    "uk": "реконструкція дороги"
+   }
+  },
+  {
+   "key": "newRoad",
+   "de": [
+    "Straßenneubau"
+   ],
+   "text": {
+    "bg": "строеж на нов път",
+    "cs": "výstavba nové silnice",
+    "da": "bygning af ny vej",
+    "el": "κατασκευή νέου δρόμου",
+    "en": "new road construction",
+    "es": "construcción de una carretera nueva",
+    "fr": "construction d’une nouvelle route",
+    "hr": "gradnja nove ceste",
+    "hu": "új út építése",
+    "it": "costruzione di una nuova strada",
+    "lt": "naujo kelio tiesimas",
+    "lv": "jauna ceļa būvniecība",
+    "nl": "aanleg van een nieuwe weg",
+    "pl": "budowa nowej drogi",
+    "pt": "construção de uma nova estrada",
+    "ro": "construcția unui drum nou",
+    "ru": "строительство новой дороги",
+    "sk": "výstavba novej cesty",
+    "sr": "изградња новог пута",
+    "tr": "yeni yol yapımı",
+    "uk": "будівництво нової дороги"
+   }
+  },
+  {
+   "key": "waterSewer",
+   "de": [
+    "Wasserleitungs- und Kanalisationsarbeiten"
+   ],
+   "text": {
+    "bg": "работи по водопровода и канализацията",
+    "cs": "práce na vodovodu a kanalizaci",
+    "da": "vand- og kloakarbejde",
+    "el": "εργασίες ύδρευσης και αποχέτευσης",
+    "en": "water main and sewer works",
+    "es": "obras de agua y alcantarillado",
+    "fr": "travaux sur les réseaux d’eau et d’égouts",
+    "hr": "radovi na vodovodu i kanalizaciji",
+    "hu": "víz- és csatornavezetéki munkák",
+    "it": "lavori alla rete idrica e fognaria",
+    "lt": "vandentiekio ir nuotekų tinklų darbai",
+    "lv": "ūdensvada un kanalizācijas darbi",
+    "nl": "werkzaamheden aan waterleiding en riolering",
+    "pl": "prace wodociągowe i kanalizacyjne",
+    "pt": "obras na rede de água e esgotos",
+    "ro": "lucrări la rețeaua de apă și canalizare",
+    "ru": "работы на водопроводе и канализации",
+    "sk": "práce na vodovode a kanalizácii",
+    "sr": "радови на водоводу и канализацији",
+    "tr": "su ve kanalizasyon çalışmaları",
+    "uk": "роботи на водопроводі та каналізації"
+   }
+  },
+  {
+   "key": "moreWorksFollow",
+   "de": [
+    "Im Anschluss folgen weitere Arbeiten"
+   ],
+   "text": {
+    "bg": "след това следват още работи",
+    "cs": "poté budou následovat další práce",
+    "da": "derefter følger yderligere arbejde",
+    "el": "στη συνέχεια ακολουθούν περαιτέρω εργασίες",
+    "en": "further work follows afterwards",
+    "es": "después seguirán más trabajos",
+    "fr": "d’autres travaux suivront",
+    "hr": "nakon toga slijede daljnji radovi",
+    "hu": "ezt követően további munkák következnek",
+    "it": "seguiranno altri lavori",
+    "lt": "vėliau bus atliekami kiti darbai",
+    "lv": "pēc tam sekos citi darbi",
+    "nl": "daarna volgen verdere werkzaamheden",
+    "pl": "następnie odbędą się dalsze prace",
+    "pt": "seguir-se-ão outros trabalhos",
+    "ro": "urmează alte lucrări",
+    "ru": "затем последуют другие работы",
+    "sk": "potom budú nasledovať ďalšie práce",
+    "sr": "након тога следе даљи радови",
+    "tr": "ardından başka çalışmalar yapılacaktır",
+    "uk": "далі відбудуться інші роботи"
+   }
+  },
+  {
+   "key": "morePhases",
+   "de": [
+    "Es folgen ggf. weitere Bauphasen",
+    "Es wird ggf. weitere Bauphasen geben"
+   ],
+   "text": {
+    "bg": "възможни са и други етапи на строежа",
+    "cs": "mohou následovat další fáze výstavby",
+    "da": "der kan komme flere byggefaser",
+    "el": "ενδέχεται να ακολουθήσουν και άλλες φάσεις εργασιών",
+    "en": "further construction phases may follow",
+    "es": "podrían seguir más fases de obras",
+    "fr": "d’autres phases de travaux peuvent suivre",
+    "hr": "moguće su daljnje faze radova",
+    "hu": "további építési szakaszok követhetik",
+    "it": "potrebbero seguire altre fasi dei lavori",
+    "lt": "gali būti ir kitų statybos etapų",
+    "lv": "iespējami turpmāki būvdarbu posmi",
+    "nl": "mogelijk volgen nog andere bouwfasen",
+    "pl": "możliwe są kolejne etapy budowy",
+    "pt": "poderão seguir-se outras fases das obras",
+    "ro": "pot urma și alte etape ale lucrărilor",
+    "ru": "возможны следующие этапы строительства",
+    "sk": "môžu nasledovať ďalšie fázy výstavby",
+    "sr": "могуће су даље фазе радова",
+    "tr": "başka yapım aşamaları izleyebilir",
+    "uk": "можливі подальші етапи будівництва"
+   }
+  },
+  {
+   "key": "localSigns",
+   "de": [
+    "Bitte beachten Sie die örtliche Beschilderung und Verkehrsführung",
+    "Bitte beachten Sie die örtliche Verkehrsführung und Beschilderung"
+   ],
+   "text": {
+    "bg": "моля, спазвайте местните знаци и организацията на движението",
+    "cs": "dbejte prosím místního značení a vedení provozu",
+    "da": "følg venligst den lokale skiltning og trafikregulering",
+    "el": "παρακαλούμε ακολουθήστε την τοπική σήμανση και τις κυκλοφοριακές ρυθμίσεις",
+    "en": "please follow the local signs and traffic layout",
+    "es": "respete la señalización y la ordenación del tráfico locales",
+    "fr": "veuillez respecter la signalisation et les consignes de circulation sur place",
+    "hr": "pratite lokalnu signalizaciju i regulaciju prometa",
+    "hu": "kérjük, kövesse a helyi jelzéseket és forgalmi rendet",
+    "it": "si prega di seguire la segnaletica e la viabilità locali",
+    "lt": "laikykitės vietinių kelio ženklų ir eismo tvarkos",
+    "lv": "lūdzu, ievērojiet vietējās ceļa zīmes un satiksmes organizāciju",
+    "nl": "volg de plaatselijke borden en verkeersregeling",
+    "pl": "prosimy stosować się do miejscowego oznakowania i organizacji ruchu",
+    "pt": "respeite a sinalização e a circulação no local",
+    "ro": "vă rugăm să respectați semnalizarea și organizarea locală a traficului",
+    "ru": "соблюдайте местные знаки и схему движения",
+    "sk": "riaďte sa miestnym značením a vedením dopravy",
+    "sr": "пратите локалну сигнализацију и режим саобраћаја",
+    "tr": "lütfen yerel levhalara ve trafik düzenine uyun",
+    "uk": "дотримуйтеся місцевих знаків і схеми руху"
+   }
+  },
+  {
+   "key": "localSignsShort",
+   "de": [
+    "Bitte der örtlichen Beschilderung folgen"
+   ],
+   "text": {
+    "bg": "моля, следвайте местните знаци",
+    "cs": "řiďte se prosím místním značením",
+    "da": "følg venligst den lokale skiltning",
+    "el": "παρακαλούμε ακολουθήστε την τοπική σήμανση",
+    "en": "please follow the local signs",
+    "es": "siga la señalización local",
+    "fr": "veuillez suivre la signalisation sur place",
+    "hr": "pratite lokalnu signalizaciju",
+    "hu": "kérjük, kövesse a helyi jelzéseket",
+    "it": "si prega di seguire la segnaletica locale",
+    "lt": "laikykitės vietinių kelio ženklų",
+    "lv": "lūdzu, sekojiet vietējām ceļa zīmēm",
+    "nl": "volg de plaatselijke borden",
+    "pl": "prosimy stosować się do miejscowego oznakowania",
+    "pt": "siga a sinalização local",
+    "ro": "vă rugăm să urmați semnalizarea locală",
+    "ru": "следуйте местным знакам",
+    "sk": "riaďte sa miestnym značením",
+    "sr": "пратите локалну сигнализацију",
+    "tr": "lütfen yerel levhaları izleyin",
+    "uk": "дотримуйтеся місцевих знаків"
+   }
+  },
+  {
+   "key": "followSignedDetour",
+   "de": [
+    "Bitte folgen Sie der ausgeschilderten Umleitung"
+   ],
+   "text": {
+    "bg": "моля, следвайте обозначения обходен маршрут",
+    "cs": "jeďte prosím po vyznačené objížďce",
+    "da": "følg venligst den skiltede omkørsel",
+    "el": "παρακαλούμε ακολουθήστε τη σήμανση παράκαμψης",
+    "en": "please follow the signposted diversion",
+    "es": "siga el desvío señalizado",
+    "fr": "veuillez suivre la déviation fléchée",
+    "hr": "pratite označeni obilazak",
+    "hu": "kérjük, kövesse a kitáblázott terelőutat",
+    "it": "si prega di seguire la deviazione segnalata",
+    "lt": "važiuokite pažymėta apylanka",
+    "lv": "lūdzu, brauciet pa norādīto apbraucamo ceļu",
+    "nl": "volg de aangegeven omleiding",
+    "pl": "prosimy jechać oznakowanym objazdem",
+    "pt": "siga o desvio sinalizado",
+    "ro": "vă rugăm să urmați ruta ocolitoare semnalizată",
+    "ru": "следуйте обозначенному объезду",
+    "sk": "jazdite po vyznačenej obchádzke",
+    "sr": "пратите означени обилазак",
+    "tr": "lütfen levhalarla gösterilen alternatif güzergâhı izleyin",
+    "uk": "рухайтеся позначеним об’їздом"
+   }
+  },
+  {
+   "key": "cycleDetour",
+   "de": [
+    "Eine Umleitung für den Radverkehr ist ausgeschildert"
+   ],
+   "text": {
+    "bg": "обозначен е обходен маршрут за велосипедисти",
+    "cs": "je vyznačena objížďka pro cyklisty",
+    "da": "omkørsel for cyklister er skiltet",
+    "el": "υπάρχει σήμανση παράκαμψης για ποδήλατα",
+    "en": "a diversion for cyclists is signposted",
+    "es": "hay un desvío señalizado para ciclistas",
+    "fr": "une déviation cyclable est fléchée",
+    "hr": "označen je obilazak za bicikliste",
+    "hu": "a kerékpárosok számára terelőút van kitáblázva",
+    "it": "è segnalata una deviazione per le biciclette",
+    "lt": "dviratininkams pažymėta apylanka",
+    "lv": "riteņbraucējiem norādīts apbraucamais ceļš",
+    "nl": "er is een omleiding voor fietsers aangegeven",
+    "pl": "objazd dla rowerzystów jest oznakowany",
+    "pt": "há um desvio sinalizado para bicicletas",
+    "ro": "este semnalizată o rută ocolitoare pentru biciclete",
+    "ru": "обозначен объезд для велосипедистов",
+    "sk": "je vyznačená obchádzka pre cyklistov",
+    "sr": "означен је обилазак за бициклисте",
+    "tr": "bisikletliler için alternatif güzergâh levhalarla gösterilmiştir",
+    "uk": "позначено об’їзд для велосипедистів"
+   }
+  },
+  {
+   "key": "detourBothWays",
+   "de": [
+    "Die Umleitung ist auch in die Gegenrichtung befahrbar"
+   ],
+   "text": {
+    "bg": "обходният маршрут може да се ползва и в обратната посока",
+    "cs": "objížďka je sjízdná i v opačném směru",
+    "da": "omkørslen kan også køres i modsat retning",
+    "el": "η παράκαμψη μπορεί να χρησιμοποιηθεί και προς την αντίθετη κατεύθυνση",
+    "en": "the diversion can also be used in the opposite direction",
+    "es": "el desvío también se puede utilizar en sentido contrario",
+    "fr": "la déviation est aussi praticable en sens inverse",
+    "hr": "obilazak se može koristiti i u suprotnom smjeru",
+    "hu": "a terelőút az ellenkező irányban is használható",
+    "it": "la deviazione è percorribile anche in senso opposto",
+    "lt": "apylanka galima važiuoti ir priešinga kryptimi",
+    "lv": "pa apbraucamo ceļu var braukt arī pretējā virzienā",
+    "nl": "de omleiding is ook in de tegenrichting te berijden",
+    "pl": "objazd jest przejezdny także w przeciwnym kierunku",
+    "pt": "o desvio também pode ser usado no sentido contrário",
+    "ro": "ruta ocolitoare poate fi folosită și în sens opus",
+    "ru": "объездом можно пользоваться и в обратном направлении",
+    "sk": "obchádzka je zjazdná aj v opačnom smere",
+    "sr": "обилазак се може користити и у супротном смеру",
+    "tr": "alternatif güzergâh karşı yönde de kullanılabilir",
+    "uk": "об’їздом можна їхати й у зворотному напрямку"
+   }
+  },
+  {
+   "key": "seeCalendar",
+   "de": [
+    "Bitte informieren Sie sich auf unserem Baustellenkalender"
+   ],
+   "text": {
+    "bg": "моля, вижте нашия календар на строителните обекти",
+    "cs": "informujte se prosím v našem kalendáři staveb",
+    "da": "se venligst vores kalender over vejarbejder",
+    "el": "παρακαλούμε ενημερωθείτε από το ημερολόγιο έργων μας",
+    "en": "please check our roadworks calendar",
+    "es": "consulte nuestro calendario de obras",
+    "fr": "veuillez consulter notre calendrier des chantiers",
+    "hr": "pogledajte naš kalendar radova",
+    "hu": "kérjük, tájékozódjon útépítési naptárunkban",
+    "it": "si prega di consultare il nostro calendario dei cantieri",
+    "lt": "žiūrėkite mūsų kelio darbų kalendorių",
+    "lv": "lūdzu, skatiet mūsu ceļa darbu kalendāru",
+    "nl": "raadpleeg onze kalender van wegwerkzaamheden",
+    "pl": "prosimy sprawdzić nasz kalendarz robót",
+    "pt": "consulte o nosso calendário de obras",
+    "ro": "consultați calendarul nostru de lucrări",
+    "ru": "смотрите наш календарь дорожных работ",
+    "sk": "informujte sa v našom kalendári stavieb",
+    "sr": "погледајте наш календар радова",
+    "tr": "lütfen yol çalışmaları takvimimize bakın",
+    "uk": "дивіться наш календар дорожніх робіт"
+   }
+  },
+  {
+   "key": "layoutAdapts",
+   "de": [
+    "Die Verkehrsführung wird je nach Baufortschritt angepasst"
+   ],
+   "text": {
+    "bg": "организацията на движението се променя според напредъка на строежа",
+    "cs": "vedení provozu se upravuje podle postupu stavby",
+    "da": "trafikken omlægges efterhånden som arbejdet skrider frem",
+    "el": "οι κυκλοφοριακές ρυθμίσεις προσαρμόζονται στην πρόοδο των εργασιών",
+    "en": "the traffic layout is adapted as the work progresses",
+    "es": "la circulación se adapta según avancen las obras",
+    "fr": "la circulation est adaptée selon l’avancement des travaux",
+    "hr": "regulacija prometa prilagođava se napretku radova",
+    "hu": "a forgalmi rend az építés előrehaladtával változik",
+    "it": "la viabilità viene adeguata all’avanzamento dei lavori",
+    "lt": "eismo tvarka keičiama pagal darbų eigą",
+    "lv": "satiksmes organizāciju pielāgo darbu gaitai",
+    "nl": "de verkeersregeling wordt aangepast aan de voortgang van het werk",
+    "pl": "organizacja ruchu jest dostosowywana do postępu prac",
+    "pt": "a circulação é adaptada ao avanço das obras",
+    "ro": "circulația se adaptează în funcție de stadiul lucrărilor",
+    "ru": "схема движения меняется по ходу работ",
+    "sk": "vedenie dopravy sa upravuje podľa postupu stavby",
+    "sr": "режим саобраћаја се прилагођава напретку радова",
+    "tr": "trafik düzeni çalışmaların ilerlemesine göre değiştirilir",
+    "uk": "схема руху змінюється відповідно до ходу робіт"
+   }
+  },
+  {
+   "key": "siteLights",
+   "de": [
+    "Die Regelung erfolgt über eine Baustellenampel"
+   ],
+   "text": {
+    "bg": "движението се регулира с временен светофар",
+    "cs": "provoz řídí dočasný semafor",
+    "da": "trafikken reguleres med midlertidigt lyssignal",
+    "el": "η κυκλοφορία ρυθμίζεται με προσωρινό φανάρι",
+    "en": "traffic is controlled by temporary traffic lights",
+    "es": "el tráfico se regula con un semáforo provisional",
+    "fr": "la circulation est réglée par un feu de chantier",
+    "hr": "promet se regulira privremenim semaforom",
+    "hu": "a forgalmat ideiglenes jelzőlámpa irányítja",
+    "it": "il traffico è regolato da un semaforo di cantiere",
+    "lt": "eismas reguliuojamas laikinu šviesoforu",
+    "lv": "satiksmi regulē pagaidu luksofors",
+    "nl": "het verkeer wordt geregeld met een tijdelijk verkeerslicht",
+    "pl": "ruchem steruje tymczasowa sygnalizacja świetlna",
+    "pt": "o trânsito é regulado por um semáforo temporário",
+    "ro": "traficul este dirijat de un semafor temporar",
+    "ru": "движение регулируется временным светофором",
+    "sk": "dopravu riadi dočasný semafor",
+    "sr": "саобраћај регулише привремени семафор",
+    "tr": "trafik geçici ışıklarla düzenlenir",
+    "uk": "рух регулюється тимчасовим світлофором"
+   }
+  },
+  {
+   "key": "roadBase",
+   "de": [
+    "Erneuerung an der Tragschicht / Oberbau"
+   ],
+   "text": {
+    "bg": "подновяване на основните пластове на настилката",
+    "cs": "obnova podkladních vrstev vozovky",
+    "da": "fornyelse af bærelag",
+    "el": "ανακατασκευή των στρώσεων βάσης του οδοστρώματος",
+    "en": "renewal of the road base",
+    "es": "renovación de las capas de base del firme",
+    "fr": "réfection des couches de base de la chaussée",
+    "hr": "obnova nosivih slojeva kolnika",
+    "hu": "az útalap felújítása",
+    "it": "rifacimento degli strati di base della pavimentazione",
+    "lt": "kelio pagrindo atnaujinimas",
+    "lv": "ceļa pamatkārtas atjaunošana",
+    "nl": "vernieuwing van de funderingslaag",
+    "pl": "odnowa podbudowy drogi",
+    "pt": "renovação das camadas de base do pavimento",
+    "ro": "refacerea straturilor de bază ale drumului",
+    "ru": "обновление основания дороги",
+    "sk": "obnova podkladových vrstiev vozovky",
+    "sr": "обнова носећих слојева пута",
+    "tr": "yol temel tabakasının yenilenmesi",
+    "uk": "оновлення основи дороги"
+   }
+  },
+  {
+   "key": "oneWay",
+   "de": [
+    "Einbahnstraßenregelung"
+   ],
+   "text": {
+    "bg": "еднопосочно движение",
+    "cs": "jednosměrný provoz",
+    "da": "ensrettet trafik",
+    "el": "μονοδρόμηση",
+    "en": "one-way system",
+    "es": "circulación en sentido único",
+    "fr": "circulation à sens unique",
+    "hr": "jednosmjerni promet",
+    "hu": "egyirányú forgalmi rend",
+    "it": "senso unico",
+    "lt": "vienpusis eismas",
+    "lv": "vienvirziena satiksme",
+    "nl": "eenrichtingsverkeer",
+    "pl": "ruch jednokierunkowy",
+    "pt": "sentido único",
+    "ro": "sens unic",
+    "ru": "одностороннее движение",
+    "sk": "jednosmerná premávka",
+    "sr": "једносмерни саобраћај",
+    "tr": "tek yön uygulaması",
+    "uk": "односторонній рух"
+   }
+  },
+  {
+   "key": "treeFelling",
+   "de": [
+    "Baumfällarbeiten"
+   ],
+   "text": {
+    "bg": "изсичане на дървета",
+    "cs": "kácení stromů",
+    "da": "træfældning",
+    "el": "υλοτόμηση δέντρων",
+    "en": "tree felling",
+    "es": "tala de árboles",
+    "fr": "abattage d’arbres",
+    "hr": "sječa stabala",
+    "hu": "fakivágás",
+    "it": "abbattimento di alberi",
+    "lt": "medžių kirtimas",
+    "lv": "koku ciršana",
+    "nl": "kap van bomen",
+    "pl": "wycinka drzew",
+    "pt": "abate de árvores",
+    "ro": "tăiere de copaci",
+    "ru": "валка деревьев",
+    "sk": "výrub stromov",
+    "sr": "сеча стабала",
+    "tr": "ağaç kesimi",
+    "uk": "валка дерев"
+   }
+  },
+  {
+   "key": "signWorks",
+   "de": [
+    "Beschilderungsarbeiten"
+   ],
+   "text": {
+    "bg": "поставяне на пътни знаци",
+    "cs": "práce na dopravním značení",
+    "da": "skiltearbejde",
+    "el": "εργασίες σήμανσης",
+    "en": "road sign work",
+    "es": "trabajos de señalización",
+    "fr": "travaux de signalisation",
+    "hr": "radovi na prometnoj signalizaciji",
+    "hu": "táblázási munkák",
+    "it": "lavori alla segnaletica",
+    "lt": "kelio ženklų įrengimo darbai",
+    "lv": "ceļa zīmju uzstādīšanas darbi",
+    "nl": "werkzaamheden aan de verkeersborden",
+    "pl": "prace przy oznakowaniu",
+    "pt": "trabalhos de sinalização",
+    "ro": "lucrări la semnalizarea rutieră",
+    "ru": "работы по установке дорожных знаков",
+    "sk": "práce na dopravnom značení",
+    "sr": "радови на саобраћајној сигнализацији",
+    "tr": "levha çalışmaları",
+    "uk": "роботи зі встановлення дорожніх знаків"
+   }
+  },
+  {
+   "key": "tunnelMaintenance",
+   "de": [
+    "Tunnelwartung",
+    "Tunnelwartungsarbeiten"
+   ],
+   "text": {
+    "bg": "поддръжка на тунел",
+    "cs": "údržba tunelu",
+    "da": "tunnelvedligeholdelse",
+    "el": "συντήρηση σήραγγας",
+    "en": "tunnel maintenance",
+    "es": "mantenimiento de un túnel",
+    "fr": "entretien d’un tunnel",
+    "hr": "održavanje tunela",
+    "hu": "alagút-karbantartás",
+    "it": "manutenzione di una galleria",
+    "lt": "tunelio priežiūra",
+    "lv": "tuneļa apkope",
+    "nl": "tunnelonderhoud",
+    "pl": "konserwacja tunelu",
+    "pt": "manutenção de um túnel",
+    "ro": "întreținerea unui tunel",
+    "ru": "обслуживание тоннеля",
+    "sk": "údržba tunela",
+    "sr": "одржавање тунела",
+    "tr": "tünel bakımı",
+    "uk": "обслуговування тунелю"
+   }
+  },
+  {
+   "key": "tunnelRepairs",
+   "de": [
+    "Tunnelinstandsetzung"
+   ],
+   "text": {
+    "bg": "ремонт на тунел",
+    "cs": "oprava tunelu",
+    "da": "tunnelreparation",
+    "el": "επισκευή σήραγγας",
+    "en": "tunnel repairs",
+    "es": "reparación de un túnel",
+    "fr": "réfection d’un tunnel",
+    "hr": "popravak tunela",
+    "hu": "alagútjavítás",
+    "it": "riparazione di una galleria",
+    "lt": "tunelio remontas",
+    "lv": "tuneļa remonts",
+    "nl": "tunnelherstel",
+    "pl": "remont tunelu",
+    "pt": "reparação de um túnel",
+    "ro": "reparația unui tunel",
+    "ru": "ремонт тоннеля",
+    "sk": "oprava tunela",
+    "sr": "поправка тунела",
+    "tr": "tünel onarımı",
+    "uk": "ремонт тунелю"
+   }
+  },
+  {
+   "key": "siteAccess",
+   "de": [
+    "Absicherung Baustellenzufahrt"
+   ],
+   "text": {
+    "bg": "обезопасяване на достъпа до строежа",
+    "cs": "zabezpečení vjezdu na stavbu",
+    "da": "sikring af indkørsel til byggeplads",
+    "el": "εξασφάλιση της πρόσβασης στο εργοτάξιο",
+    "en": "securing the site access",
+    "es": "protección del acceso a la obra",
+    "fr": "sécurisation de l’accès au chantier",
+    "hr": "osiguranje pristupa gradilištu",
+    "hu": "az építési terület bejáratának biztosítása",
+    "it": "messa in sicurezza dell’accesso al cantiere",
+    "lt": "įvažiavimo į statybvietę apsauga",
+    "lv": "drošības pasākumi pie būvlaukuma iebrauktuves",
+    "nl": "beveiliging van de bouwplaatstoegang",
+    "pl": "zabezpieczenie wjazdu na budowę",
+    "pt": "proteção do acesso ao estaleiro",
+    "ro": "asigurarea accesului pe șantier",
+    "ru": "обеспечение безопасности на въезде на стройплощадку",
+    "sk": "zabezpečenie vjazdu na stavbu",
+    "sr": "обезбеђење прилаза градилишту",
+    "tr": "şantiye girişinin güvenliğe alınması",
+    "uk": "забезпечення безпеки на в’їзді на будмайданчик"
+   }
+  },
+  {
+   "key": "groundworks",
+   "de": [
+    "Tiefbau-/Fundamentarbeiten neben der Fahrbahn"
+   ],
+   "text": {
+    "bg": "земно-строителни и фундаментни работи край пътното платно",
+    "cs": "zemní a základové práce vedle vozovky",
+    "da": "jord- og fundamentarbejde ved siden af kørebanen",
+    "el": "χωματουργικές εργασίες και θεμελιώσεις δίπλα στο οδόστρωμα",
+    "en": "groundworks and foundations beside the carriageway",
+    "es": "obras de ingeniería civil y cimentación junto a la calzada",
+    "fr": "travaux de génie civil et de fondation à côté de la chaussée",
+    "hr": "zemljani radovi i temelji uz kolnik",
+    "hu": "mélyépítési és alapozási munkák az úttest mellett",
+    "it": "lavori di ingegneria civile e di fondazione accanto alla carreggiata",
+    "lt": "žemės ir pamatų darbai šalia važiuojamosios dalies",
+    "lv": "zemes un pamatu darbi blakus brauktuvei",
+    "nl": "grond- en funderingswerk naast de rijbaan",
+    "pl": "roboty ziemne i fundamentowe obok jezdni",
+    "pt": "obras de engenharia civil e de fundações junto à faixa de rodagem",
+    "ro": "lucrări de infrastructură subterană și de fundații lângă carosabil",
+    "ru": "земляные и фундаментные работы рядом с проезжей частью",
+    "sk": "zemné a základové práce vedľa vozovky",
+    "sr": "земљани и темељни радови поред коловоза",
+    "tr": "yol kenarında altyapı ve temel çalışmaları",
+    "uk": "земляні та фундаментні роботи поруч із проїзною частиною"
+   }
+  },
+  {
+   "key": "pathWorks",
+   "de": [
+    "Arbeiten an Geh-/Radwegen"
+   ],
+   "text": {
+    "bg": "работи по тротоари и велоалеи",
+    "cs": "práce na chodnících a cyklostezkách",
+    "da": "arbejde på fortove og cykelstier",
+    "el": "εργασίες σε πεζοδρόμια και ποδηλατόδρομους",
+    "en": "work on footpaths and cycle paths",
+    "es": "trabajos en aceras y carriles bici",
+    "fr": "travaux sur les trottoirs et pistes cyclables",
+    "hr": "radovi na nogostupima i biciklističkim stazama",
+    "hu": "munkák járdákon és kerékpárutakon",
+    "it": "lavori su marciapiedi e piste ciclabili",
+    "lt": "darbai šaligatviuose ir dviračių takuose",
+    "lv": "darbi uz ietvēm un veloceliņiem",
+    "nl": "werkzaamheden aan voet- en fietspaden",
+    "pl": "prace na chodnikach i drogach rowerowych",
+    "pt": "trabalhos em passeios e ciclovias",
+    "ro": "lucrări la trotuare și piste pentru biciclete",
+    "ru": "работы на тротуарах и велодорожках",
+    "sk": "práce na chodníkoch a cyklochodníkoch",
+    "sr": "радови на тротоарима и бициклистичким стазама",
+    "tr": "yaya ve bisiklet yolu çalışmaları",
+    "uk": "роботи на тротуарах і велодоріжках"
+   }
+  },
+  {
+   "key": "residentsOnly",
+   "de": [
+    "Anlieger frei"
+   ],
+   "text": {
+    "bg": "разрешен достъп до имотите",
+    "cs": "vjezd povolen dopravní obsluze",
+    "da": "ærindekørsel tilladt",
+    "el": "επιτρέπεται η πρόσβαση στις παρόδιες ιδιοκτησίες",
+    "en": "local access permitted",
+    "es": "acceso local permitido",
+    "fr": "riverains autorisés",
+    "hr": "lokalni promet dopušten",
+    "hu": "célforgalomnak szabad",
+    "it": "accesso locale consentito",
+    "lv": "piebraukšana īpašumiem atļauta",
+    "nl": "bestemmingsverkeer toegestaan",
+    "pl": "dojazd do posesji dozwolony",
+    "pt": "acesso local permitido",
+    "ro": "accesul la proprietăți este permis",
+    "ru": "подъезд к домам и участкам разрешён",
+    "sk": "vjazd povolený dopravnej obsluhe",
+    "sr": "локални саобраћај дозвољен",
+    "uk": "під’їзд до будинків і ділянок дозволено"
+   }
+  },
+  {
+   "key": "layoutSetup",
+   "de": [
+    "Auf-/Abbau Verkehrsführung"
+   ],
+   "text": {
+    "bg": "изграждане или премахване на временната организация на движението",
+    "cs": "zřizování nebo rušení dočasného vedení provozu",
+    "da": "opsætning eller fjernelse af trafikregulering",
+    "el": "εγκατάσταση ή αφαίρεση κυκλοφοριακών ρυθμίσεων",
+    "en": "setting up or removing the traffic layout",
+    "es": "implantación o retirada de la ordenación provisional del tráfico",
+    "fr": "mise en place ou retrait du balisage",
+    "hr": "postavljanje ili uklanjanje privremene regulacije prometa",
+    "hu": "az ideiglenes forgalmi rend kialakítása vagy megszüntetése",
+    "it": "allestimento o rimozione della viabilità di cantiere",
+    "lt": "laikinos eismo tvarkos įvedimas arba panaikinimas",
+    "lv": "pagaidu satiksmes organizācijas ieviešana vai atcelšana",
+    "nl": "instellen of opheffen van de tijdelijke verkeersregeling",
+    "pl": "wprowadzanie lub usuwanie tymczasowej organizacji ruchu",
+    "pt": "instalação ou remoção do esquema de circulação temporário",
+    "ro": "instituirea sau ridicarea organizării temporare a traficului",
+    "ru": "установка или снятие временной схемы движения",
+    "sk": "zriaďovanie alebo rušenie dočasného vedenia dopravy",
+    "sr": "постављање или уклањање привременог режима саобраћаја",
+    "tr": "trafik düzeninin kurulması veya kaldırılması",
+    "uk": "встановлення або зняття тимчасової схеми руху"
+   }
+  },
+  {
+   "key": "soilTests",
+   "de": [
+    "Bodenuntersuchungen"
+   ],
+   "text": {
+    "bg": "проучване на почвата",
+    "cs": "průzkum podloží",
+    "da": "jordbundsundersøgelser",
+    "el": "εδαφολογικές έρευνες",
+    "en": "soil investigations",
+    "es": "estudios del suelo",
+    "fr": "études de sol",
+    "hr": "ispitivanje tla",
+    "hu": "talajvizsgálatok",
+    "it": "indagini sul terreno",
+    "lt": "grunto tyrimai",
+    "lv": "grunts izpēte",
+    "nl": "bodemonderzoek",
+    "pl": "badania gruntu",
+    "pt": "estudos do solo",
+    "ro": "studii de sol",
+    "ru": "исследование грунта",
+    "sk": "prieskum podložia",
+    "sr": "испитивање тла",
+    "tr": "zemin etüdü",
+    "uk": "дослідження ґрунту"
+   }
+  },
+  {
+   "key": "noLeftTurn",
+   "de": [
+    "Abbiegen nach links nicht möglich"
+   ],
+   "text": {
+    "bg": "завой наляво не е възможен",
+    "cs": "odbočení vlevo není možné",
+    "da": "venstresving ikke mulig",
+    "el": "δεν είναι δυνατή η αριστερή στροφή",
+    "en": "no left turn possible",
+    "es": "no se puede girar a la izquierda",
+    "fr": "impossible de tourner à gauche",
+    "hr": "skretanje ulijevo nije moguće",
+    "hu": "balra kanyarodni nem lehet",
+    "it": "svolta a sinistra non possibile",
+    "lt": "sukti į kairę negalima",
+    "lv": "nevar nogriezties pa kreisi",
+    "nl": "linksaf slaan niet mogelijk",
+    "pl": "skręt w lewo niemożliwy",
+    "pt": "não é possível virar à esquerda",
+    "ro": "virajul la stânga nu este posibil",
+    "ru": "поворот налево невозможен",
+    "sk": "odbočenie vľavo nie je možné",
+    "sr": "скретање улево није могуће",
+    "tr": "sola dönüş mümkün değil",
+    "uk": "поворот ліворуч неможливий"
+   }
+  },
+  {
+   "key": "restAreaWorks",
+   "de": [
+    "Arbeiten an Parkplätzen/Rastanlagen"
+   ],
+   "text": {
+    "bg": "работи по паркинги и места за почивка",
+    "cs": "práce na parkovištích a odpočívkách",
+    "da": "arbejde på parkerings- og rastepladser",
+    "el": "εργασίες σε χώρους στάθμευσης και ανάπαυσης",
+    "en": "work on car parks and rest areas",
+    "es": "trabajos en aparcamientos y áreas de descanso",
+    "fr": "travaux sur des parkings et aires de repos",
+    "hr": "radovi na parkiralištima i odmorištima",
+    "hu": "munkák parkolókban és pihenőhelyeken",
+    "it": "lavori in parcheggi e aree di sosta",
+    "lt": "darbai stovėjimo aikštelėse ir poilsio vietose",
+    "lv": "darbi stāvlaukumos un atpūtas vietās",
+    "nl": "werkzaamheden aan parkeerplaatsen en verzorgingsplaatsen",
+    "pl": "prace na parkingach i miejscach odpoczynku",
+    "pt": "trabalhos em parques de estacionamento e áreas de repouso",
+    "ro": "lucrări la parcări și spații de odihnă",
+    "ru": "работы на стоянках и площадках отдыха",
+    "sk": "práce na parkoviskách a odpočívadlách",
+    "sr": "радови на паркинзима и одмориштима",
+    "tr": "park ve dinlenme alanlarında çalışma",
+    "uk": "роботи на стоянках і майданчиках відпочинку"
+   }
+  },
+  {
+   "key": "acuteDanger",
+   "de": [
+    "Akute Verkehrsgefährdung",
+    "Akute Verkehrsgefaehrdung"
+   ],
+   "text": {
+    "bg": "непосредствена опасност за движението",
+    "cs": "akutní ohrožení provozu",
+    "da": "akut fare for trafikken",
+    "el": "άμεσος κίνδυνος για την κυκλοφορία",
+    "en": "acute danger to traffic",
+    "es": "peligro inmediato para el tráfico",
+    "fr": "danger immédiat pour la circulation",
+    "hr": "neposredna opasnost za promet",
+    "hu": "közvetlen veszély a forgalomra",
+    "it": "pericolo immediato per il traffico",
+    "lt": "tiesioginis pavojus eismui",
+    "lv": "tūlītējas briesmas satiksmei",
+    "nl": "acuut gevaar voor het verkeer",
+    "pl": "bezpośrednie zagrożenie dla ruchu",
+    "pt": "perigo imediato para o trânsito",
+    "ro": "pericol imediat pentru trafic",
+    "ru": "непосредственная опасность для движения",
+    "sk": "akútne ohrozenie premávky",
+    "sr": "непосредна опасност за саобраћај",
+    "tr": "trafik için acil tehlike",
+    "uk": "безпосередня небезпека для руху"
+   }
+  },
+  {
+   "key": "laneAdding",
+   "de": [
+    "Anbau von Fahrstreifen"
+   ],
+   "text": {
+    "bg": "изграждане на допълнителни ленти",
+    "cs": "výstavba dalších jízdních pruhů",
+    "da": "anlæg af ekstra vognbaner",
+    "el": "προσθήκη λωρίδων κυκλοφορίας",
+    "en": "adding lanes",
+    "es": "construcción de carriles adicionales",
+    "fr": "ajout de voies",
+    "hr": "dogradnja prometnih trakova",
+    "hu": "forgalmi sávok hozzáépítése",
+    "it": "aggiunta di corsie",
+    "lt": "papildomų eismo juostų tiesimas",
+    "lv": "papildu joslu izbūve",
+    "nl": "aanleg van extra rijstroken",
+    "pl": "dobudowa pasów ruchu",
+    "pt": "construção de vias adicionais",
+    "ro": "construirea de benzi suplimentare",
+    "ru": "строительство дополнительных полос",
+    "sk": "výstavba ďalších jazdných pruhov",
+    "sr": "доградња саобраћајних трака",
+    "tr": "ek şerit yapımı",
+    "uk": "будівництво додаткових смуг"
+   }
+  },
+  {
+   "key": "noiseWorks",
+   "de": [
+    "Schallschutzarbeiten"
+   ],
+   "text": {
+    "bg": "работи по шумозащитата",
+    "cs": "práce na protihlukových opatřeních",
+    "da": "støjdæmpningsarbejde",
+    "el": "εργασίες ηχοπροστασίας",
+    "en": "noise protection works",
+    "es": "trabajos de protección acústica",
+    "fr": "travaux de protection contre le bruit",
+    "hr": "radovi na zaštiti od buke",
+    "hu": "zajvédelmi munkák",
+    "it": "lavori di protezione acustica",
+    "lt": "apsaugos nuo triukšmo darbai",
+    "lv": "prettrokšņa pasākumu darbi",
+    "nl": "werkzaamheden aan geluidswering",
+    "pl": "prace przy ochronie przed hałasem",
+    "pt": "trabalhos de proteção contra o ruído",
+    "ro": "lucrări de protecție fonică",
+    "ru": "работы по шумозащите",
+    "sk": "práce na protihlukových opatreniach",
+    "sr": "радови на заштити од буке",
+    "tr": "gürültü koruma çalışmaları",
+    "uk": "роботи із шумозахисту"
+   }
+  },
+  {
+   "key": "blockRelease",
+   "de": [
+    "Blockabfertigung"
+   ],
+   "text": {
+    "bg": "пропускане на превозните средства на групи",
+    "cs": "propouštění vozidel po skupinách",
+    "da": "trafikken slippes igennem i hold",
+    "el": "διέλευση οχημάτων κατά ομάδες",
+    "en": "traffic let through in batches",
+    "es": "paso de vehículos por grupos",
+    "fr": "passage des véhicules par groupes",
+    "hr": "propuštanje vozila u skupinama",
+    "hu": "szakaszos áteresztés",
+    "it": "transito a gruppi",
+    "lt": "transportas praleidžiamas grupėmis",
+    "lv": "satiksmi laiž cauri pa grupām",
+    "nl": "verkeer wordt in groepen doorgelaten",
+    "pl": "przepuszczanie pojazdów grupami",
+    "pt": "passagem de veículos por grupos",
+    "ro": "trecerea vehiculelor în grupuri",
+    "ru": "пропуск транспорта группами",
+    "sk": "prepúšťanie vozidiel po skupinách",
+    "sr": "пропуштање возила у групама",
+    "tr": "araçlar gruplar hâlinde geçirilir",
+    "uk": "пропуск транспорту групами"
+   }
+  },
+  {
+   "key": "junctionRebuild",
+   "de": [
+    "Umbau einer Anschlussstelle"
+   ],
+   "text": {
+    "bg": "преустройство на пътен възел",
+    "cs": "přestavba dálniční křižovatky",
+    "da": "ombygning af et tilslutningsanlæg",
+    "el": "ανακατασκευή κόμβου",
+    "en": "junction reconstruction",
+    "es": "remodelación de un enlace",
+    "fr": "réaménagement d’un échangeur",
+    "hr": "rekonstrukcija čvora",
+    "hu": "csomópont átépítése",
+    "it": "ricostruzione di uno svincolo",
+    "lv": "ceļu mezgla pārbūve",
+    "nl": "reconstructie van een aansluiting",
+    "pl": "przebudowa węzła",
+    "pt": "remodelação de um nó",
+    "ro": "reconstrucția unui nod rutier",
+    "ru": "реконструкция развязки",
+    "sk": "prestavba križovatky",
+    "sr": "реконструкција петље",
+    "tr": "kavşağın yeniden düzenlenmesi",
+    "uk": "реконструкція розв’язки"
+   }
+  },
+  {
+   "key": "drainage",
+   "de": [
+    "Entwässerungsarbeiten"
+   ],
+   "text": {
+    "bg": "отводнителни работи",
+    "cs": "práce na odvodnění",
+    "da": "dræningsarbejde",
+    "el": "εργασίες αποστράγγισης",
+    "en": "drainage works",
+    "es": "trabajos de drenaje",
+    "fr": "travaux de drainage",
+    "hr": "radovi na odvodnji",
+    "hu": "vízelvezetési munkák",
+    "it": "lavori di drenaggio",
+    "lt": "drenažo darbai",
+    "lv": "drenāžas darbi",
+    "nl": "werkzaamheden aan de afwatering",
+    "pl": "prace odwodnieniowe",
+    "pt": "trabalhos de drenagem",
+    "ro": "lucrări de drenaj",
+    "ru": "дренажные работы",
+    "sk": "práce na odvodnení",
+    "sr": "радови на одводњавању",
+    "tr": "drenaj çalışmaları",
+    "uk": "дренажні роботи"
+   }
+  },
+  {
+   "key": "accidentRepair",
+   "de": [
+    "Beseitigung Unfallfolgen"
+   ],
+   "text": {
+    "bg": "отстраняване на последиците от произшествие",
+    "cs": "odstraňování následků nehody",
+    "da": "oprydning efter ulykke",
+    "el": "αποκατάσταση μετά από ατύχημα",
+    "en": "clearing up after an accident",
+    "es": "limpieza y reparación tras un accidente",
+    "fr": "remise en état après un accident",
+    "hr": "uklanjanje posljedica nesreće",
+    "hu": "baleset következményeinek elhárítása",
+    "it": "ripristino dopo un incidente",
+    "lt": "eismo įvykio padarinių šalinimas",
+    "lv": "negadījuma seku novēršana",
+    "nl": "opruimen en herstel na een ongeval",
+    "pl": "usuwanie skutków wypadku",
+    "pt": "limpeza e reparação após um acidente",
+    "ro": "înlăturarea urmărilor unui accident",
+    "ru": "устранение последствий ДТП",
+    "sk": "odstraňovanie následkov nehody",
+    "sr": "отклањање последица незгоде",
+    "tr": "kaza sonrası temizlik ve onarım",
+    "uk": "усунення наслідків ДТП"
+   }
+  },
+  {
+   "key": "buildingWorks",
+   "de": [
+    "Hochbauarbeiten"
+   ],
+   "text": {
+    "bg": "строителни работи по сгради",
+    "cs": "stavební práce na budovách",
+    "da": "byggearbejde",
+    "el": "οικοδομικές εργασίες",
+    "en": "building works",
+    "es": "obras de edificación",
+    "fr": "travaux de bâtiment",
+    "hr": "građevinski radovi na zgradama",
+    "hu": "magasépítési munkák",
+    "it": "lavori edili",
+    "lt": "pastatų statybos darbai",
+    "lv": "ēku būvdarbi",
+    "nl": "bouwwerkzaamheden aan gebouwen",
+    "pl": "roboty budowlane przy budynkach",
+    "pt": "obras em edifícios",
+    "ro": "lucrări de construcții la clădiri",
+    "ru": "строительные работы на зданиях",
+    "sk": "stavebné práce na budovách",
+    "sr": "грађевински радови на зградама",
+    "tr": "bina inşaat çalışmaları",
+    "uk": "будівельні роботи на будівлях"
+   }
+  },
+  {
+   "key": "narrowedTo",
+   "de": [
+    "Fahrbahn auf {n:N} Fahrstreifen verengt"
+   ],
+   "text": {
+    "bg": "брой ленти след стеснението: {n}",
+    "cs": "zúžení vozovky, počet jízdních pruhů: {n}",
+    "da": "kørebanen indsnævret, antal vognbaner: {n}",
+    "el": "στένωση οδοστρώματος, λωρίδες: {n}",
+    "en": "road narrowed, lanes open: {n}",
+    "es": "calzada estrechada, carriles: {n}",
+    "fr": "chaussée rétrécie, nombre de voies : {n}",
+    "hr": "suženje kolnika, broj prometnih trakova: {n}",
+    "hu": "útszűkület, sávok száma: {n}",
+    "it": "carreggiata ristretta, corsie: {n}",
+    "lt": "kelias susiaurintas, eismo juostų: {n}",
+    "lv": "brauktuve sašaurināta, joslu skaits: {n}",
+    "nl": "rijbaan versmald, aantal rijstroken: {n}",
+    "pl": "zwężenie jezdni, liczba pasów: {n}",
+    "pt": "faixa de rodagem estreitada, número de vias: {n}",
+    "ro": "carosabil îngustat, benzi: {n}",
+    "ru": "сужение дороги, полос: {n}",
+    "sk": "zúženie vozovky, počet pruhov: {n}",
+    "sr": "сужење коловоза, број трака: {n}",
+    "tr": "yol daraltıldı, şerit sayısı: {n}",
+    "uk": "звуження дороги, смуг: {n}"
+   }
+  },
+  {
+   "key": "worksPhaseOf",
+   "de": [
+    "Bauphase {n:N}"
+   ],
+   "text": {
+    "bg": "етап на строежа {n}",
+    "cs": "fáze výstavby {n}",
+    "da": "byggefase {n}",
+    "el": "φάση εργασιών {n}",
+    "en": "construction phase {n}",
+    "es": "fase de obras {n}",
+    "fr": "phase de travaux {n}",
+    "hr": "faza radova {n}",
+    "hu": "{n}. építési szakasz",
+    "it": "fase dei lavori {n}",
+    "lt": "statybos etapas {n}",
+    "lv": "būvdarbu posms {n}",
+    "nl": "bouwfase {n}",
+    "pl": "etap budowy {n}",
+    "pt": "fase das obras {n}",
+    "ro": "etapa lucrărilor {n}",
+    "ru": "этап строительства {n}",
+    "sk": "fáza výstavby {n}",
+    "sr": "фаза радова {n}",
+    "tr": "yapım aşaması {n}",
+    "uk": "етап будівництва {n}"
+   }
+  }
+ ],
+ "connectors": [
+  {
+   "key": "turnoff",
+   "de": [
+    "Abzweig nach",
+    "Abzweigung nach",
+    "Abzweig Richtung"
+   ],
+   "text": {
+    "bg": "отклонение за {x}",
+    "cs": "odbočka směr {x}",
+    "da": "afgreningen mod {x}",
+    "el": "διακλάδωση προς {x}",
+    "en": "turn-off to {x}",
+    "es": "bifurcación hacia {x}",
+    "fr": "embranchement vers {x}",
+    "hr": "odvojak za {x}",
+    "hu": "{x} felé vezető elágazás",
+    "it": "bivio per {x}",
+    "lt": "nuosuka į {x}",
+    "lv": "nogrieziens uz {x}",
+    "nl": "aftakking richting {x}",
+    "pl": "odgałęzienie w kierunku {x}",
+    "pt": "bifurcação para {x}",
+    "ro": "ramificația spre {x}",
+    "ru": "поворот на {x}",
+    "sk": "odbočka smer {x}",
+    "sr": "скретање за {x}",
+    "tr": "{x} sapağı",
+    "uk": "поворот на {x}"
+   }
+  }
+ ]
+}
