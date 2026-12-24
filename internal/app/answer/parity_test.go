@@ -12,6 +12,28 @@ import (
 	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
 
+// stateCase is one case of the golden's translation step.
+type stateCase struct {
+	Name    string            `json:"name"`
+	Message int               `json:"message"`
+	Lang    string            `json:"lang"`
+	Queue   bool              `json:"queue"`
+	Cache   map[string]string `json:"cache"`
+	Reads   []struct {
+		Model string
+		Keys  []string
+	} `json:"reads"`
+	Result struct {
+		State   string  `json:"state"`
+		Text    *string `json:"text"`
+		Machine *bool   `json:"machine"`
+	} `json:"result"`
+	Jobs []struct {
+		Key, Lang, Masked string
+		Slots             int
+	} `json:"jobs"`
+}
+
 // statesGolden is what this test reads of test/parity/translation/golden.json:
 // the messages' rows, and the translation step of the platform's place render
 // run on one of them per case, recorded while the platform still translated.
@@ -23,26 +45,7 @@ type statesGolden struct {
 		} `json:"item"`
 		Place *string `json:"place"`
 	} `json:"messages"`
-	States []struct {
-		Name    string            `json:"name"`
-		Message int               `json:"message"`
-		Lang    string            `json:"lang"`
-		Queue   bool              `json:"queue"`
-		Cache   map[string]string `json:"cache"`
-		Reads   []struct {
-			Model string
-			Keys  []string
-		} `json:"reads"`
-		Result struct {
-			State   string  `json:"state"`
-			Text    *string `json:"text"`
-			Machine *bool   `json:"machine"`
-		} `json:"result"`
-		Jobs []struct {
-			Key, Lang, Masked string
-			Slots             int
-		} `json:"jobs"`
-	} `json:"states"`
+	States []stateCase `json:"states"`
 }
 
 // withoutFill are the cases the service answers otherwise than the platform,
@@ -88,51 +91,65 @@ func TestTheTranslationStatesAreThePlatforms(t *testing.T) {
 		m := g.Messages[c.Message]
 		row := translation.Row{Road: str(m.Item.Road), Place: str(m.Place), Junction: str(m.Item.Junction),
 			NearStreet: str(m.Item.NearStreet), Section: str(m.Item.Section), Direction: str(m.Item.Direction)}
-		cache := &cacheFake{rows: c.Cache}
-		var fill Fill
-		f := &fillFake{}
-		if c.Queue {
-			fill = f
-		}
-		s := translating(cache, fill)
-		got := s.Translate(context.Background(), c.Lang, []Text{{Text: m.Text, Kind: Message, Row: row}})[0].Result
-		want := translation.Result{State: translation.State(c.Result.State), Lang: c.Lang, Text: str(c.Result.Text), Machine: c.Result.Machine != nil && *c.Result.Machine}
-		reads := len(c.Reads)
-		if ours, ok := withoutFill[c.Name]; ok {
-			if c.Queue || want.State != translation.None || reads != 0 {
-				t.Errorf("%s: the platform answers %+v after %d reads", c.Name, want, reads)
-			}
-			want, reads = ours, 1
+		if _, ok := withoutFill[c.Name]; ok {
 			otherwise++
 		}
-		// The glossary's terms are the service's own, no platform's.
-		got.Terms, got.LeftOut = nil, false
-		if !reflect.DeepEqual(got, want) {
-			t.Errorf("%s: %+v, not %+v", c.Name, got, want)
-		}
-		if cache.reads != reads {
-			t.Errorf("%s: %d reads, not %d", c.Name, cache.reads, reads)
-		}
-		for _, r := range c.Reads {
-			if cache.got.model != r.Model || !slices.Equal(cache.got.keys, r.Keys) {
-				t.Errorf("%s: read %q %q, the platform %q %q", c.Name, cache.got.model, cache.got.keys, r.Model, r.Keys)
-			}
-		}
-		jobs := make([]translation.Job, len(c.Jobs))
-		for i, j := range c.Jobs {
-			jobs[i] = translation.Job{Key: j.Key, Lang: j.Lang, Text: j.Masked, Slots: j.Slots}
-		}
-		for i := range f.jobs {
-			// What the placeholders stand for is the service's own, and
-			// so is how soon a sentence is wanted.
-			f.jobs[i].Kinds, f.jobs[i].Rank = nil, 0
-		}
-		if !reflect.DeepEqual(f.jobs, jobs) && (len(f.jobs) > 0 || len(jobs) > 0) {
-			t.Errorf("%s: jobs %+v, the platform %+v", c.Name, f.jobs, jobs)
-		}
+		c.answered(t, Text{Text: m.Text, Kind: Message, Row: row})
 	}
 	if otherwise != len(withoutFill) {
 		t.Errorf("%d of the %d cases answered otherwise are in the golden", otherwise, len(withoutFill))
+	}
+}
+
+// answered holds the service's answer, reads and jobs for a case to the platform's.
+func (c stateCase) answered(t *testing.T, text Text) {
+	t.Helper()
+	cache := &cacheFake{rows: c.Cache}
+	var fill Fill
+	f := &fillFake{}
+	if c.Queue {
+		fill = f
+	}
+	s := translating(cache, fill)
+	got := s.Translate(context.Background(), c.Lang, []Text{text})[0].Result
+	want := translation.Result{State: translation.State(c.Result.State), Lang: c.Lang, Text: str(c.Result.Text), Machine: c.Result.Machine != nil && *c.Result.Machine}
+	reads := len(c.Reads)
+	if ours, ok := withoutFill[c.Name]; ok {
+		if c.Queue || want.State != translation.None || reads != 0 {
+			t.Errorf("%s: the platform answers %+v after %d reads", c.Name, want, reads)
+		}
+		want, reads = ours, 1
+	}
+	// The glossary's terms are the service's own, no platform's.
+	got.Terms, got.LeftOut = nil, false
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("%s: %+v, not %+v", c.Name, got, want)
+	}
+	if cache.reads != reads {
+		t.Errorf("%s: %d reads, not %d", c.Name, cache.reads, reads)
+	}
+	for _, r := range c.Reads {
+		if cache.got.model != r.Model || !slices.Equal(cache.got.keys, r.Keys) {
+			t.Errorf("%s: read %q %q, the platform %q %q", c.Name, cache.got.model, cache.got.keys, r.Model, r.Keys)
+		}
+	}
+	c.handedOver(t, f.jobs)
+}
+
+// handedOver holds the jobs handed to the fill to the platform's.
+func (c stateCase) handedOver(t *testing.T, got []translation.Job) {
+	t.Helper()
+	jobs := make([]translation.Job, len(c.Jobs))
+	for i, j := range c.Jobs {
+		jobs[i] = translation.Job{Key: j.Key, Lang: j.Lang, Text: j.Masked, Slots: j.Slots}
+	}
+	for i := range got {
+		// What the placeholders stand for is the service's own, and
+		// so is how soon a sentence is wanted.
+		got[i].Kinds, got[i].Rank = nil, 0
+	}
+	if !reflect.DeepEqual(got, jobs) && (len(got) > 0 || len(jobs) > 0) {
+		t.Errorf("%s: jobs %+v, the platform %+v", c.Name, got, jobs)
 	}
 }
 

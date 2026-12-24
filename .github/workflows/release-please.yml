@@ -242,6 +242,7 @@ jobs:
               completed)
                 [[ $conclusion != cancelled ]] || { echo "::error::the release run on $TAG was cancelled: $url"; exit 1; }
                 break ;;
+              *) ;; # not started yet: asked again until the deadline
             esac
             (( SECONDS < deadline )) || { echo "::error::release.yml was started on $TAG, but no run of it on $SHA started within 300 s${url:+ ($status: $url; another release may hold the group)}"; exit 1; }
             sleep 5

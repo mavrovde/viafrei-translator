@@ -65,23 +65,37 @@ func TestAWordWithoutItsTermIsNoFault(t *testing.T) {
 // folding, so no input the expression matches misses the map.
 func TestEveryFoldedSpellingResolves(t *testing.T) {
 	for de, term := range theGlossary.byDe {
-		for _, w := range theGlossary.terms {
-			for _, word := range w.De {
-				if fold(word) != de {
-					continue
-				}
-				spellings := []string{strings.ToUpper(word), strings.ToLower(word)}
-				for i, r := range word {
-					for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
-						spellings = append(spellings, word[:i]+string(f)+word[i+utf8.RuneLen(r):])
-					}
-				}
-				for _, s := range spellings {
-					if got, outside := TermsOf(s, "en", nil); outside || len(got) != 1 || got[0] != term.Terms["en"] {
-						t.Errorf("%q (%s): %q, outside %v", s, word, got, outside)
-					}
+		for _, word := range wordsFolded(de) {
+			for _, s := range spellings(word) {
+				if got, outside := TermsOf(s, "en", nil); outside || len(got) != 1 || got[0] != term.Terms["en"] {
+					t.Errorf("%q (%s): %q, outside %v", s, word, got, outside)
 				}
 			}
 		}
 	}
+}
+
+// wordsFolded are the glossary's German words that fold to de.
+func wordsFolded(de string) []string {
+	var words []string
+	for _, t := range theGlossary.terms {
+		for _, w := range t.De {
+			if fold(w) == de {
+				words = append(words, w)
+			}
+		}
+	}
+	return words
+}
+
+// spellings are a word in capitals, in small letters, and with each letter in
+// each of its other cases.
+func spellings(word string) []string {
+	all := []string{strings.ToUpper(word), strings.ToLower(word)}
+	for i, r := range word {
+		for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+			all = append(all, word[:i]+string(f)+word[i+utf8.RuneLen(r):])
+		}
+	}
+	return all
 }

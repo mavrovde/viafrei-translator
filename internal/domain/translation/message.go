@@ -151,8 +151,13 @@ func textsOf(lines []string) []string {
 		}
 		before = l
 	}
+	return splitValidity(out)
+}
+
+// splitValidity splits each text behind a time of validity, unless "Uhr" follows it.
+func splitValidity(lines []string) []string {
 	var texts []string
-	for _, t := range out {
+	for _, t := range lines {
 		last := 0
 		for _, m := range validity.FindAllStringSubmatchIndex(t, -1) {
 			if !strings.HasPrefix(t[m[4]:], "Uhr") {
@@ -700,15 +705,8 @@ func placeBefore(sentence, lang string, p Pack) (place string, phrases []string,
 				continue
 			}
 			tail[0] = clauses[k][at+1:]
-			n := 0
-			for n < len(tail) {
-				_, next := phraseAt(tail, n, lang, p)
-				if next == 0 {
-					break
-				}
-				n = next
-			}
-			if n == 0 || n < len(tail) && goesOn.MatchString(tail[n]) || !endsPlace(tail[0], lang, p) {
+			n := phrasesIn(tail, lang, p)
+			if !standAlone(tail, n) || !endsPlace(tail[0], lang, p) {
 				continue
 			}
 			head := strings.TrimRight(strings.Join(slices.Concat(clauses[:k], []string{clauses[k][:at]}), ", "), ":")
@@ -718,6 +716,25 @@ func placeBefore(sentence, lang string, p Pack) (place string, phrases []string,
 		}
 	}
 	return "", nil, "", false
+}
+
+// standAlone says whether the first n clauses of tail are phrases the next does
+// not go on with.
+func standAlone(tail []string, n int) bool {
+	return n > 0 && (n == len(tail) || !goesOn.MatchString(tail[n]))
+}
+
+// phrasesIn is how many clauses at the head of tail are read as phrases.
+func phrasesIn(tail []string, lang string, p Pack) int {
+	n := 0
+	for n < len(tail) {
+		_, next := phraseAt(tail, n, lang, p)
+		if next == 0 {
+			break
+		}
+		n = next
+	}
+	return n
 }
 
 // endsPlace tells whether a phrase may end a place on one line: any of the

@@ -48,4 +48,6 @@ func Seeded(ctx context.Context, seed string) (*DB, error) {
 func (d *DB) Owner(ctx context.Context) (*pgx.Conn, error) { return pgx.Connect(ctx, d.OwnerURL) }
 
 // Stop leaves the database to scripts/integration.sh, which removes it.
-func (d *DB) Stop() {}
+func (d *DB) Stop() {
+	// Nothing to do: the script removes the container.
+}

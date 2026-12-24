@@ -52,12 +52,18 @@ func AnswerSettings(cfg *config.Config) answer.Settings {
 // sentence and does nothing with it.
 type readOnly struct{}
 
-func (readOnly) Early([]string, []translation.Job)        {}
+func (readOnly) Early([]string, []translation.Job) {
+	// Nothing to do: no sentence is translated early.
+}
 func (readOnly) Enqueue(translation.Job) translate.Result { return translate.Queued }
-func (readOnly) Renew(translation.Job)                    {}
-func (readOnly) Touch(string, string, []string)           {}
-func (readOnly) Mark() uint64                             { return 0 }
-func (readOnly) Landed(uint64, string, []string) bool     { return false }
+func (readOnly) Renew(translation.Job) {
+	// Nothing to do: no sentence is translated anew.
+}
+func (readOnly) Touch(string, string, []string) {
+	// Nothing to do: no row is written, not even its last use.
+}
+func (readOnly) Mark() uint64                         { return 0 }
+func (readOnly) Landed(uint64, string, []string) bool { return false }
 
 // App is the built service.
 type App struct {
@@ -73,7 +79,10 @@ type App struct {
 // Build makes the service. Its fill works until ctx ends; Run or Close ends
 // the rest. Building connects to nothing.
 func Build(ctx context.Context, cfg *config.Config, log *slog.Logger) (*App, error) {
-	a := &App{cfg: cfg, log: log, drain: func() {}, close: func() {}}
+	none := func() {
+		// Nothing to end or close while there is no database.
+	}
+	a := &App{cfg: cfg, log: log, drain: none, close: none}
 	var reads answer.Reads
 	var fill answer.Fill
 	var ping func(context.Context) error

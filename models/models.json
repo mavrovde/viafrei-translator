@@ -1,5 +1,5 @@
 {
-  "_comment": "The Opus-MT models the image is built from, one route per page language: German into the language directly where Helsinki-NLP publishes the pair, else through English; target_token is the >>id<< a multi-target model needs before each sentence. Each is pinned by repository and revision commit, and every file by its hash: LFS files by the sha256 the hub records, the others by their git blob sha1. fetch_models.py verifies each at build and refuses the image on any mismatch. Held equal to Models in internal/domain/translation by a test.",
+  "_comment": "The Opus-MT models the image is built from, one route per page language: German into the language directly where Helsinki-NLP publishes the pair, else through English; target_token is the >>id<< a multi-target model needs before each sentence. Each is pinned by repository and revision commit, and every file by its sha256. fetch_models.py verifies each at build and refuses the image on any mismatch. Held equal to Models in internal/domain/translation by a test.",
   "models": {
     "opus-mt-de-en": {
       "repo": "Helsinki-NLP/opus-mt-de-en",
@@ -9,11 +9,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "7417e176589d903bb57420c5546287d810941afb",
+          "sha256": "89368ef76ea89581025cdf605caac75b8a22af2c1a90ec57c8a5001f10537eeb",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "3d05a5bad924f2121cf5a006b36dfda02970289b",
+          "sha256": "e5cccf365761fb31175fc978a75f5e857a822f173d0e447aa3a25d7cbcda15a4",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -21,19 +21,19 @@
           "size": 297928209
         },
         "source.spm": {
-          "git_blob_sha1": "9dd0d88081be8d75fbc029762329cc11bfad07b9",
+          "sha256": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b",
           "size": 796845
         },
         "target.spm": {
-          "git_blob_sha1": "e73d58f99c702eb1746e3dc55bc76255d7aa4a94",
+          "sha256": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce",
           "size": 768489
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "6dafd08e4b7bed18a02878f5384793168a8d079c",
+          "sha256": "51c3c3260d27cb7c4d11d0c53752b8fe87f2367129d7636fa917ce588b97306c",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "0da41bcf74fa9a6af4855c7350e27819796d9ca9",
+          "sha256": "0d70d89fee4a8b4ef99a56d712163baadcabd5600a597f71515547ee70306329",
           "size": 1273232
         }
       }
@@ -46,11 +46,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "8f08811703748e1c14f04c7e1cd99f87929398ce",
+          "sha256": "49096f36cf0648e20145903ea8e00bd48406bca60cee89670c08882caee465f4",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "c0b1c376cc752e1c38203c27a00e4e6cd6e51527",
+          "sha256": "d75e09690a64f3ea72811dc35a39cde32e2ced193a97030a9d2bae32752fb29f",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -58,19 +58,19 @@
           "size": 302709369
         },
         "source.spm": {
-          "git_blob_sha1": "4c09762c3b03a6536156343fc2e48e536558e3f8",
+          "sha256": "841af0642a7bf8b6994debc1cbb85f591e5c30ecfd102184eb554b80bccda177",
           "size": 823900
         },
         "target.spm": {
-          "git_blob_sha1": "310f7d72c49952d43837c7a23a33e96e6e7bb81d",
+          "sha256": "7b29a5cedcffc0ec0ba2e59a376392a4b21f436cadba16370b123ea2525e71b7",
           "size": 839333
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "14c214b063ce1b0266cb55c4576125f124ab115e",
+          "sha256": "6d0c31a79463a610bd1c09e78ec064f444d290951d9b226aaf28230d49a7c7a7",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "f45014c54f0d6bef7caa74dbddf076065e6eb274",
+          "sha256": "2b1bf3b853c4fda4fccd1be2291c02db6fe648ced545d2d8dcf71a6073a77dd3",
           "size": 1467369
         }
       }
@@ -83,11 +83,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "3ff4974248f6763a9ef5ce58cf221e4e69c1e60f",
+          "sha256": "6bab01a38bdfe8fbcc7e13ee0fbddaa63e752ff5bc81108d13780809f532f3af",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "f93fac4748219f993f202c63e89a1076cf62f72c",
+          "sha256": "1b8e4cc19f5a79119b9070efc18fbcaad54aed3049ee3d448acdb337f19a3421",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -95,19 +95,19 @@
           "size": 296832441
         },
         "source.spm": {
-          "git_blob_sha1": "68712089aaf84054e44894d918d50fae9b959d82",
+          "sha256": "03c202dd49942074e55f5290c228aaca07a4f0f921e62d70903fcfd58619c757",
           "size": 829373
         },
         "target.spm": {
-          "git_blob_sha1": "24e8d9a433e410832730bcbfe89959d94c7597c9",
+          "sha256": "8e38e0f3182bbfdfb7d55a70e9a58ea9900d1578fe622e03d173468e5f0243bc",
           "size": 814500
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "ff5d4088b82dc1266f33a95f5d7364a8d17a8b63",
+          "sha256": "92a277d22248b72cb22a315625ad6f272aae6b898d55181e2e97f17e92651ae4",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "df8571767dbd080896af812fcd1368fe108a0d77",
+          "sha256": "8a72ca2f3266e2dbc729c3c9f18a365b9cdeb0da6af0631ac7e452a9f493193d",
           "size": 1327545
         }
       }
@@ -120,11 +120,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "5330276e8482c2f613b35b7c0f9caaa54f11a988",
+          "sha256": "d3c2614fd099bc228fc257f047e46f1c6f94cfa12dee2b1fa6c0d780e6b7de06",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "fc835e82b535774cc1fb51717cbcc317da317cc7",
+          "sha256": "152452cb7a96bff6c20b54f91fae2a655b72a8a9ce978ca3e9384f87253d5281",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -132,19 +132,19 @@
           "size": 306991893
         },
         "source.spm": {
-          "git_blob_sha1": "ee65931d442b9dbb755f640edb9f31b78c7c27ef",
+          "sha256": "16bebef1389a0b8ab452772c4e35b9e605e5713f8ac7baa71ca701394eaa086d",
           "size": 802781
         },
         "target.spm": {
-          "git_blob_sha1": "5781b8215934ee03646a5935000a19f1233210f0",
+          "sha256": "745998e51ba5b058e38b7ac7765c25c43ed5c1c39cc92b27163b9b2e323c9d7c",
           "size": 1080169
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "462aca4d61e8761db1243aeec9703e325f6fab6f",
+          "sha256": "eca697b0e7109b94a9f2a1de82173fdbd4ddee97d1fd46a15b3162f191e6eed2",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "39833c62b978f23b3429c9109dc4ee88e339c2d5",
+          "sha256": "33e95da3be3fa3b50169c4c46693ba2f29fbf4cb29d99044bd07d72d181fa1e9",
           "size": 2601758
         }
       }
@@ -157,11 +157,11 @@
       "hub_license_tag": "cc-by-4.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "e2229e55db12a9a5284018e443f1f4afed4efe43",
+          "sha256": "d5ff17d7f5373c403a3ed253d963e5f487a2b95607abdb873429ad4de64db598",
           "size": 1137
         },
         "generation_config.json": {
-          "git_blob_sha1": "9649c310ccaa09a66c7a93acf6f61dfdfa8e2ebc",
+          "sha256": "ce15a9d95dab088acce51412f52923d21211575a610d892cd6fa63d07ec7cc16",
           "size": 301
         },
         "pytorch_model.bin": {
@@ -173,7 +173,7 @@
           "size": 796953
         },
         "special_tokens_map.json": {
-          "git_blob_sha1": "6dc4d430ddbd24171268d73da061ce9f0b092911",
+          "sha256": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
           "size": 65
         },
         "target.spm": {
@@ -181,11 +181,11 @@
           "size": 833391
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "a14b7b52e29c8d81e023e664924cb9ed0832896e",
+          "sha256": "d1c0ae7cc1a0792a689b16354433fd8825df850248e31a92b037233a1875b1da",
           "size": 337
         },
         "vocab.json": {
-          "git_blob_sha1": "0dc21962e176abd434d8e6eeb05a971259bbf8b2",
+          "sha256": "01ef522455d2bf22b0716416ee34688cc2b3f5fa257f742665d21b6acc450ac1",
           "size": 1501287
         }
       }
@@ -198,11 +198,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "81f53cb452416ce3d5d413c1bec08d9915c4c044",
+          "sha256": "9f808a4810d1ee2c92d2ad5ed22f185efe71415803ac74498233967ab969e910",
           "size": 1394
         },
         "generation_config.json": {
-          "git_blob_sha1": "41db18bfb3790257c733de4b812a5bf6249b9b5d",
+          "sha256": "ca1df78ccf60e3df23b1dbd4e247df39becb7253502b1c5b28359d0c5bbd341b",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -210,19 +210,19 @@
           "size": 304102677
         },
         "source.spm": {
-          "git_blob_sha1": "c8524a4a174f06a086f3ac933f6470d78541a9b7",
+          "sha256": "9d2126d9c902d0de9bd5b367641608c9a261c744b89d03e0288e058c54e63090",
           "size": 828343
         },
         "target.spm": {
-          "git_blob_sha1": "e8b2abfac0db719b8fb1aab073e08195c1ed7e2f",
+          "sha256": "8276037bb04a891dc44eb7554c993477aed83be87c462e7173389dfe2c0d319b",
           "size": 1014706
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "6bb5d46c651598f250dd32beaf498fa9d27c981c",
+          "sha256": "0a40c65f775e5ccc0faa30eb69b3cbc32774615d210bd8a1e40c0ecbefb4b3a9",
           "size": 44
         },
         "vocab.json": {
-          "git_blob_sha1": "67038795d5bb4a86d4160a8cbb42c8e5774931a2",
+          "sha256": "440fdc82d901f7ec8055c44ef918fcf6eaf3cc8bc54cd629fa8d5f3ca78d309d",
           "size": 2405314
         }
       }
@@ -235,11 +235,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "c466f3d5269dde68a906fe6188da153735ee2e34",
+          "sha256": "357d6b73c381b9a5f2456566223de2e33b8f171004f8db04f91d14c78f87ca05",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "a636859e23a61ea091379d32c7c90ee29a29db7e",
+          "sha256": "d53ccf671da7f1340742d1c4167d2debca314e7074f43c618ac72fa611158af3",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -247,19 +247,19 @@
           "size": 298201125
         },
         "source.spm": {
-          "git_blob_sha1": "0bc3db9772d246f60abf68586e0b5fe21ec9b271",
+          "sha256": "e1f271f31de0b5a2047d1adacac11a6ba0d82a85b5dfc6cb71bbf80363e5ea5f",
           "size": 818487
         },
         "target.spm": {
-          "git_blob_sha1": "fddb8ef8c10fa85e1b4df6b9f2b1a8ddb867a969",
+          "sha256": "b7bd1556ea7c8357195d8bfda93573d3fa5823c2e53129827e38e454d485c627",
           "size": 823430
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "6c3a9dff81bb17bbf771d512faef9aa1f1277037",
+          "sha256": "bba8d53abfc23161fd9adb0cccb49d51b031f85b0db739016734a713def8c21b",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "f8786050f14cb3029be08c089bf12d1ca3ed752f",
+          "sha256": "134995e80e0c82143f2884aa9a4825072940dd084a40110dc542e2824b55b31b",
           "size": 1446506
         }
       }
@@ -272,11 +272,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "94f25b21197a7e9c6d828a26102a4b6714150ef1",
+          "sha256": "ccb9506cac4762c47a110f51f9f242f5eeb3b731335ca89809da08ac906b4bda",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "4e54ed61303020bda0c53dcd0baf05a1af5a4351",
+          "sha256": "5a1ab189c534a643a617b2d1ae3a4605df73722c59cd6c22932baaa11367ca8c",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -284,19 +284,19 @@
           "size": 295724361
         },
         "source.spm": {
-          "git_blob_sha1": "6cd2660593e325242d62258bd20304f7931fa0ac",
+          "sha256": "f041cfa285ef822d251a8d27cc133e8e8c3b94d5245ac76c38c88ec1823f7795",
           "size": 828729
         },
         "target.spm": {
-          "git_blob_sha1": "0ad15486cce8f30122cb6b374e95a5fd23792a1d",
+          "sha256": "b2eaec1a41aba5bdcf1f3e83b8fc96bb8d495b7a386d39a3a2673ebb65481afb",
           "size": 819575
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "d1d933c62ca2e61fc24ffb514047aa4b99a91d21",
+          "sha256": "b5fc4e65c66d1e54ddcf0c39aff5d965acfdf7cef017cb85d05e52b401855684",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "87a37e34646dcd1eadf53fc25b0d310454a70651",
+          "sha256": "49bc8d704b7095c0bc1c674d25f7702f6156ed1282853f129983ab120142483c",
           "size": 1333770
         }
       }
@@ -309,11 +309,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "503895bfd393172069ea77c3504af48f26628bb6",
+          "sha256": "79368831c404634dea826e5ccc0a17619810823e88a707984dda9c032c83af82",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "d07c1953c939f81666c47f684094f0957a6c1b4e",
+          "sha256": "c6aec1319d8145276c813f819bbb4f0b75d2519aa6e29bd3dd9a2caed77b9ad5",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -321,19 +321,19 @@
           "size": 301724409
         },
         "source.spm": {
-          "git_blob_sha1": "53c3428040f6e99abf5b44750e05c41354ca4297",
+          "sha256": "32812bb294c5e90650d6f27cedc53360a389c47f03e879aefa8b175e4fc92c31",
           "size": 828445
         },
         "target.spm": {
-          "git_blob_sha1": "ff687e47681cf8bc1e64227fcb83d84044b25a23",
+          "sha256": "6dad43eed93e6600fa3fac9665b8c32fb186c43b0fc98aeede289f472693d291",
           "size": 1001548
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "149eeaab136885c50906bb37efab35c5e6243bdb",
+          "sha256": "0b1680f91aa49ffb82e5a6d1cd462bab5c57e7fcb84a776bad07a7ce893aa605",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "c1f15d27b5ebd853866bab0e7ea9aff80dc5ab04",
+          "sha256": "8a19643feb2ac912a480b08c3bcd69c7eaf1f44e91e6a4b04fa8806bfb889918",
           "size": 2329998
         }
       }
@@ -346,11 +346,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "7eae387e76d9930d644a250ba780aec7cd9139a3",
+          "sha256": "512cf85ef5a0e52253f2eafca0efd886a16d90c025910966dfae2ef68f4acffc",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "f98da88b4b0a275614f51357591739762a6b1e8b",
+          "sha256": "55e1205dca7dc88106058631a3ff773a9643db1baab0fa489005f62c7b028374",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -358,19 +358,19 @@
           "size": 304494609
         },
         "source.spm": {
-          "git_blob_sha1": "5c155f09be77af15356f445fe789cbac68726750",
+          "sha256": "4c6cf9cacbfbf82db361e3e07df76172cce7d1ef683d4e7d090349c84246caf0",
           "size": 828663
         },
         "target.spm": {
-          "git_blob_sha1": "bdba82aab2dbdc104e2ac2b0a2ab2d4d9d11bdb7",
+          "sha256": "d15fb47311fe1d385213350041a25dcb2f2b0ceb7d7102b7853b1405b33fd794",
           "size": 818345
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "e236787bdfd339281715c59fa80dffa91c4f86c0",
+          "sha256": "b33144660126c123b802184279637fdc24c9d84b356c2b1d1e79795ce7aa5cb7",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "45f88ee2cd64fd8c7fb793dc4824097073b294a1",
+          "sha256": "5afdba8ce02954340f89ca24f6f877b3fb89d2f4d764c43e8b99bca12f7c6b0f",
           "size": 1465772
         }
       }
@@ -383,11 +383,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "1016354ed71bb7cc5c9ac0cfc5a6ecfa36197d45",
+          "sha256": "2373c1036c20af2d1fbdf5c201bf50db53e2cc7e81c9846a928db6a66d7def40",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "0b5a2a633e87de620050b3cb76ddf130cf3d9600",
+          "sha256": "b5a96544fd5fdbeda24e56069505b83799119b8de6b7ea354e8bb33fcc06b05a",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -395,19 +395,19 @@
           "size": 304190913
         },
         "source.spm": {
-          "git_blob_sha1": "a79b293297cdd423189ef296edd4ed21b7500d6f",
+          "sha256": "965802053f4a59f81d48283bd1160ed49950124891f8f532d98945de4f5e58eb",
           "size": 827737
         },
         "target.spm": {
-          "git_blob_sha1": "cbc015567f3926150096b7f3f950457a715b97af",
+          "sha256": "e9a9acb44b4f88235ca6cc9f0b4546f942ba34fb1b27937b11386cc8db63ee83",
           "size": 812399
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "2e7e4de3efb8845dbc93dcededb8535b796b0627",
+          "sha256": "af03f50272a100d36ffc9fe41f06ebfa0be268abfa73253940557a3e64e7ac0b",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "b32183440552ca7187264700c0a6db8c6f000825",
+          "sha256": "f0b50c6f6c01e5d7ad62872e61aefe1ddeb52c7740c80f0caa16cc6c0bdd129b",
           "size": 1464136
         }
       }
@@ -420,11 +420,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "4b372ddbfd01eae1198f4a8edf05446120004af5",
+          "sha256": "c81f1526c4c1264e08fd60e652823a0136b4af98940c8ed486b01987f8136c16",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "7a92572ea73b12051b5cfaa3cb435103339d32be",
+          "sha256": "f3fa7fedfe31633a7070c5342c258a01312ce95fd9f5601d9632e0b4a0353cec",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -432,19 +432,19 @@
           "size": 299159409
         },
         "source.spm": {
-          "git_blob_sha1": "954c6721b31cbbc888efc091c51fdf1ad971651a",
+          "sha256": "e2c0bce155991c19f2bddaafb9267569512d40ac8df8d2e196b0fa868f64c1d5",
           "size": 817418
         },
         "target.spm": {
-          "git_blob_sha1": "c7e36c30a62ffa399619a1e9d2b92f48241123b6",
+          "sha256": "40570156ff45e15f0f55bd51e2da055128a38cdc3ee86fd8db20fe34102b41e7",
           "size": 808518
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "cbe7d2ff7f59ab9373793a2887f3ca6f5462f9fa",
+          "sha256": "8acdc51b0452288e591f798f4e84e45a828499ee99e7a2778fa4139ca83a046f",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "ca3340b8fcd056519ec2e641ed7769f30cb8e989",
+          "sha256": "9c0f6a454632bb9edd2e45437ec68a76a34581450500ca76016b9dec3d43cc70",
           "size": 1365828
         }
       }
@@ -457,11 +457,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "5fe67e9bde115f43c21f3fcdaef276d9284b43e8",
+          "sha256": "ee8129d3503d93a8cf731aa2bd1d50f6c8b0a3c2554e43aa632bcc82f0345c8c",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "e41574be079a0d8010c2635934ad0e2b92554a35",
+          "sha256": "3ab047442fac16e45d508231c191cba86f50207d0ee52ac6ac762b32d989975c",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -469,19 +469,19 @@
           "size": 299097849
         },
         "source.spm": {
-          "git_blob_sha1": "dd6bfa8a4caad463cf9df3ee71e658391bc9dde6",
+          "sha256": "de3b166a4308953ed8a7314d49fa86eccda1d04ddd05690cee6670b01892e271",
           "size": 818916
         },
         "target.spm": {
-          "git_blob_sha1": "25b51ece4628d6c23fa3e22744ac9071e25bf899",
+          "sha256": "246054185680358e2fe8ea9ba30e108b5285dcd50baa9c10d84178dcbd152388",
           "size": 844348
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "e29e137311a7e27f1ff68dcf1eb84f624ac828b8",
+          "sha256": "c2ca1e529b28251902669d9c40ad63bfafb77c68ec545742ce696761bb6f4364",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "8a04a69369e6c12c78963592e0a87e6c06fe8131",
+          "sha256": "70a76df4a3a9f6ad06fc11f9ee7d75df70ab9bd34be056f4cf74ffe7d2ae522b",
           "size": 1478338
         }
       }
@@ -494,11 +494,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "99c7dac3789bfc0bdb4548ed04a55237b802040c",
+          "sha256": "48677e6a7eb5f62ce990cb149927d19de2d73d4d6e220aae18d44e5539dfda3c",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "c801dfd1e8d3ecc882e34002c500aaacaa008e02",
+          "sha256": "5fc0851f7e45e80ff6aacbae3c7d91c360d1eb3154e392a465856cd90896cd6e",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -506,19 +506,19 @@
           "size": 301552041
         },
         "source.spm": {
-          "git_blob_sha1": "f5c8b95623463ccf7a97135c6c1f87c89ff3d6d5",
+          "sha256": "32960f04ff0fdd9c51446dabd675948b92074547cb7275551c2f2595d68b2bb0",
           "size": 829341
         },
         "target.spm": {
-          "git_blob_sha1": "71a8e46a09cdd96eb586acd72dcf9dfdc3b19fd4",
+          "sha256": "96766b8865772f73f02de781eac203a2f5206f2461b4603061ab7c6aa2aa73d7",
           "size": 814042
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "00558dc6362c7d1136b1aed1d8037a83eb5a9cdc",
+          "sha256": "5d4c49ba380ded140bc774f7ce5436a5752c91282d93f34c63c590d332ae4c9e",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "a2046e6fe67a5df102515d97192e4187c3da15e4",
+          "sha256": "d595cc16f44629ca4621d014ec06da83a98616f97c2b3a0b26988e3292f2c8c4",
           "size": 1388022
         }
       }
@@ -531,11 +531,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "a39af86fa50b07f99c876c7f99e21b195edf45f1",
+          "sha256": "3f33f8757b6e4deb7a63572bd3aff30326f61912889a6ea3e4b6b7a2ede0efc3",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "e33e2b332e2f708a60ffaf8842755d92a9024d80",
+          "sha256": "a43855328fc1ae4d6cf56465250f79ed464b5c0e825fd65c58fb2b2bf34ae4a7",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -543,19 +543,19 @@
           "size": 299489781
         },
         "source.spm": {
-          "git_blob_sha1": "9a50e9e6c859f0a56e611c53bdf2326801709cf1",
+          "sha256": "e3e020a03c9edbcae1a56a9db2c04ea8c9cfdd883c54f3aa50a5a069a71b2d5b",
           "size": 821071
         },
         "target.spm": {
-          "git_blob_sha1": "1fe1cab5c23d963f6c83521e817e63a7751a000d",
+          "sha256": "b6fd5caf4bb999755888aedb9bc1a71494084c4f3cb7ee1cd71a8e740b0b9453",
           "size": 827465
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "c1df0fbb39577d6456a99508971326d9f56b74bb",
+          "sha256": "88bc65b26e817f8e5d0f4231b0cf89d14a2f7eefbc5ad1ac629bb6ace7a796b8",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "df3176a1e31d0b5b1121ef7442bef84a749be02c",
+          "sha256": "3f98f8a089d7c8482d59958fef9448032032ebcc53f35c44d637870324d0a367",
           "size": 1408351
         }
       }
@@ -568,11 +568,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "ffba98ce7c926eaa2e4fac30893012accac20559",
+          "sha256": "5cea0363928a1580d8fe112a5a95f00441e1bd3d1dee98c4d9dbbded3c84e1a0",
           "size": 1394
         },
         "generation_config.json": {
-          "git_blob_sha1": "e689f0b4e0dae4ea0699bb9887995ca88802e8ea",
+          "sha256": "c9cd758110eb68fc6094f2feb44a3e8d75cde92841e83a07d5b9c213231449bd",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -580,19 +580,19 @@
           "size": 307002153
         },
         "source.spm": {
-          "git_blob_sha1": "acfb1f209f0daf2ae9cd271f1ddd7078d2327837",
+          "sha256": "2aee234f51ba14a4f27d0fb1748bc2d75091b0028b4bc5938ef31a825c876d7e",
           "size": 846351
         },
         "target.spm": {
-          "git_blob_sha1": "7378b8b31e54d4503669d986775d1986b15d1a1c",
+          "sha256": "46a8448009404dafd7bf71f43e56de59f42008624792d5e2b9ac12c67819e8fc",
           "size": 1031063
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "a93c112b6a33987825bfc35bc639ece096490a4a",
+          "sha256": "d531f1047da7e60e06a82861626ae90143bd23e358fb8f24e252630c3fc16416",
           "size": 44
         },
         "vocab.json": {
-          "git_blob_sha1": "f2f75331bfa5b26cf1f3ea4d82ebc60e15dfb5fc",
+          "sha256": "b6898fb0a55920afbe54021a07871e727b59544d61b1b9a129941b6eeb95edef",
           "size": 2510373
         }
       }
@@ -605,11 +605,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "86d3ac2b3fdfbd1c3c48e58eb3e25e1c89c7e429",
+          "sha256": "606618c92703cb3933b27f4c494e0f132ec94ba51eadd374f8441c29c8ee4339",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "35a529abecbd2ab2239ae1cd620b4aed3afec9a8",
+          "sha256": "8c51a6dfd9c0c6924b287ae8ac38cf92b570d9f72bfe52f4da14d61d84708e8d",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -617,19 +617,19 @@
           "size": 300887193
         },
         "source.spm": {
-          "git_blob_sha1": "c372f65a89abd625c51df53e46a759d904bb9e55",
+          "sha256": "8808225d3a22c80125e8b2935f84d399cc0bffa502bb2aa25e7f279f4af15829",
           "size": 788572
         },
         "target.spm": {
-          "git_blob_sha1": "b3f0f7858ec6758b9f4891de33ed3c7acde833ca",
+          "sha256": "459a405b3563cdbd0c153fc11887248a160abc00679094854fb3717385370b80",
           "size": 816966
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "87def4517e020ed381207ab583cae5bfb1ea0317",
+          "sha256": "94d64bf39e7b6afaa09a2a0581745ad580fd8b168371522b68ed80d1cfac53ba",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "2f4d3c12a74555579e122ac428ec3201744ae3c5",
+          "sha256": "29ae15ef83c4c89cac9b875e92f5e49e484ef2a18ce2ff9fa506a52f492a3663",
           "size": 1392122
         }
       }
@@ -642,11 +642,11 @@
       "hub_license_tag": "apache-2.0",
       "files": {
         "config.json": {
-          "git_blob_sha1": "a27f8497b75a1f3ddcf95c687c77038c71c1063a",
+          "sha256": "1fe1beb8c0d7836d9ca4025fd4416b23d35c32cd85a8ab4897610f8dacf32ba8",
           "size": 1381
         },
         "generation_config.json": {
-          "git_blob_sha1": "d13b10b37f067d9ce8daab263497b8f1bbf481a6",
+          "sha256": "e02f967ce4626b3d2821f784366c5f055404b089bf7cb903d86964dcda7d13e3",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -654,19 +654,19 @@
           "size": 301876257
         },
         "source.spm": {
-          "git_blob_sha1": "eda006fee85c568ee1908918e676eece331fe355",
+          "sha256": "5c99b71996bd305cc2e602ff498b6232d97c2c8fc650c7797b8a6fcc71b2bc8e",
           "size": 789505
         },
         "target.spm": {
-          "git_blob_sha1": "650e0197d623a683a286e07560ed525bb21b74bb",
+          "sha256": "532600fd2cbe88ecce896c892ffc7b48f21ca8d821cfd479fdb4b12158c73784",
           "size": 829895
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "a392475559befcc52a581875a68becbcf8d9747e",
+          "sha256": "bf049b801aad0c9fc5acb3c15ffd7f37f21ddbba46473793a502f259d662a66d",
           "size": 42
         },
         "vocab.json": {
-          "git_blob_sha1": "a5b761e0e76883422c7bd3850ee7e26eec2511b1",
+          "sha256": "f933c1374027186cbde2ce24517e307b27751c3e3fe910262653656037ff2326",
           "size": 1461131
         }
       }
@@ -680,11 +680,11 @@
       "target_token": ">>srp_Cyrl<<",
       "files": {
         "config.json": {
-          "git_blob_sha1": "adb72540637890a46d3bceeff8a8d6faead6a349",
+          "sha256": "9db4bce4da49db81f269a826b194c8d574e1a5ef6dac1423a78827821ada9e09",
           "size": 1395
         },
         "generation_config.json": {
-          "git_blob_sha1": "99fae695f80e4997cf2daeb95175e95250f848a2",
+          "sha256": "09711ad978a650bbf3b767641560aeb88bd2d2bb4a2c6bbed7ae692014cf3253",
           "size": 293
         },
         "pytorch_model.bin": {
@@ -692,19 +692,19 @@
           "size": 297064317
         },
         "source.spm": {
-          "git_blob_sha1": "18b97236ead86ec73755331a75ef881fe46b7049",
+          "sha256": "d0e1df7aedc416b6bda4c48b77ba3e08ab00d342f341412eb0173f67fd1273a7",
           "size": 791933
         },
         "target.spm": {
-          "git_blob_sha1": "22603b79f0bce4c74bf314f7b0615fdb447616d2",
+          "sha256": "2812eaa3c645a6b9bfc4ea684d5e0ee373ace6edbd8ab2fb1a61e7592397efb8",
           "size": 849610
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "dfc27c2c47197b67ed6c99ad42770819302d6dc4",
+          "sha256": "41d7a91e6c7cce221a35657bc74fc90eacea8ff2d9f275df8cb58977be0f3139",
           "size": 44
         },
         "vocab.json": {
-          "git_blob_sha1": "4e4737b23be225a649d896151d3cd46920848de2",
+          "sha256": "00f090c0432f04959da6c91746496c0a484841da00225858d4de704bd7e861f0",
           "size": 1609736
         }
       }
@@ -718,11 +718,11 @@
       "target_token": ">>por<<",
       "files": {
         "config.json": {
-          "git_blob_sha1": "59a7056d6a45fc99f6e5a67ac17a1d5d8f85e530",
+          "sha256": "ca76b1818f066007e94fb2519c0752320cee36a5d4947bf7ef4477c845feacc5",
           "size": 1076
         },
         "generation_config.json": {
-          "git_blob_sha1": "50a70dcc4e4b72eeeb8cb88be348df281e0743ac",
+          "sha256": "0cf63469feb877c42fee042a5e9f429117297abee3d5641a4c347fec09597126",
           "size": 301
         },
         "pytorch_model.bin": {
@@ -734,7 +734,7 @@
           "size": 802741
         },
         "special_tokens_map.json": {
-          "git_blob_sha1": "6dc4d430ddbd24171268d73da061ce9f0b092911",
+          "sha256": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
           "size": 65
         },
         "target.spm": {
@@ -742,11 +742,11 @@
           "size": 824855
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "0e250176a95ca43504b8d906c2111dad790602fa",
+          "sha256": "ad3762b908f346ceb1427259c041728c5e113a137e88b3e8153f6d8d62e9ceed",
           "size": 337
         },
         "vocab.json": {
-          "git_blob_sha1": "5cd4d0600f34c66f46a449ed68ae89b54b872d1c",
+          "sha256": "dad10ad0acbf34ad92af16cb37fd71732d2b73851274698d58c5439386b506a1",
           "size": 1380764
         }
       }
@@ -760,11 +760,11 @@
       "target_token": ">>lav<<",
       "files": {
         "config.json": {
-          "git_blob_sha1": "677a933b6142399f15236299c8ba5fa8216259f7",
+          "sha256": "f32c1d49ac0bd361007b4071d53c60302cfffb401bdf7bc2551ce0e9bea668bc",
           "size": 1076
         },
         "generation_config.json": {
-          "git_blob_sha1": "1c728429be1c666536aff4d1aefb9ceb55531eb7",
+          "sha256": "489050d6dd552d6d1702f3525785f57a8e0b4fdc61f83b3416eee837c0031177",
           "size": 301
         },
         "pytorch_model.bin": {
@@ -776,7 +776,7 @@
           "size": 798014
         },
         "special_tokens_map.json": {
-          "git_blob_sha1": "6dc4d430ddbd24171268d73da061ce9f0b092911",
+          "sha256": "09059cedc26bc46bc09a52f05b92d4922e11917e87f3b92059bb1a63a59ab2c4",
           "size": 65
         },
         "target.spm": {
@@ -784,11 +784,11 @@
           "size": 838711
         },
         "tokenizer_config.json": {
-          "git_blob_sha1": "1f9a646d79efe81e64fdd61fe9071f7d1a6c6561",
+          "sha256": "0b739f4d05f57e8cb52b9680c4c2b10bbbce5d330f63fceeb133f63391025f10",
           "size": 337
         },
         "vocab.json": {
-          "git_blob_sha1": "08569c4a128286e9ae686c5e14afc83ece40b9c5",
+          "sha256": "a80065af55e815ca39bdac3ecb723bb866d37b62c1bea4fd8142fc960e55af1a",
           "size": 1533412
         }
       }

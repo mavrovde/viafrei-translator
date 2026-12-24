@@ -2,6 +2,8 @@ package translation_test
 
 import (
 	"encoding/json"
+	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"strconv"
@@ -9,6 +11,26 @@ import (
 
 	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 )
+
+// GoldenSentence is a sentence of a plan, with its translations filled back.
+type GoldenSentence struct {
+	De            string  `json:"de"`
+	Template      *string `json:"template"`
+	Masked        string  `json:"masked"`
+	Slots         []struct{ Kind, De string }
+	Key           string  `json:"key"`
+	Kept          string  `json:"kept"`
+	KeptFilled    *string `json:"keptFilled"`
+	Doubled       string  `json:"doubled"`
+	DoubledFilled *string `json:"doubledFilled"`
+}
+
+// GoldenPlan is a message's plan in one language.
+type GoldenPlan struct {
+	Keys      []string         `json:"keys"`
+	Assembled *string          `json:"assembled"`
+	Sentences []GoldenSentence `json:"sentences"`
+}
 
 // Golden is test/parity/translation/golden.json: the platform's own
 // sentence planner and its place render's translation step run on a set of
@@ -20,24 +42,10 @@ type Golden struct {
 		Item struct {
 			Road, Section, Direction, Junction, NearStreet *string
 		} `json:"item"`
-		Place     *string  `json:"place"`
-		Names     []string `json:"names"`
-		Sentences []string `json:"sentences"`
-		Plans     map[string]struct {
-			Keys      []string `json:"keys"`
-			Assembled *string  `json:"assembled"`
-			Sentences []struct {
-				De            string  `json:"de"`
-				Template      *string `json:"template"`
-				Masked        string  `json:"masked"`
-				Slots         []struct{ Kind, De string }
-				Key           string  `json:"key"`
-				Kept          string  `json:"kept"`
-				KeptFilled    *string `json:"keptFilled"`
-				Doubled       string  `json:"doubled"`
-				DoubledFilled *string `json:"doubledFilled"`
-			} `json:"sentences"`
-		} `json:"plans"`
+		Place     *string               `json:"place"`
+		Names     []string              `json:"names"`
+		Sentences []string              `json:"sentences"`
+		Plans     map[string]GoldenPlan `json:"plans"`
 	} `json:"messages"`
 	Intact []struct {
 		Text   string `json:"text"`
@@ -114,57 +122,9 @@ func TestThePlannerIsThePlatforms(t *testing.T) {
 	// own (run in parallel, a leaf's time would count the others' too).
 	langs := 0
 	t.Run("messages", func(t *testing.T) {
-		for i, m := range g.Messages {
+		for i := range g.Messages {
 			t.Run(strconv.Itoa(i), func(t *testing.T) {
-				names := translation.NamesOf(rowOf(g, i))
-				got := make([]string, 0, len(names))
-				for n := range names {
-					got = append(got, n)
-				}
-				slices.Sort(got)
-				if !slices.Equal(got, m.Names) && (len(got) > 0 || len(m.Names) > 0) {
-					t.Errorf("message %d: names %q, the platform %q", i, got, m.Names)
-				}
-				if s := translation.Sentences(m.Text); !slices.Equal(s, m.Sentences) {
-					t.Errorf("message %d: sentences %q, the platform %q", i, s, m.Sentences)
-				}
-				for lang, want := range m.Plans {
-					langs++
-					p := translation.PlanOf(m.Text, lang, names)
-					if len(p.Sentences) != len(want.Sentences) {
-						t.Fatalf("message %d %s: %d sentences, the platform %d", i, lang, len(p.Sentences), len(want.Sentences))
-					}
-					if k := p.Keys(); !slices.Equal(k, want.Keys) && (len(k) > 0 || len(want.Keys) > 0) {
-						t.Errorf("message %d %s: keys %q, the platform %q", i, lang, k, want.Keys)
-					}
-					cached := map[string]string{}
-					for j, w := range want.Sentences {
-						s := p.Sentences[j]
-						if s.De != w.De || s.Templated != (w.Template != nil) || s.Template != str(w.Template) {
-							t.Errorf("message %d %s sentence %d: template %q, the platform %q", i, lang, j, s.Template, str(w.Template))
-						}
-						if s.Masked.Text != w.Masked || s.Key != w.Key {
-							t.Errorf("message %d %s sentence %d: masked %q, the platform %q", i, lang, j, s.Masked.Text, w.Masked)
-						}
-						slots := make([]struct{ Kind, De string }, len(s.Masked.Slots))
-						for k, sl := range s.Masked.Slots {
-							slots[k] = struct{ Kind, De string }{string(sl.Kind), sl.De}
-						}
-						if !slices.Equal(slots, w.Slots) && (len(slots) > 0 || len(w.Slots) > 0) {
-							t.Errorf("message %d %s sentence %d: slots %v, the platform %v", i, lang, j, slots, w.Slots)
-						}
-						if f, ok := translation.Unmask(w.Kept, s.Masked.Slots, lang); ok != (w.KeptFilled != nil) || f != str(w.KeptFilled) {
-							t.Errorf("message %d %s sentence %d: filled %q, the platform %q", i, lang, j, f, str(w.KeptFilled))
-						}
-						if f, ok := translation.Unmask(w.Doubled, s.Masked.Slots, lang); ok != (w.DoubledFilled != nil) || f != str(w.DoubledFilled) {
-							t.Errorf("message %d %s sentence %d: doubled filled %q, the platform %q", i, lang, j, f, str(w.DoubledFilled))
-						}
-						cached[s.Key] = w.Kept
-					}
-					if a, _, ok := p.Assemble(cached); ok != (want.Assembled != nil) || a != str(want.Assembled) {
-						t.Errorf("message %d %s: assembled %q, the platform %q", i, lang, a, str(want.Assembled))
-					}
-				}
+				langs += sameMessage(t, g, i)
 			})
 		}
 	})
@@ -175,5 +135,65 @@ func TestThePlannerIsThePlatforms(t *testing.T) {
 	}
 	if langs < 300 {
 		t.Errorf("%d plans compared", langs)
+	}
+}
+
+// sameMessage holds a message's names, sentences and plans to the platform's,
+// and answers how many plans it compared.
+func sameMessage(t *testing.T, g Golden, i int) int {
+	t.Helper()
+	m, names := g.Messages[i], translation.NamesOf(rowOf(g, i))
+	if got := slices.Sorted(maps.Keys(names)); !slices.Equal(got, m.Names) {
+		t.Errorf("message %d: names %q, the platform %q", i, got, m.Names)
+	}
+	if s := translation.Sentences(m.Text); !slices.Equal(s, m.Sentences) {
+		t.Errorf("message %d: sentences %q, the platform %q", i, s, m.Sentences)
+	}
+	for lang, want := range m.Plans {
+		samePlan(t, fmt.Sprintf("message %d %s", i, lang), lang, translation.PlanOf(m.Text, lang, names), want)
+	}
+	return len(m.Plans)
+}
+
+// samePlan holds a plan to the platform's.
+func samePlan(t *testing.T, what, lang string, p translation.Plan, want GoldenPlan) {
+	t.Helper()
+	if len(p.Sentences) != len(want.Sentences) {
+		t.Fatalf("%s: %d sentences, the platform %d", what, len(p.Sentences), len(want.Sentences))
+	}
+	if k := p.Keys(); !slices.Equal(k, want.Keys) {
+		t.Errorf("%s: keys %q, the platform %q", what, k, want.Keys)
+	}
+	cached := map[string]string{}
+	for j, w := range want.Sentences {
+		sameSentence(t, fmt.Sprintf("%s sentence %d", what, j), lang, p.Sentences[j], w)
+		cached[p.Sentences[j].Key] = w.Kept
+	}
+	if a, _, ok := p.Assemble(cached); ok != (want.Assembled != nil) || a != str(want.Assembled) {
+		t.Errorf("%s: assembled %q, the platform %q", what, a, str(want.Assembled))
+	}
+}
+
+// sameSentence holds a sentence of a plan to the platform's.
+func sameSentence(t *testing.T, what, lang string, s translation.Sentence, w GoldenSentence) {
+	t.Helper()
+	if s.De != w.De || s.Templated != (w.Template != nil) || s.Template != str(w.Template) {
+		t.Errorf("%s: template %q, the platform %q", what, s.Template, str(w.Template))
+	}
+	if s.Masked.Text != w.Masked || s.Key != w.Key {
+		t.Errorf("%s: masked %q, the platform %q", what, s.Masked.Text, w.Masked)
+	}
+	slots := make([]struct{ Kind, De string }, len(s.Masked.Slots))
+	for k, sl := range s.Masked.Slots {
+		slots[k] = struct{ Kind, De string }{string(sl.Kind), sl.De}
+	}
+	if !slices.Equal(slots, w.Slots) {
+		t.Errorf("%s: slots %v, the platform %v", what, slots, w.Slots)
+	}
+	if f, ok := translation.Unmask(w.Kept, s.Masked.Slots, lang); ok != (w.KeptFilled != nil) || f != str(w.KeptFilled) {
+		t.Errorf("%s: filled %q, the platform %q", what, f, str(w.KeptFilled))
+	}
+	if f, ok := translation.Unmask(w.Doubled, s.Masked.Slots, lang); ok != (w.DoubledFilled != nil) || f != str(w.DoubledFilled) {
+		t.Errorf("%s: doubled filled %q, the platform %q", what, f, str(w.DoubledFilled))
 	}
 }

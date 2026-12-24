@@ -65,13 +65,8 @@ func loadGlossary(raw []byte, packs map[string]Pack) (*glossary, error) {
 	var words []string
 	for i := range f.Terms {
 		t := &f.Terms[i]
-		if len(t.De) == 0 || len(t.Terms) != len(packs) {
-			return nil, fmt.Errorf("glossary: %s: %d German words, %d languages of %d", t.Key, len(t.De), len(t.Terms), len(packs))
-		}
-		for lang, w := range t.Terms {
-			if _, ok := packs[lang]; !ok || strings.TrimSpace(w) == "" || codeShape.MatchString(w) {
-				return nil, fmt.Errorf("glossary: %s: %s %q", t.Key, lang, w)
-			}
+		if err := t.check(packs); err != nil {
+			return nil, err
 		}
 		for _, de := range t.De {
 			if de == "" || g.byDe[fold(de)] != nil {
@@ -86,6 +81,19 @@ func loadGlossary(raw []byte, packs map[string]Pack) (*glossary, error) {
 	g.terms = f.Terms
 	g.re = regexp.MustCompile("(?i)" + strings.Join(words, "|"))
 	return g, nil
+}
+
+// check holds a term to German words and a word in exactly the packs' languages.
+func (t *Term) check(packs map[string]Pack) error {
+	if len(t.De) == 0 || len(t.Terms) != len(packs) {
+		return fmt.Errorf("glossary: %s: %d German words, %d languages of %d", t.Key, len(t.De), len(t.Terms), len(packs))
+	}
+	for lang, w := range t.Terms {
+		if _, ok := packs[lang]; !ok || strings.TrimSpace(w) == "" || codeShape.MatchString(w) {
+			return fmt.Errorf("glossary: %s: %s %q", t.Key, lang, w)
+		}
+	}
+	return nil
 }
 
 // codeShape is a raw publisher code's shape: a lower-case word with an

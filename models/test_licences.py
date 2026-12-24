@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from importlib import metadata
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import licences  # noqa: E402
@@ -46,6 +47,18 @@ class Licences(unittest.TestCase):
             with open(os.path.join(out, "ctranslate2", "ctranslate2.dist-info", "LICENSE"), encoding="utf-8") as fh:
                 self.assertEqual(fh.read(), "MIT")
             self.assertFalse(os.path.exists(os.path.join(out, "beta")))
+
+    def test_a_text_outside_the_directory_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            out = os.path.join(root, "a", "b", "out")
+            text = os.path.join(root, "text")
+            with open(text, "w", encoding="utf-8") as fh:
+                fh.write("text")
+            # A package that only claims such a file: the test itself writes nothing outside.
+            bad = SimpleNamespace(metadata={"Name": "delta"}, files=["delta-1.dist-info/LICENSE", "../x-1.dist-info/LICENSE"], locate_file=lambda _f: text)
+            with self.assertRaisesRegex(ValueError, "outside its directory"):
+                licences.collect([bad], root, out)
+            self.assertFalse(os.path.exists(os.path.join(out, "x-1.dist-info")))
 
     def test_a_library_with_the_cuda_runtime_is_no_release(self) -> None:
         with tempfile.TemporaryDirectory() as root:

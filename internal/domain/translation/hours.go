@@ -48,67 +48,20 @@ func workdaysIn(lang string) (all, but string) {
 // ("2024", "9.75") or words in no order the table reads: it stays as
 // published.
 func HoursPlanOf(text, lang string) (Plan, bool) {
-	words, ok := hoursWords[lang]
+	_, ok := hoursWords[lang]
 	de := Normalise(text)
-	var ts []string
-	var gaps []bool
-	for rest := de; rest != ""; {
-		trimmed := strings.TrimLeft(rest, " ")
-		t := hoursToken.FindString(trimmed)
-		if t == "" {
-			return Plan{}, false
-		}
-		ts, gaps, rest = append(ts, t), append(gaps, len(trimmed) < len(rest)), trimmed[len(t):]
-	}
+	ts, gaps := hoursTokens(de)
 	if !ok || len(ts) == 0 {
 		return Plan{}, false
 	}
-	at := func(i int) string {
-		if i < 0 || i >= len(ts) {
-			return ""
-		}
-		return ts[i]
-	}
 	var out strings.Builder
 	for i, t := range ts {
-		say := ""
-		m := hoursTime.FindStringSubmatch(t)
-		switch {
-		case m != nil:
-			if hoursTime.MatchString(at(i-1)) || m[2]+m[4] == "" && !saysHours(ts[i+1:]) {
-				return Plan{}, false
-			}
-			say = m[1] + m[3] + ":" + cmp.Or(m[2]+m[4], "00")
-		case t == "bis":
-			before, after := at(i-1), at(i+1)
-			hour := hoursTime.MatchString(after)
-			switch {
-			case hour && (hoursTime.MatchString(before) || before == "Uhr"), slices.Contains(weekdays, before) && slices.Contains(weekdays, after):
-				say = "–"
-			case hour:
-				say = words[t]
-			default:
-				return Plan{}, false
-			}
-		case t == workdays:
-			if slices.ContainsFunc(ts, func(d string) bool { return slices.Contains(weekdays, d) }) {
-				return Plan{}, false
-			}
-			say, _ = workdaysIn(lang)
-			if hoursTime.MatchString(at(i + 1)) {
-				say += ","
-			}
-		case t == "Uhr":
-			if !hoursTime.MatchString(at(i - 1)) {
-				return Plan{}, false
-			}
-			continue // the minutes say that these are hours
-		case words[t] != "":
-			say = words[t]
-		case unicode.IsLetter([]rune(t)[0]), unicode.IsDigit([]rune(t)[0]):
+		say, ok := hoursSay(ts, i, lang)
+		if !ok {
 			return Plan{}, false
-		default:
-			say = t
+		}
+		if t == "Uhr" {
+			continue // the minutes say that these are hours
 		}
 		if gaps[i] && out.Len() > 0 {
 			out.WriteByte(' ')
@@ -116,6 +69,73 @@ func HoursPlanOf(text, lang string) (Plan, bool) {
 		out.WriteString(say)
 	}
 	return Plan{Lang: lang, Sentences: []Sentence{{De: de, Template: out.String(), Templated: true}}}, true
+}
+
+// hoursTokens are the tokens of a text of hours, and whether a space stands
+// before each; none when it holds anything else.
+func hoursTokens(de string) (ts []string, gaps []bool) {
+	for rest := de; rest != ""; {
+		trimmed := strings.TrimLeft(rest, " ")
+		t := hoursToken.FindString(trimmed)
+		if t == "" {
+			return nil, nil
+		}
+		ts, gaps, rest = append(ts, t), append(gaps, len(trimmed) < len(rest)), trimmed[len(t):]
+	}
+	return ts, gaps
+}
+
+// tokenAt is the token at i, empty outside the text.
+func tokenAt(ts []string, i int) string {
+	if i < 0 || i >= len(ts) {
+		return ""
+	}
+	return ts[i]
+}
+
+// hoursSay is token i in the language's words; false when it stands in no
+// order the table reads.
+func hoursSay(ts []string, i int, lang string) (string, bool) {
+	t, words := ts[i], hoursWords[lang]
+	m := hoursTime.FindStringSubmatch(t)
+	switch {
+	case m != nil:
+		if hoursTime.MatchString(tokenAt(ts, i-1)) || m[2]+m[4] == "" && !saysHours(ts[i+1:]) {
+			return "", false
+		}
+		return m[1] + m[3] + ":" + cmp.Or(m[2]+m[4], "00"), true
+	case t == "bis":
+		return hoursUntil(tokenAt(ts, i-1), tokenAt(ts, i+1), words[t])
+	case t == workdays:
+		if slices.ContainsFunc(ts, func(d string) bool { return slices.Contains(weekdays, d) }) {
+			return "", false
+		}
+		say, _ := workdaysIn(lang)
+		if hoursTime.MatchString(tokenAt(ts, i+1)) {
+			say += ","
+		}
+		return say, true
+	case t == "Uhr":
+		return "", hoursTime.MatchString(tokenAt(ts, i-1))
+	case words[t] != "":
+		return words[t], true
+	case unicode.IsLetter([]rune(t)[0]), unicode.IsDigit([]rune(t)[0]):
+		return "", false
+	}
+	return t, true
+}
+
+// hoursUntil is "bis" between two tokens: a dash between two hours or two
+// days, else the language's word before an hour.
+func hoursUntil(before, after, word string) (string, bool) {
+	hour := hoursTime.MatchString(after)
+	switch {
+	case hour && (hoursTime.MatchString(before) || before == "Uhr"), slices.Contains(weekdays, before) && slices.Contains(weekdays, after):
+		return "–", true
+	case hour:
+		return word, true
+	}
+	return "", false
 }
 
 // saysHours reports whether "Uhr" closes the times that follow a bare number.

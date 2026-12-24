@@ -46,17 +46,17 @@ for n, x in m.items():
     assert re.fullmatch(r"[0-9a-f]{40}", x["revision"]), n
     assert x["repo"] == "Helsinki-NLP/" + n, n
     for f, s in x["files"].items():
-        assert re.fullmatch(r"[0-9a-f]{64}", s.get("sha256", "")) or re.fullmatch(r"[0-9a-f]{40}", s.get("git_blob_sha1", "")), (n, f)
+        assert re.fullmatch(r"[0-9a-f]{64}", s.get("sha256", "")), (n, f)
         assert isinstance(s["size"], int) and s["size"] > 0, (n, f)
     assert {"pytorch_model.bin", "source.spm", "target.spm", "config.json"} <= set(x["files"]), n
 PY
 check "models.json pins twenty-one models, each by a 40-hex commit and every file by a hash and a size" $?
 
-grep -qE '^RUN python fetch_models\.py models\.json /models$' "$SRC/Dockerfile"; check "the image is built from models.json through fetch_models.py" $?
+grep -qE '^RUN python fetch_models\.py$' "$SRC/Dockerfile"; check "the image is built from models.json through fetch_models.py" $?
 ! grep -v -- '--from=convert' "$SRC/Dockerfile" | grep -cE '^COPY .*(\.bin|\.spm|/models)' > /dev/null; check "no model file is copied from the checkout into the image" $?
 grep -qE '^FROM python:[0-9.]+-slim-bookworm@sha256:[0-9a-f]{64}' "$SRC/Dockerfile"; check "the base image is pinned by digest" $?
 grep -qE '^USER translator$' "$SRC/Dockerfile"; check "the service does not run as root" $?
-grep -qE '^RUN python /tmp/licences\.py /licenses/THIRD_PARTY_LICENSES /licenses/packages \$\{RELEASE:\+--release\} ' "$SRC/Dockerfile" && grep -qE '^ +RELEASE=1$' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
+grep -qE '^RUN python /tmp/licences\.py ' "$SRC/Dockerfile" && grep -qE '^ARG RELEASE=$' "$SRC/Dockerfile" && grep -qE '^ +RELEASE=1$' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
 [ "$(grep -cE 'pip install' "$SRC/Dockerfile")" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes" $?
 n="$(sed -nE 's/^ +part: \[.*, ([0-9]+)\]$/\1/p' "$ROOT/.github/workflows/ci.yml")"
 parts() { local i; for i in $(seq 1 "$n"); do "$HERE/models-part.sh" "$i" "$n" || return; done | jq -s "$1"; }
@@ -85,7 +85,8 @@ PY
   if run_suite "$control_d" > /dev/null 2>&1; then echo "  control: the unmutated copy passes"; else echo "  ✗ control: the unmutated copy fails"; survived=$((survived + 1)); fi
   rm -rf "$control_d"
   mutate "sha256 not compared" fetch_models.py 'if False:' 'if sha256 != spec["sha256"]:'
-  mutate "git blob not compared" fetch_models.py 'if False:' 'if blob != spec["git_blob_sha1"]:'
+  mutate "a name that leads elsewhere accepted" fetch_models.py 'if False:' 'if not NAME.fullmatch(n):'
+  mutate "a text outside the directory accepted" licences.py 'if False:' 'if not to.startswith(home + os.sep):'
   mutate "an unpinned file accepted" fetch_models.py 'pass' 'raise VerifyError(f"{name}: no hash pinned — refusing an unpinned file")'
   mutate "a wrong hash tried again" fetch_models.py 'return True' 'return isinstance(e, (OSError, http.client.HTTPException))'
   mutate "a lost connection not tried again" fetch_models.py 'if True:' 'if n == tries or not passing(e):'

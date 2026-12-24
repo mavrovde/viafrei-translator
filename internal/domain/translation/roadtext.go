@@ -115,20 +115,11 @@ func loadTables(raw []byte) (*tables, error) {
 	holesOfKey := map[string][]map[string]bool{}
 	for _, p := range j.Phrases {
 		for _, de := range p.De {
-			c, err := compile(de, j.ValueRe)
+			names, err := t.addPattern(p.Key, de, j.ValueRe)
 			if err != nil {
 				return nil, err
 			}
-			c.key = p.Key
-			t.compiled = append(t.compiled, c)
-			names := map[string]bool{}
-			for _, h := range c.holes {
-				names[h[0]] = true
-			}
 			holesOfKey[p.Key] = append(holesOfKey[p.Key], names)
-			if !strings.Contains(de, " ") && !strings.Contains(de, "{") {
-				t.phraseWords[strings.ToLower(de)] = true
-			}
 		}
 	}
 	t.prefix = connectors(j.LocPrefix)
@@ -137,31 +128,67 @@ func loadTables(raw []byte) (*tables, error) {
 		t.particles[p] = true
 	}
 	for lang, pack := range j.Packs {
-		for key, all := range holesOfKey {
-			if _, ok := pack.Phrases[key]; !ok {
-				return nil, fmt.Errorf("road text: %s has no phrase %s", lang, key)
-			}
-			for _, names := range all {
-				for _, m := range fillHole.FindAllStringSubmatch(pack.Phrases[key], -1) {
-					if !names[m[1]] {
-						return nil, fmt.Errorf("road text: %s phrase %s names {%s}, which a German pattern of it does not have", lang, key, m[1])
-					}
-				}
-			}
-		}
-		for key, s := range pack.Loc {
-			allowed := map[string]bool{"x": true}
-			if key == "between" || key == "stretch" {
-				allowed = map[string]bool{"a": true, "b": true}
-			}
-			for _, m := range fillHole.FindAllStringSubmatch(s, -1) {
-				if !allowed[m[1]] {
-					return nil, fmt.Errorf("road text: %s connector %s names {%s}", lang, key, m[1])
-				}
-			}
+		if err := pack.check(lang, holesOfKey); err != nil {
+			return nil, err
 		}
 	}
 	return t, nil
+}
+
+// addPattern compiles one German pattern of a phrase and answers the names of
+// its holes.
+func (t *tables) addPattern(key, de string, values map[string]string) (map[string]bool, error) {
+	c, err := compile(de, values)
+	if err != nil {
+		return nil, err
+	}
+	c.key = key
+	t.compiled = append(t.compiled, c)
+	names := map[string]bool{}
+	for _, h := range c.holes {
+		names[h[0]] = true
+	}
+	if !strings.Contains(de, " ") && !strings.Contains(de, "{") {
+		t.phraseWords[strings.ToLower(de)] = true
+	}
+	return names, nil
+}
+
+// check holds a pack to the patterns: holes are, by phrase, the names of each
+// German pattern's holes.
+func (p Pack) check(lang string, holes map[string][]map[string]bool) error {
+	for key, all := range holes {
+		text, ok := p.Phrases[key]
+		if !ok {
+			return fmt.Errorf("road text: %s has no phrase %s", lang, key)
+		}
+		for _, names := range all {
+			if h, ok := holesWithin(text, names); !ok {
+				return fmt.Errorf("road text: %s phrase %s names {%s}, which a German pattern of it does not have", lang, key, h)
+			}
+		}
+	}
+	for key, s := range p.Loc {
+		allowed := map[string]bool{"x": true}
+		if key == "between" || key == "stretch" {
+			allowed = map[string]bool{"a": true, "b": true}
+		}
+		if h, ok := holesWithin(s, allowed); !ok {
+			return fmt.Errorf("road text: %s connector %s names {%s}", lang, key, h)
+		}
+	}
+	return nil
+}
+
+// holesWithin says whether every hole of text has one of the names, else which
+// has not.
+func holesWithin(text string, names map[string]bool) (string, bool) {
+	for _, m := range fillHole.FindAllStringSubmatch(text, -1) {
+		if !names[m[1]] {
+			return m[1], false
+		}
+	}
+	return "", true
 }
 
 // connectors are the spellings of a connector table, the longest first

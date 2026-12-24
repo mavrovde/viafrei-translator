@@ -6,8 +6,7 @@ built. Never in a test: the tests import `verify_file` and `plan` and hand them 
 For each model of models.json:
   * every listed file is downloaded from the hub AT THE PINNED REVISION
     (`/resolve/<40-hex commit>/`), never from a branch;
-  * an LFS file must match the sha256 the hub records, any other file its git
-    blob sha1 (sha1 of b"blob <size>\\0" + content), and its size;
+  * every file must match its pinned sha256 and its size;
   * a lost connection, a time-out and an answer 408, 429 or 5xx are tried again:
     FETCH_TRIES times in all (1 to 10, default 5), after FETCH_WAIT_S seconds (0 to
     60, default 2) and then twice as long each time, at most 60;
@@ -18,7 +17,11 @@ For each model of models.json:
   * MANIFEST.sha256 lists every verified source file's sha256 and every file
     the conversion wrote, so the smoke can print what the image runs.
 
-Usage: python fetch_models.py models.json OUT_DIR
+Usage: python fetch_models.py
+
+It takes no path: it reads the models.json beside it and writes to /models. The
+names in that file become names of directories and files, so a name that could
+lead elsewhere, or that a program could take for an option, is refused.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -37,14 +41,14 @@ import urllib.request
 HUB = "https://huggingface.co"
 REVISION_LEN = 40
 WAIT_MAX_S = 60
+MODELS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models.json")
+OUT_DIR = "/models"
+# One part of a path: it begins with a letter or a digit, so it is no option, no "..", and has no "/".
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 class VerifyError(Exception):
     """A file that is not the pinned file."""
-
-
-def git_blob_sha1(content: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest()
 
 
 def verify_file(name: str, content: bytes, spec: dict) -> str:
@@ -52,15 +56,10 @@ def verify_file(name: str, content: bytes, spec: dict) -> str:
     if len(content) != spec["size"]:
         raise VerifyError(f"{name}: {len(content)} bytes, pinned {spec['size']}")
     sha256 = hashlib.sha256(content).hexdigest()
-    if "sha256" in spec:
-        if sha256 != spec["sha256"]:
-            raise VerifyError(f"{name}: sha256 {sha256}, pinned {spec['sha256']}")
-    elif "git_blob_sha1" in spec:
-        blob = git_blob_sha1(content)
-        if blob != spec["git_blob_sha1"]:
-            raise VerifyError(f"{name}: git blob {blob}, pinned {spec['git_blob_sha1']}")
-    else:
+    if "sha256" not in spec:
         raise VerifyError(f"{name}: no hash pinned — refusing an unpinned file")
+    if sha256 != spec["sha256"]:
+        raise VerifyError(f"{name}: sha256 {sha256}, pinned {spec['sha256']}")
     return sha256
 
 
@@ -68,6 +67,9 @@ def plan(models: dict) -> list[tuple[str, str, str, dict]]:
     """(model, url, file, spec) for every file to fetch; refuses an unpinned model."""
     out = []
     for name, m in sorted(models["models"].items()):
+        for n in (name, *m["files"]):
+            if not NAME.fullmatch(n):
+                raise VerifyError(f"{n!r} is no plain name")
         rev = m["revision"]
         if len(rev) != REVISION_LEN or any(c not in "0123456789abcdef" for c in rev):
             raise VerifyError(f"{name}: revision {rev!r} is not a 40-hex commit")
@@ -109,17 +111,13 @@ def patiently(get, name: str, tries: int, wait: float, sleep=time.sleep) -> byte
 
 def fetch(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "viafrei-translator-build"})
-    with urllib.request.urlopen(req, timeout=600) as r:  # noqa: S310 — the hub, fixed host
+    # The hub, a fixed host.
+    with urllib.request.urlopen(req, timeout=600) as r:  # noqa: S310
         return r.read()
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print("usage: fetch_models.py models.json OUT_DIR", file=sys.stderr)
-        return 2
-    with open(argv[1], encoding="utf-8") as fh:
-        models = json.load(fh)
-    out_dir = argv[2]
+def build(models: dict, out_dir: str) -> None:
+    """Fetch, verify and convert every model of the list into out_dir."""
     tries, wait = setting("FETCH_TRIES", 5, 1, 10), setting("FETCH_WAIT_S", 2, 0, WAIT_MAX_S)
     os.makedirs(out_dir, exist_ok=True)
     manifest: list[str] = []
@@ -152,12 +150,20 @@ def main(argv: list[str]) -> int:
     shutil.rmtree(os.path.join(out_dir, "_src"), ignore_errors=True)
     with open(os.path.join(out_dir, "MANIFEST.sha256"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(manifest) + "\n")
+
+
+def main() -> int:
+    if len(sys.argv) > 1:
+        print("fetch_models: takes no arguments", file=sys.stderr)
+        return 2
+    with open(MODELS_JSON, encoding="utf-8") as fh:
+        build(json.load(fh), OUT_DIR)
     return 0
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv))
+        sys.exit(main())
     except VerifyError as e:
         print(f"✗ model pin violated: {e}", file=sys.stderr)
         sys.exit(1)

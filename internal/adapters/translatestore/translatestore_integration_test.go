@@ -130,7 +130,11 @@ func TestARowIsStoredOnceUnderItsLock(t *testing.T) {
 	if !locked || err != nil {
 		t.Fatalf("second %v %v", locked, err)
 	}
+}
 
+func TestARowAnotherHoldsIsNotFilled(t *testing.T) {
+	ctx := bounded(t)
+	s := open(t)
 	owner, err := pgx.Connect(ctx, db.OwnerURL)
 	if err != nil {
 		t.Fatal(err)
@@ -145,7 +149,7 @@ func TestARowIsStoredOnceUnderItsLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	ran := false
-	locked, err = s.Locked(ctx, key(2), "fr", model, func(string, bool) (string, bool) { ran = true; return "x", true })
+	locked, err := s.Locked(ctx, key(2), "fr", model, func(string, bool) (string, bool) { ran = true; return "x", true })
 	if locked || err != nil || ran {
 		t.Fatalf("a held lock: locked %v %v, fill ran %v", locked, err, ran)
 	}

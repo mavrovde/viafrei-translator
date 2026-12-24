@@ -210,33 +210,7 @@ func (s *Service) Translate(ctx context.Context, lang string, texts []Text) []An
 			keys = p.wanted(keys, seen)
 		}
 	}
-	cached := map[string]string{}
-	// gone: the request's caller went away (its context cancelled, no
-	// deadline): nobody sees its answer, so none of its sentences is handed to
-	// the fill or counted as shown pending.
-	gone := cancelled(ctx)
-	var mark uint64
-	if s.reads != nil && len(keys) > 0 && !gone {
-		if s.fill != nil {
-			mark = s.fill.Mark()
-		}
-		got, err := s.reads.Translations(ctx, lang, model, keys)
-		gone = cancelled(ctx)
-		switch {
-		case err != nil && gone:
-			s.log.WarnContext(ctx, "translation cache read cancelled: the caller went away, nothing handed to the fill", "kind", "translation_read_cancelled", "err", err.Error())
-		case err != nil:
-			s.log.WarnContext(ctx, "translation cache unreadable: read as empty, its sentences pending", "kind", "translation_read_failed", "err", err.Error())
-		default:
-			cached = got
-		}
-		if !gone {
-			s.readers.asked(lang)
-		}
-		if s.fill != nil && len(cached) > 0 {
-			s.fill.Touch(lang, model, slices.Sorted(maps.Keys(cached)))
-		}
-	}
+	cached, mark, gone := s.cached(ctx, lang, model, keys)
 	out := make([]Answer, len(texts))
 	for i, p := range planned {
 		switch p {
@@ -249,6 +223,37 @@ func (s *Service) Translate(ctx context.Context, lang string, texts []Text) []An
 		}
 	}
 	return out
+}
+
+// cached are the stored translations of keys, the fill's mark from before they
+// were read, and whether the request's caller went away (its context cancelled,
+// no deadline): nobody sees its answer, so none of its sentences is handed to
+// the fill or counted as shown pending.
+func (s *Service) cached(ctx context.Context, lang, model string, keys []string) (cached map[string]string, mark uint64, gone bool) {
+	cached, gone = map[string]string{}, cancelled(ctx)
+	if s.reads == nil || len(keys) == 0 || gone {
+		return cached, 0, gone
+	}
+	if s.fill != nil {
+		mark = s.fill.Mark()
+	}
+	got, err := s.reads.Translations(ctx, lang, model, keys)
+	gone = cancelled(ctx)
+	switch {
+	case err != nil && gone:
+		s.log.WarnContext(ctx, "translation cache read cancelled: the caller went away, nothing handed to the fill", "kind", "translation_read_cancelled", "err", err.Error())
+	case err != nil:
+		s.log.WarnContext(ctx, "translation cache unreadable: read as empty, its sentences pending", "kind", "translation_read_failed", "err", err.Error())
+	default:
+		cached = got
+	}
+	if !gone {
+		s.readers.asked(lang)
+	}
+	if s.fill != nil && len(cached) > 0 {
+		s.fill.Touch(lang, model, slices.Sorted(maps.Keys(cached)))
+	}
+	return cached, mark, gone
 }
 
 // assemble answers one planned text from the stored sentences.
@@ -343,23 +348,24 @@ func (s *Service) planAll(ctx context.Context, lang string, texts []Text, msgs [
 	var next atomic.Int64
 	var broke atomic.Pointer[any]
 	var wg sync.WaitGroup
-	for range min(max(1, s.set.PlanWorkers), len(texts)) {
-		wg.Go(func() {
-			defer func() {
-				if p := recover(); p != nil {
-					broke.Store(&p)
-				}
-			}()
-			for {
-				i := int(next.Add(1)) - 1
-				if i >= len(texts) || ctx.Err() != nil {
-					return
-				}
-				if out[i] = nothing; some[i] {
-					out[i] = s.plans.of(lang, texts[i], msgs[i])
-				}
+	work := func() {
+		defer func() {
+			if p := recover(); p != nil {
+				broke.Store(&p)
 			}
-		})
+		}()
+		for {
+			i := int(next.Add(1)) - 1
+			if i >= len(texts) || ctx.Err() != nil {
+				return
+			}
+			if out[i] = nothing; some[i] {
+				out[i] = s.plans.of(lang, texts[i], msgs[i])
+			}
+		}
+	}
+	for range min(max(1, s.set.PlanWorkers), len(texts)) {
+		wg.Go(work)
 	}
 	wg.Wait()
 	if p := broke.Load(); p != nil {

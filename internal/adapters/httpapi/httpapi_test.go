@@ -231,16 +231,7 @@ func TestHealthAndReadiness(t *testing.T) {
 func TestTheContractIsWhatIsServed(t *testing.T) {
 	var doc struct {
 		Paths      map[string]map[string]any
-		Components struct {
-			Schemas map[string]struct {
-				Required   []string
-				Properties map[string]struct {
-					Type string
-					Ref  string `json:"$ref"`
-					Enum []string
-				}
-			}
-		}
+		Components struct{ Schemas map[string]schema }
 	}
 	if err := json.Unmarshal(api.OpenAPI, &doc); err != nil {
 		t.Fatal(err)
@@ -252,28 +243,9 @@ func TestTheContractIsWhatIsServed(t *testing.T) {
 	if len(types) != len(doc.Components.Schemas) {
 		t.Errorf("%d schemas for %d types", len(doc.Components.Schemas), len(types))
 	}
-	kinds := map[reflect.Kind]string{reflect.String: "string", reflect.Int: "integer", reflect.Float64: "number", reflect.Bool: "boolean", reflect.Slice: "array"}
 	for _, v := range types {
 		typ := reflect.TypeOf(v)
-		s := doc.Components.Schemas[typ.Name()]
-		var names, always []string
-		for i := range typ.NumField() {
-			name, more, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
-			names = append(names, name)
-			if more == "" {
-				always = append(always, name)
-			}
-			if p := s.Properties[name]; p.Ref == "" && p.Type != kinds[typ.Field(i).Type.Kind()] {
-				t.Errorf("%s.%s is %s, the contract says %s", typ.Name(), name, typ.Field(i).Type, p.Type)
-			}
-		}
-		slices.Sort(names)
-		if got := slices.Sorted(maps.Keys(s.Properties)); !slices.Equal(got, names) {
-			t.Errorf("%s has %v, the contract %v", typ.Name(), names, got)
-		}
-		if answers := typ.Name() == "Response" || typ.Name() == "Translated" || typ.Name() == "Landings" || typ.Name() == "Failure"; answers && !slices.Equal(s.Required, always) {
-			t.Errorf("%s always has %v, the contract requires %v", typ.Name(), always, s.Required)
-		}
+		doc.Components.Schemas[typ.Name()].describes(t, typ)
 	}
 	enum := func(schema, field string) []string { return doc.Components.Schemas[schema].Properties[field].Enum }
 	var all []string
@@ -292,5 +264,39 @@ func TestTheContractIsWhatIsServed(t *testing.T) {
 	}
 	if got := slices.Sorted(maps.Keys(translation.Routes)); !slices.Equal(enum("Request", "lang"), got) {
 		t.Errorf("languages %v", got)
+	}
+}
+
+// schema is an object of the contract.
+type schema struct {
+	Required   []string
+	Properties map[string]struct {
+		Type string
+		Ref  string `json:"$ref"`
+		Enum []string
+	}
+}
+
+// describes holds a schema to the type that is read or written.
+func (s schema) describes(t *testing.T, typ reflect.Type) {
+	t.Helper()
+	kinds := map[reflect.Kind]string{reflect.String: "string", reflect.Int: "integer", reflect.Float64: "number", reflect.Bool: "boolean", reflect.Slice: "array"}
+	var names, always []string
+	for i := range typ.NumField() {
+		name, more, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
+		names = append(names, name)
+		if more == "" {
+			always = append(always, name)
+		}
+		if p := s.Properties[name]; p.Ref == "" && p.Type != kinds[typ.Field(i).Type.Kind()] {
+			t.Errorf("%s.%s is %s, the contract says %s", typ.Name(), name, typ.Field(i).Type, p.Type)
+		}
+	}
+	slices.Sort(names)
+	if got := slices.Sorted(maps.Keys(s.Properties)); !slices.Equal(got, names) {
+		t.Errorf("%s has %v, the contract %v", typ.Name(), names, got)
+	}
+	if answers := []string{"Response", "Translated", "Landings", "Failure"}; slices.Contains(answers, typ.Name()) && !slices.Equal(s.Required, always) {
+		t.Errorf("%s always has %v, the contract requires %v", typ.Name(), always, s.Required)
 	}
 }

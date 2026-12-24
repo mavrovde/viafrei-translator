@@ -1,11 +1,14 @@
 """Collect the licence texts of Python and of every installed package.
 
-    python licences.py <directory of THIRD_PARTY_LICENSES> <directory to fill> [--release]
+    python licences.py
+
+It takes no path: the texts of this repository lie in /licenses/THIRD_PARTY_LICENSES,
+and it fills /licenses/packages. A package that names a file outside its own directory there is refused.
 
 Runs while the image is built. A wheel brings its texts in its metadata; the two
 that bring none (WITHOUT) get theirs from this repository's THIRD_PARTY_LICENSES.
 Exit 1 when a package has no text: no image goes out without one it owes.
-With --release also when CTranslate2 holds NVIDIA's CUDA runtime, whose terms
+With RELEASE=1 in the environment also when CTranslate2 holds NVIDIA's CUDA runtime, whose terms
 allow it only on systems with NVIDIA's graphics cards, or cannot be looked into.
 """
 
@@ -24,6 +27,8 @@ WITHOUT = {"ctranslate2": "ctranslate2.txt", "sentencepiece": "Apache-2.0.txt"}
 # a longer path and is taken too, but does not count as its own.
 TEXT = re.compile(r"(?:^|/)[^/]+\.dist-info/(?:.*/)?(?:LICEN[CS]E|COPYING|NOTICE)[^/]*$", re.IGNORECASE)
 OWN = re.compile(r"^[^/]+\.dist-info/(?:.*/)?(?:LICEN[CS]E|COPYING)[^/]*$", re.IGNORECASE)
+
+TEXTS, OUT = "/licenses/THIRD_PARTY_LICENSES", "/licenses/packages"
 
 # What the static CUDA runtime leaves in a library: its symbols, its file names.
 CUDA = (b"cudart_static", b"cudart_context.cpp")
@@ -55,36 +60,38 @@ def collect(packages, texts: str, out: str) -> list[str]:
         if not any(OWN.search(f) for f in found):
             missing.append(name)
             continue
+        home = os.path.realpath(os.path.join(out, name))
         for f, at in found.items():
-            to = os.path.join(out, name, f)
+            to = os.path.realpath(os.path.join(home, f))
+            if not to.startswith(home + os.sep):
+                raise ValueError(f"{name} names a text outside its directory: {f}")
             os.makedirs(os.path.dirname(to), exist_ok=True)
             shutil.copyfile(at, to)
     return missing
 
 
 def main() -> int:
-    texts, out, *options = sys.argv[1:]
-    if options not in ([], ["--release"]):
-        print(f"licences: unknown options {options}", file=sys.stderr)
+    if len(sys.argv) > 1:
+        print("licences: takes no arguments", file=sys.stderr)
         return 2
     packages = list(metadata.distributions())
     why = cuda_runtime(packages)
     if why:
         print(f"licences: not for a release: {why}", file=sys.stderr)
-        if options:
+        if os.environ.get("RELEASE"):
             return 1
-    missing = collect(packages, texts, out)
+    missing = collect(packages, TEXTS, OUT)
     python = os.path.join(sysconfig.get_path("stdlib"), "LICENSE.txt")
     if os.path.isfile(python):
-        os.makedirs(os.path.join(out, "python"), exist_ok=True)
-        shutil.copyfile(python, os.path.join(out, "python", "LICENSE.txt"))
+        os.makedirs(os.path.join(OUT, "python"), exist_ok=True)
+        shutil.copyfile(python, os.path.join(OUT, "python", "LICENSE.txt"))
     else:
         missing.append("python")
     absent = set(WITHOUT) - {d.metadata["Name"].lower() for d in packages}
     if missing or absent:
         print(f"licences: no text for {sorted(missing)}, not installed {sorted(absent)}", file=sys.stderr)
         return 1
-    print(f"licence texts of Python and {len(packages)} packages in {out}")
+    print(f"licence texts of Python and {len(packages)} packages in {OUT}")
     return 0
 
 
