@@ -8,10 +8,10 @@
 # file by a hash; the image's Dockerfile builds from it and copies no model
 # from the checkout.
 #
-#   --mutations   plants ten faults in a COPY of the server and each must turn
-#                 the suite red.
+#   --mutations   plants faults in a COPY of the server, one at a time, and each
+#                 must turn the suite red.
 #
-# Exit 1: checked and wrong. Exit 2: could not check (no python3, no tests ran).
+# Exit 1: checked and wrong. Exit 2: could not check (no python3 or jq, no tests ran).
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
@@ -22,6 +22,7 @@ pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
 refuse() { echo "✗ models: could not check — $1"; exit 2; }
 command -v python3 > /dev/null 2>&1 || refuse "python3 is not on PATH"
+command -v jq > /dev/null 2>&1 || refuse "jq is not on PATH"
 for f in server.py fetch_models.py smoke.py licences.py test_translator.py test_licences.py models.json Dockerfile; do
   [ -f "$SRC/$f" ] || refuse "models/$f is missing"
 done
@@ -57,6 +58,11 @@ grep -qE '^FROM python:[0-9.]+-slim-bookworm@sha256:[0-9a-f]{64}' "$SRC/Dockerfi
 grep -qE '^USER translator$' "$SRC/Dockerfile"; check "the service does not run as root" $?
 grep -qE '^RUN python /tmp/licences\.py /licenses/THIRD_PARTY_LICENSES /licenses/packages \$\{RELEASE:\+--release\} ' "$SRC/Dockerfile" && grep -qE '^ +RELEASE=1$' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
 [ "$(grep -cE 'pip install' "$SRC/Dockerfile")" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes" $?
+n="$(sed -nE 's/^ +part: \[.*, ([0-9]+)\]$/\1/p' "$ROOT/.github/workflows/ci.yml")"
+parts() { local i; for i in $(seq 1 "$n"); do "$HERE/models-part.sh" "$i" "$n" || return; done | jq -s "$1"; }
+whole="$(parts 'map(.models) | add' | jq -S .)" && [ "$whole" = "$(jq -S .models "$SRC/models.json")" ]; check "CI's $n parts hold every model as it is pinned" $?
+[ "$(parts 'all(.[]; .models | any(.[]; .src == "en") and (has("opus-mt-de-en") | not) | not)')" = true ]; check "a part with a route through English holds the model into English" $?
+! "$HERE/models-part.sh" 8 7 > /dev/null 2>&1; check "a part that is none is refused" $?
 [ "$(grep -c '__pycache__' <(find "$SRC" -name __pycache__) )" -eq 0 ]; check "the run left no __pycache__ in the checkout" $?
 
 if [ "${1:-}" = "--mutations" ]; then

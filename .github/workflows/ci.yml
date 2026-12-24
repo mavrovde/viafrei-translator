@@ -132,12 +132,14 @@ jobs:
           category: trivy-service
 
   # The model server's image downloads several gigabytes, so it is built here
-  # only when something it is made or checked with changed; the job's summary
+  # only when something it is made or checked with changed; this job's summary
   # says which. The release builds it always.
-  image-models:
-    name: Models image (build, scan, smoke when changed)
+  image-models-changed:
+    name: Models image (did it change?)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.changed.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,33 +150,74 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          paths=(models scripts/models-smoke.sh LICENSE NOTICE THIRD_PARTY_LICENSES .dockerignore .github/workflows/ci.yml)
+          paths=(models scripts/models-smoke.sh scripts/models-part.sh LICENSE NOTICE THIRD_PARTY_LICENSES .dockerignore .github/workflows/ci.yml)
           changed=true
           if git cat-file -e "$BASE^{commit}" 2>/dev/null && git diff --quiet "$BASE...HEAD" -- "${paths[@]}"; then changed=false; fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           if [[ $changed == true ]]; then
-            echo "The models image is built, scanned and smoked: something under ${paths[*]} changed." >> "$GITHUB_STEP_SUMMARY"
+            echo "The models image is built, smoked and scanned: something under ${paths[*]} changed." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "**Skipped:** the models image was not built, scanned or smoked. Nothing changed under ${paths[*]}." >> "$GITHUB_STEP_SUMMARY"
+            echo "**Skipped:** the models image was not built, smoked or scanned. Nothing changed under ${paths[*]}." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # In parts, side by side: to fetch and convert all models takes too long for
+  # one job. Each part is a whole image that holds the models of a few routes.
+  image-models:
+    name: Models image (part ${{ matrix.part }} of 7)
+    needs: image-models-changed
+    if: needs.image-models-changed.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The models of this part
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          scripts/models-part.sh "$PART" 7 > "$RUNNER_TEMP/models.json"
+          mv "$RUNNER_TEMP/models.json" models/models.json
+          jq -r '.models | keys | join(", ")' models/models.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        if: steps.changed.outputs.changed == 'true'
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        if: steps.changed.outputs.changed == 'true'
         with:
           context: models
           build-contexts: papers=.
           load: true
           push: false
           tags: viafrei-translator-models:ci
-      - name: Every route answers and keeps its placeholders
-        if: steps.changed.outputs.changed == 'true'
+      - name: Every route of this part answers and keeps its placeholders
         run: scripts/models-smoke.sh viafrei-translator-models:ci
-      # Vulnerabilities alone: the search for secrets would read every weight.
+      # Once: the parts differ in their models alone. Vulnerabilities alone: the
+      # search for secrets would read every weight.
       - name: Trivy (HIGH and CRITICAL with a fix fail)
-        if: steps.changed.outputs.changed == 'true'
+        if: matrix.part == 1
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
             image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --scanners vuln \
             --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 viafrei-translator-models:ci
+
+  # One name for the ruleset to require: the parts have no fixed names when
+  # they are skipped.
+  image-models-done:
+    name: Models image
+    needs: [image-models-changed, image-models]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed, or nothing had to be built
+        env:
+          CHANGED: ${{ needs.image-models-changed.outputs.changed }}
+          LOOKED: ${{ needs.image-models-changed.result }}
+          PARTS: ${{ needs.image-models.result }}
+        run: |
+          echo "looked: $LOOKED, changed: $CHANGED, parts: $PARTS"
+          [[ $LOOKED == success ]] || exit 1
+          if [[ $CHANGED == true ]]; then [[ $PARTS == success ]]; else [[ $CHANGED == false && $PARTS == skipped ]]; fi
