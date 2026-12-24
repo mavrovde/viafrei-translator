@@ -7,8 +7,9 @@ THE LICENCE ABOVE COVERS THIS CODE ONLY.
 
 The texts sent through the service keep their publishers' terms, and so do
 their translations. What follows was made by others and keeps their licences,
-whose texts the images carry under /licenses. THIRD_PARTY_LICENSES holds those
-that a package does not bring itself. A build stops when a text is missing.
+whose texts the images carry under /licenses, except where a list below says it
+is not complete. THIRD_PARTY_LICENSES holds the texts that a package does not
+bring itself. A build stops when a package or a Go module has no text.
 
 Place names (internal/domain/translation/places.txt)
 ----------------------------------------------------
@@ -38,14 +39,20 @@ Under the Apache License, Version 2.0 (THIRD_PARTY_LICENSES/Apache-2.0.txt):
   opus-mt-de-lt, opus-mt-de-nl, opus-mt-de-pl, opus-mt-de-uk, opus-mt-en-ro,
   opus-mt-en-ru, opus-mt-en-sk, opus-mt-en-zls
 
-Libraries in the image viafrei-translator-models
-------------------------------------------------
+Python packages in the image viafrei-translator-models
+------------------------------------------------------
+NO MODELS IMAGE IS RELEASED YET, AND THIS LIST IS NOT COMPLETE. It names the
+Python packages. The libraries compiled into the published wheel of CTranslate2
+are not fully listed; on amd64 NVIDIA's CUDA runtime and Intel MKL are among
+them. The first released image will hold a CTranslate2 built from source without
+CUDA, and the complete list. A release refuses the wheel's CUDA runtime.
+
   CTranslate2     MIT                 THIRD_PARTY_LICENSES/ctranslate2.txt
   SentencePiece   Apache License 2.0  THIRD_PARTY_LICENSES/Apache-2.0.txt
   NumPy           BSD-3-Clause
   PyYAML          MIT
   Python          PSF License
-Each one's text is in /licenses/packages. The Debian base brings its own notices
+Each package's own text is in /licenses/packages. The Debian base brings its own notices
 in /usr/share/doc.
 
 Libraries in the image viafrei-translator-service

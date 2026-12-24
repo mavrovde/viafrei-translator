@@ -19,7 +19,8 @@
 #   1. gate: an annotated tag vX.Y.Z equal to version.txt, on main, on the
 #      commit this run was started for; CI and Security succeeded on it; no
 #      published release page yet; both packages exist and are private;
-#   2. publish: each image for linux/amd64 and linux/arm64, pushed BY DIGEST
+#   2. publish: each image for linux/amd64 and linux/arm64 (the build of the
+#      models image stops when NVIDIA's CUDA runtime is inside), pushed BY DIGEST
 #      only, asked whether it stayed private, signed keyless with cosign, with
 #      SLSA provenance and an SPDX SBOM attested;
 #   3. verify: signature and both attestations of each, bound to this workflow
@@ -180,6 +181,7 @@ jobs:
           build-args: |
             VERSION=${{ needs.gate.outputs.version }}
             COMMIT=${{ needs.gate.outputs.commit }}
+            RELEASE=1
           labels: |
             org.opencontainers.image.title=${{ matrix.image }}
             org.opencontainers.image.version=${{ needs.gate.outputs.version }}

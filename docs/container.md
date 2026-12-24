@@ -52,7 +52,12 @@ make image           # the service, and a smoke test
 make image-models    # the model server: downloads several gigabytes, once
 ```
 
-Both images carry `LICENSE`, `NOTICE` and the licence texts of everything in them under `/licenses`; a build stops when one is missing.
+Both images carry `LICENSE` and `NOTICE` under `/licenses`, the service's image the texts of Go and of every module in it, the
+models image those of Python and of every Python package. A build stops when a module or a package has no text.
+
+**No models image is released yet.** The libraries compiled into the published wheel of CTranslate2 are not fully listed; on amd64
+NVIDIA's CUDA runtime and Intel MKL are among them. The first released image will hold a CTranslate2 built from source without
+CUDA, with a complete list. The release's build (`RELEASE=1`) stops, before anything is pushed, when the CUDA runtime is found.
 
 The first stage of `models/Dockerfile` fetches the 21 models from huggingface.co at the revisions of `models/models.json`, one after
 the other, and compares every file with its checksum there. One difference and there is no image.

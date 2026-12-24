@@ -54,5 +54,6 @@ source and the commit, and `make moved API=<checkout>` lists what changed there 
 ## Licence
 
 Apache-2.0 for the code, see [LICENSE](LICENSE). It covers neither the translation models, of which 18 are under Apache-2.0 and three
-under CC BY 4.0, nor the texts sent through the service, which keep their publishers' terms. [NOTICE](NOTICE) names every model, library
-and source of names with its licence, and the images carry the texts under `/licenses`.
+under CC BY 4.0, nor the texts sent through the service, which keep their publishers' terms. [NOTICE](NOTICE) names every model, Go
+module, Python package and source of names with its licence, and says what is not listed yet: the libraries compiled into a Python
+package. No models image is released before that list is complete.

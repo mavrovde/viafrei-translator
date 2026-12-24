@@ -38,9 +38,11 @@ COPY --from=convert /models /models
 COPY models.json server.py smoke.py ./
 COPY --from=papers LICENSE NOTICE /licenses/
 COPY --from=papers THIRD_PARTY_LICENSES /licenses/THIRD_PARTY_LICENSES
-# The texts of Python and of every package; stops when one is missing.
+# The texts of Python and of every package; stops when one is missing. A release
+# (RELEASE=1, set by release.yml) also stops when NVIDIA's CUDA runtime is inside.
+ARG RELEASE=
 COPY licences.py /tmp/
-RUN python /tmp/licences.py /licenses/THIRD_PARTY_LICENSES /licenses/packages && rm /tmp/licences.py
+RUN python /tmp/licences.py /licenses/THIRD_PARTY_LICENSES /licenses/packages ${RELEASE:+--release} && rm /tmp/licences.py
 USER translator
 EXPOSE 8793
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \

@@ -47,6 +47,18 @@ class Licences(unittest.TestCase):
                 self.assertEqual(fh.read(), "MIT")
             self.assertFalse(os.path.exists(os.path.join(out, "beta")))
 
+    def test_a_library_with_the_cuda_runtime_is_no_release(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            library = "../ctranslate2.libs/libctranslate2-1.so"
+            clean = [package(root, "ctranslate2", [library])]
+            self.assertIsNone(licences.cuda_runtime(clean))
+            path = os.path.join(root, "ctranslate2.libs", "libctranslate2-1.so")
+            for mark in (b"libcudart_static_00", b"cudart_context.cpp"):
+                with open(path, "wb") as fh:
+                    fh.write(b"\0ELF" + mark + b"\0")
+                self.assertIn("CUDA runtime", str(licences.cuda_runtime(clean)))
+            self.assertIn("no library", str(licences.cuda_runtime([package(root, "other", [])])))
+
     def test_the_texts_the_repository_must_bring_are_there(self) -> None:
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "THIRD_PARTY_LICENSES")
         if not os.path.isdir(here):

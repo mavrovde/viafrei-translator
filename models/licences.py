@@ -1,10 +1,12 @@
 """Collect the licence texts of Python and of every installed package.
 
-    python licences.py <directory of THIRD_PARTY_LICENSES> <directory to fill>
+    python licences.py <directory of THIRD_PARTY_LICENSES> <directory to fill> [--release]
 
 Runs while the image is built. A wheel brings its texts in its metadata; the two
 that bring none (WITHOUT) get theirs from this repository's THIRD_PARTY_LICENSES.
 Exit 1 when a package has no text: no image goes out without one it owes.
+With --release also when CTranslate2 holds NVIDIA's CUDA runtime, whose terms
+allow it only on systems with NVIDIA's graphics cards, or cannot be looked into.
 """
 
 from __future__ import annotations
@@ -22,6 +24,23 @@ WITHOUT = {"ctranslate2": "ctranslate2.txt", "sentencepiece": "Apache-2.0.txt"}
 # a longer path and is taken too, but does not count as its own.
 TEXT = re.compile(r"(?:^|/)[^/]+\.dist-info/(?:.*/)?(?:LICEN[CS]E|COPYING|NOTICE)[^/]*$", re.IGNORECASE)
 OWN = re.compile(r"^[^/]+\.dist-info/(?:.*/)?(?:LICEN[CS]E|COPYING)[^/]*$", re.IGNORECASE)
+
+# What the static CUDA runtime leaves in a library: its symbols, its file names.
+CUDA = (b"cudart_static", b"cudart_context.cpp")
+
+
+def cuda_runtime(packages) -> str | None:
+    """Why CTranslate2 must not be released, or None."""
+    libraries = [str(d.locate_file(f)) for d in packages if d.metadata["Name"].lower() == "ctranslate2"
+                 for f in d.files or [] if "libctranslate2" in os.path.basename(str(f))]
+    if not libraries:
+        return "no library of ctranslate2 found to look into"
+    for path in libraries:
+        with open(path, "rb") as fh:
+            content = fh.read()
+        if any(mark in content for mark in CUDA):
+            return f"{os.path.basename(path)} holds NVIDIA's CUDA runtime"
+    return None
 
 
 def collect(packages, texts: str, out: str) -> list[str]:
@@ -44,8 +63,16 @@ def collect(packages, texts: str, out: str) -> list[str]:
 
 
 def main() -> int:
-    texts, out = sys.argv[1:]
+    texts, out, *options = sys.argv[1:]
+    if options not in ([], ["--release"]):
+        print(f"licences: unknown options {options}", file=sys.stderr)
+        return 2
     packages = list(metadata.distributions())
+    why = cuda_runtime(packages)
+    if why:
+        print(f"licences: not for a release: {why}", file=sys.stderr)
+        if options:
+            return 1
     missing = collect(packages, texts, out)
     python = os.path.join(sysconfig.get_path("stdlib"), "LICENSE.txt")
     if os.path.isfile(python):
