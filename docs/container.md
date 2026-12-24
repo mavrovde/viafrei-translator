@@ -2,7 +2,7 @@
 
 ## The service
 
-`ghcr.io/mavrovde/viafrei-translator-service`, linux/amd64 and linux/arm64. A static binary on distroless: no shell. It runs as
+`ghcr.io/mavrovde/viafrei-translator-service`, linux/amd64. A static binary on distroless: no shell. It runs as
 `nonroot`, needs no writable file system and no capability.
 
 | port | what | who may reach it |
@@ -52,12 +52,14 @@ make image           # the service, and a smoke test
 make image-models    # the model server: downloads several gigabytes, once
 ```
 
+The images are for linux/amd64. On an ARM laptop Docker emulates that (`docker run --platform linux/amd64`): it works, slowly.
+
 Both images carry `LICENSE` and `NOTICE` under `/licenses`, the service's image the texts of Go and of every module in it, the
 models image those of Python and of every Python package. A build stops when a module or a package has no text.
 
 The models image holds the CTranslate2 of this repository's release `ctranslate2-4.5.0-1`, not the published wheel: that one holds
-NVIDIA's CUDA runtime on amd64, whose terms allow it only on systems with NVIDIA's graphics cards. Ours is built for the CPU alone,
-with Intel MKL and oneDNN on amd64 and with Ruy and OpenBLAS on arm64, and carries the licence text of everything inside: in the
+NVIDIA's CUDA runtime, whose terms allow it only on systems with NVIDIA's graphics cards. Ours is built for the CPU alone,
+with Intel MKL and oneDNN, and carries the licence text of everything inside: in the
 image under `/licenses/packages/ctranslate2`, summed up in `NOTICE`. The image's build stops for a CTranslate2 without its texts,
 and the release's build (`RELEASE=1`) also when it finds the CUDA runtime, before anything is pushed.
 
@@ -70,18 +72,18 @@ To try a wheel before it is published, give the image the directory it lies in. 
 the one its lock file names, and its build looks for the CUDA runtime as a release does:
 
 ```sh
-docker build --build-arg VARIANT=mkl --output wheels ctranslate2      # on arm64: VARIANT=ruy
-docker build --build-arg RELEASE=1 --build-context wheels=wheels --build-context papers=. -t viafrei-translator-models:new models
+docker build --build-arg VARIANT=mkl --platform linux/amd64 --output wheels ctranslate2
+docker build --platform linux/amd64 --build-arg RELEASE=1 --build-context wheels=wheels --build-context papers=. -t viafrei-translator-models:new models
 scripts/models-smoke.sh viafrei-translator-models:new
 scripts/compare-images.sh <the image in use> viafrei-translator-models:new > report.md
 ```
 
 The last command sends the same texts through both images, model by model, with one CPU and 1024 MiB each. Its report lists every
-translation that differs, the seconds per text and the memory. It pulls nothing. Run it on the kind of processor the image is for: an
-Intel processor for amd64, because CTranslate2 uses Intel MKL only there.
+translation that differs, the seconds per text and the memory. It pulls nothing. Run it on an Intel processor, because
+CTranslate2 uses Intel MKL only there.
 
-The first stages of `models/Dockerfile` fetch the 21 models from huggingface.co at the revisions of `models/models.json`, all in one
-go or, in a release, in parts side by side, and compare every file with its checksum there. One difference and there is no image.
-Every Python package is pinned with its hashes, for amd64 and arm64: `models/requirements.txt` for the server and
+The first stage of `models/Dockerfile` fetches the 21 models from huggingface.co at the revisions of `models/models.json` and
+compares every file with its checksum there. One difference and there is no image.
+Every Python package is pinned with its hashes: `models/requirements.txt` for the server and
 `models/convert.txt` for the conversion. The checksums of the converted files are written to the manifest but compared with
 nothing yet.

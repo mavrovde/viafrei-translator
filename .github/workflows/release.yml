@@ -1,37 +1,16 @@
-# Publishes the two images of a CONFIRMED release, and nothing else: there is
-# no image for a branch, a commit or a release candidate.
+# Publishes the two images of a release, and nothing else: there is no image for
+# a branch, a commit or a release candidate.
 #
 #   ghcr.io/mavrovde/viafrei-translator-service   the service (Dockerfile)
 #   ghcr.io/mavrovde/viafrei-translator-models    the model server (models/Dockerfile)
 #
-# Both are PRIVATE while this repository is public. A package that a workflow
-# of a public repository pushes for the first time is public from that moment,
-# so nothing is built unless both packages exist and refuse a reader who is not
-# signed in (scripts/ghcr-private.sh before); the same is asked again after the
-# push. docs/releasing.md says how the two packages are created.
+# It always runs ON a tag vX.Y.Z: started by release-please.yml after it created
+# the tag, by a tag pushed by hand, or to retry
+# (gh workflow run release.yml --ref vX.Y.Z).
 #
-# It always runs ON a tag: started by release-please.yml after it created the
-# tag, by a push of a tag made by hand, or by a maintainer to retry
-# (gh workflow run release.yml --ref vX.Y.Z). So the signing identity is
-# release.yml on a version tag, whatever started it.
-#
-# In this order; a failure at any step leaves no tag behind:
-#   1. gate: an annotated tag vX.Y.Z equal to version.txt, on main, on the
-#      commit this run was started for; CI and Security succeeded on it; no
-#      published release page yet; both packages exist and are private;
-#   2. convert: the models in seven parts, pushed by digest into the private
-#      package; publish: each image for linux/amd64 and linux/arm64 (the build of the
-#      models image stops when NVIDIA's CUDA runtime is inside), pushed BY DIGEST
-#      only, asked whether it stayed private, signed keyless with cosign, with
-#      SLSA provenance and an SPDX SBOM attested;
-#   3. verify: signature and both attestations of each, bound to this workflow
-#      and the gate's commit, and its smoke, that of the models image, with all
-#      models, on a runner of each platform; scan: Trivy over each image, for
-#      each platform;
-#   4. tag: only now :X.Y.Z, :X.Y (newest patch of its minor) and :latest
-#      (newest version) of both point at the digests, each read back;
-#   5. release-page: the draft gets the digests and how to verify them, and is
-#      published.
+# Order: gate; build both images, test them, push the very images that were
+# tested, sign them, and only then the version tags; the release page. Whatever
+# is pushed is public at once, so everything is tested before.
 name: Release
 
 on:
@@ -48,10 +27,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  REGISTRY: ghcr.io/mavrovde
+  SERVICE: ghcr.io/mavrovde/viafrei-translator-service
+  MODELS: ghcr.io/mavrovde/viafrei-translator-models
   TAG: ${{ github.ref_name }}
-  # Its record would be an artifact that others can read.
-  DOCKER_BUILD_RECORD_UPLOAD: false
   IDENTITY: ^https://github\.com/mavrovde/viafrei-translator/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$
   ISSUER: https://token.actions.githubusercontent.com
 
@@ -124,20 +102,9 @@ jobs:
         run: |
           gh api --paginate --slurp "repos/$GH_REPO/actions/runs?head_sha=$SHA&per_page=100" > "$RUNNER_TEMP/runs.json"
           scripts/ci-gate.sh "$SHA" "$GH_REPO" < "$RUNNER_TEMP/runs.json"
-      # Before anything is built: a package that does not exist yet would be
-      # public from its first push.
-      - name: Both packages exist and are private
-        if: steps.tag.outputs.publish == 'true'
-        run: |
-          scripts/ghcr-private.sh before "$REGISTRY/viafrei-translator-service"
-          scripts/ghcr-private.sh before "$REGISTRY/viafrei-translator-models"
 
-  # The models in parts, side by side: all together take too long for one job.
-  # Each part goes to the private package, by digest and without a tag, and
-  # nowhere else: an artifact of this public repository could be read by others
-  # (scripts/no_model_uploads.py). docs/releasing.md says how the parts go.
-  convert:
-    name: Convert the models (part ${{ matrix.part }} of 7)
+  publish:
+    name: Build, test, push, sign, tag
     needs: gate
     if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-24.04
@@ -145,339 +112,129 @@ jobs:
     permissions:
       contents: read
       packages: write
-    strategy:
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7]
-    env:
-      IMAGE: ghcr.io/mavrovde/viafrei-translator-models
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.gate.outputs.commit }}
-          persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: The package is private (asked again, right before the push)
-        run: scripts/ghcr-private.sh before "$IMAGE"
-      - id: build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: models
-          target: converted
-          build-args: PART=${{ matrix.part }}/7
-          # One manifest and nothing beside it, so that one deletion removes a
-          # part. It holds data alone and serves every platform.
-          platforms: linux/amd64
-          provenance: false
-          sbom: false
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-      - name: What was pushed is private
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: scripts/ghcr-private.sh after "$IMAGE" "$DIGEST"
-      - name: Hand the digest on
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-          PART: ${{ matrix.part }}
-        run: |
-          [[ $DIGEST =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the build gave no digest: '$DIGEST'"; exit 1; }
-          mkdir part
-          echo "$DIGEST" > "part/$PART.digest"
-          echo "Part $PART of the models, to be deleted after the release: \`$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: part-${{ matrix.part }}
-          path: part/*.digest
-          overwrite: true
-          if-no-files-found: error
-          retention-days: 7
-
-  publish:
-    name: Build, push, sign, attest (${{ matrix.image }})
-    needs: [gate, convert]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: write
       id-token: write
       attestations: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - image: viafrei-translator-service
-            context: .
-          - image: viafrei-translator-models
-            context: models
     env:
-      IMAGE: ghcr.io/mavrovde/${{ matrix.image }}
+      VERSION: ${{ needs.gate.outputs.version }}
+      COMMIT: ${{ needs.gate.outputs.commit }}
+    outputs:
+      service: ${{ env.SERVICE }}@${{ steps.push.outputs.service }}
+      models: ${{ env.MODELS }}@${{ steps.push.outputs.models }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.gate.outputs.commit }}
           persist-credentials: false
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: The digests of the converted parts
-        if: matrix.image == 'viafrei-translator-models'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: part-*
-          path: parts
-          merge-multiple: true
-      # They take the place of the stages part-1 to part-7. The build stops when
-      # a model is missing or a file is not what its part's list says.
-      - name: The parts, from the private package
-        id: parts
-        if: matrix.image == 'viafrei-translator-models'
-        run: |
-          {
-            echo "contexts<<EOF"
-            echo "papers=."
-            for n in 1 2 3 4 5 6 7; do
-              digest=$(cat "parts/$n.digest")
-              [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::part $n has no digest" >&2; exit 1; }
-              echo "part-$n=docker-image://$IMAGE@$digest"
-            done
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
       - name: Not released yet (a release is never rebuilt or re-tagged)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.gate.outputs.version }}
-        run: scripts/ghcr-not-released.sh "$IMAGE" "$VERSION"
-      - name: The package is private (asked again, right before the push)
-        run: scripts/ghcr-private.sh before "$IMAGE"
-      - id: build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: ${{ matrix.context }}
-          build-contexts: ${{ steps.parts.outputs.contexts }}
-          platforms: linux/amd64,linux/arm64
-          provenance: mode=max
-          # By digest only: no tag exists until the verify job has passed.
-          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          build-args: |
-            VERSION=${{ needs.gate.outputs.version }}
-            COMMIT=${{ needs.gate.outputs.commit }}
-            RELEASE=1
-          labels: |
-            org.opencontainers.image.title=${{ matrix.image }}
-            org.opencontainers.image.version=${{ needs.gate.outputs.version }}
-            org.opencontainers.image.revision=${{ needs.gate.outputs.commit }}
-            org.opencontainers.image.url=https://github.com/${{ github.repository }}
-      - name: What was pushed is private
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: scripts/ghcr-private.sh after "$IMAGE" "$DIGEST"
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-      - name: Sign the digest (keyless)
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: cosign sign --yes "$IMAGE@$DIGEST"
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-name: ${{ env.IMAGE }}
-          subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: true
-      - name: SBOM (SPDX)
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
-          format: spdx-json
-          output-file: ${{ runner.temp }}/sbom.spdx.json
-          upload-artifact: false
-      - name: Attest the SBOM to the image
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: cosign attest --yes --type spdxjson --predicate "$RUNNER_TEMP/sbom.spdx.json" "$IMAGE@$DIGEST"
-      # A matrix job has no output of its own: the digest travels as a file.
-      - name: Hand the digest on
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-          NAME: ${{ matrix.image }}
         run: |
-          [[ $DIGEST =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the build gave no digest: '$DIGEST'"; exit 1; }
-          mkdir digest
-          echo "$DIGEST" > "digest/$NAME.digest"
-          echo "Pushed \`$IMAGE@$DIGEST\` (untagged until verified)" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: digest-${{ matrix.image }}
-          path: digest/*.digest
-          if-no-files-found: error
-          retention-days: 7
-
-  verify:
-    name: Verify the published image (${{ matrix.image }}, ${{ matrix.arch }})
-    needs: [gate, publish]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: read
-      attestations: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { image: viafrei-translator-service, arch: amd64, runner: ubuntu-24.04 }
-          - { image: viafrei-translator-models, arch: amd64, runner: ubuntu-24.04 }
-          # Its own CTranslate2, so its own smoke, on a real arm64 processor.
-          - { image: viafrei-translator-models, arch: arm64, runner: ubuntu-24.04-arm }
-    env:
-      IMAGE: ghcr.io/mavrovde/${{ matrix.image }}
-      COMMIT: ${{ needs.gate.outputs.commit }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.gate.outputs.commit }}
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: digest-${{ matrix.image }}
-          path: digests
-      - name: The digest
-        env:
-          NAME: ${{ matrix.image }}
-        run: echo "REF=$IMAGE@$(cat "digests/$NAME.digest")" >> "$GITHUB_ENV"
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-      - name: cosign verify (this workflow, on a release tag, built from the gate's commit)
-        run: cosign verify "$REF" --certificate-identity-regexp "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --certificate-github-workflow-sha "$COMMIT" > /dev/null
-      - name: gh attestation verify (SLSA provenance)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: gh attestation verify "oci://$REF" --repo "$GH_REPO" --signer-workflow mavrovde/viafrei-translator/.github/workflows/release.yml --source-ref "$GITHUB_REF" --source-digest "$COMMIT"
-      - name: cosign verify-attestation (the SPDX SBOM, same identity)
-        run: cosign verify-attestation "$REF" --type spdxjson --certificate-identity-regexp "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --certificate-github-workflow-sha "$COMMIT" > /dev/null
-      - name: Pull it, for this runner's own processor
-        env:
-          ARCH: ${{ matrix.arch }}
+          scripts/ghcr-not-released.sh "$SERVICE" "$VERSION"
+          scripts/ghcr-not-released.sh "$MODELS" "$VERSION"
+      # RELEASE=1: the models image is not built with NVIDIA's CUDA runtime inside.
+      - name: Build both images
         run: |
-          docker pull --quiet "$REF"
-          got=$(docker image inspect -f '{{.Architecture}}' "$REF") own=$(docker version -f '{{.Server.Arch}}')
-          [[ $got == "$ARCH" && $own == "$ARCH" ]] || { echo "::error::the image is for $got and the runner is $own, both must be $ARCH"; exit 1; }
-      - name: Smoke the service
-        if: matrix.image == 'viafrei-translator-service'
-        env:
-          VERSION: ${{ needs.gate.outputs.version }}
-        run: scripts/image-smoke.sh "$REF" "$VERSION"
-      - name: Smoke the model server
-        if: matrix.image == 'viafrei-translator-models'
-        run: scripts/models-smoke.sh "$REF"
-
-  scan:
-    name: Trivy (${{ matrix.image }}, ${{ matrix.platform }})
-    needs: publish
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      packages: read
-    strategy:
-      fail-fast: false
-      matrix:
-        image: [viafrei-translator-service, viafrei-translator-models]
-        platform: [linux/amd64, linux/arm64]
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: digest-${{ matrix.image }}
-          path: digests
+          build() { # image, context, and more arguments
+            local image=$1 context=$2
+            shift 2
+            docker build --platform linux/amd64 --provenance=false -t "$image:candidate" "$@" \
+              --label org.opencontainers.image.title="${image##*/}" \
+              --label org.opencontainers.image.version="$VERSION" \
+              --label org.opencontainers.image.revision="$COMMIT" \
+              --label org.opencontainers.image.url="https://github.com/$GITHUB_REPOSITORY" \
+              --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" "$context"
+          }
+          build "$SERVICE" . --build-arg VERSION="$VERSION" --build-arg COMMIT="$COMMIT"
+          build "$MODELS" models --build-context papers=. --build-arg RELEASE=1
+      - name: The service answers
+        run: scripts/image-smoke.sh "$SERVICE:candidate" "$VERSION"
+      - name: All 21 models translate
+        run: scripts/models-smoke.sh "$MODELS:candidate"
+      - name: Nothing in them that may not be public, and every licence text
+        run: for image in "$SERVICE" "$MODELS"; do docker save "$image:candidate" | python3 scripts/image_public.py; done
       # Vulnerabilities alone: the search for secrets would read every weight.
       - name: Trivy (HIGH and CRITICAL with a fix fail)
-        env:
-          NAME: ${{ matrix.image }}
-          PLATFORM: ${{ matrix.platform }}
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD \
-            aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
-            image --image-src remote --platform "$PLATFORM" --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --scanners vuln \
-            --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 "$REGISTRY/$NAME@$(cat "digests/$NAME.digest")"
-
-  tag:
-    name: Tag the verified digests
-    needs: [gate, verify, scan]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.gate.outputs.commit }}
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: digest-*
-          path: digests
-          merge-multiple: true
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Still not released (nothing tagged :X.Y.Z while this run built)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.gate.outputs.version }}
+          for image in "$SERVICE" "$MODELS"; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
+              image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress --scanners vuln \
+              --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 "$image:candidate"
+          done
+      # docker push needs a tag: "candidate" is always the last one that was tested.
+      - name: Push the tested images
+        id: push
         run: |
-          scripts/ghcr-not-released.sh "$REGISTRY/viafrei-translator-service" "$VERSION"
-          scripts/ghcr-not-released.sh "$REGISTRY/viafrei-translator-models" "$VERSION"
-      - name: Point the tags at the digests and read each one back
+          push() { # image, name of the output
+            local digest
+            digest=$(docker push "$1:candidate" | tee /dev/stderr | sed -nE 's/^candidate: digest: (sha256:[0-9a-f]{64}) size: [0-9]+$/\1/p')
+            [[ -n $digest ]] || { echo "::error::the push of $1 named no digest"; exit 1; }
+            echo "$2=$digest" >> "$GITHUB_OUTPUT"
+          }
+          push "$SERVICE" service
+          push "$MODELS" models
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign both (keyless)
         env:
-          VERSION: ${{ needs.gate.outputs.version }}
+          SERVICE_DIGEST: ${{ steps.push.outputs.service }}
+          MODELS_DIGEST: ${{ steps.push.outputs.models }}
+        run: cosign sign --yes "$SERVICE@$SERVICE_DIGEST" "$MODELS@$MODELS_DIGEST"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.SERVICE }}
+          subject-digest: ${{ steps.push.outputs.service }}
+          push-to-registry: true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.MODELS }}
+          subject-digest: ${{ steps.push.outputs.models }}
+          push-to-registry: true
+      - name: The tags :X.Y.Z, :X.Y (newest of its minor) and :latest (newest of all)
+        env:
           MINOR: ${{ needs.gate.outputs.minor }}
           HIGHEST: ${{ needs.gate.outputs.highest }}
           HIGHEST_IN_MINOR: ${{ needs.gate.outputs.highest_in_minor }}
+          SERVICE_DIGEST: ${{ steps.push.outputs.service }}
+          MODELS_DIGEST: ${{ steps.push.outputs.models }}
         run: |
           tags=("$VERSION")
           if [[ $HIGHEST_IN_MINOR == true ]]; then tags+=("$MINOR"); fi
           if [[ $HIGHEST == true ]]; then tags+=(latest); fi
-          for name in viafrei-translator-service viafrei-translator-models; do
-            image="$REGISTRY/$name" digest=$(cat "digests/$name.digest")
-            args=()
-            for t in "${tags[@]}"; do args+=(-t "$image:$t"); done
-            docker buildx imagetools create "${args[@]}" "$image@$digest"
+          for ref in "$SERVICE@$SERVICE_DIGEST" "$MODELS@$MODELS_DIGEST"; do
+            image=${ref%@*}
+            docker buildx imagetools create --prefer-index=false "${tags[@]/#/--tag=$image:}" "$ref"
             for t in "${tags[@]}"; do
               got=$(docker buildx imagetools inspect "$image:$t" --format '{{json .Manifest}}' | jq -r .digest)
-              [[ $got == "$digest" ]] || { echo "::error::$image:$t points at $got, not the verified $digest"; exit 1; }
-              echo "- \`$image:$t\` → \`$digest\`" >> "$GITHUB_STEP_SUMMARY"
+              [[ $got == "${ref#*@}" ]] || { echo "::error::$image:$t points at $got, not at $ref"; exit 1; }
+              echo "- \`$image:$t\` → \`$got\`" >> "$GITHUB_STEP_SUMMARY"
             done
           done
 
   release-page:
     name: Publish the release page
-    needs: [gate, tag]
+    needs: [gate, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write # edits and publishes the draft release
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          pattern: digest-*
-          path: digests
-          merge-multiple: true
+          ref: ${{ needs.gate.outputs.commit }}
+          persist-credentials: false
+      # This job has no sign-in to the registry. When a package was made private,
+      # open it in its settings and re-run this job.
+      - name: Everybody can pull them
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          docker pull --quiet "$SERVICE:$VERSION"
+          docker pull --quiet "$MODELS:$VERSION"
       - name: The draft gets the digests and the verify commands, then is published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -485,6 +242,8 @@ jobs:
           VERSION: ${{ needs.gate.outputs.version }}
           COMMIT: ${{ needs.gate.outputs.commit }}
           HIGHEST: ${{ needs.gate.outputs.highest }}
+          SERVICE: ${{ needs.publish.outputs.service }}
+          MODELS: ${{ needs.publish.outputs.models }}
         run: |
           find_releases() { gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\""; }
           found=$(find_releases)
@@ -502,17 +261,16 @@ jobs:
           notes=$RUNNER_TEMP/notes.md
           {
             printf '%s\n\n## Container images\n\n' "$body"
-            printf 'Private; tags :%s, for linux/amd64 and linux/arm64, built from %s.\n\n' "$VERSION" "$COMMIT"
-            for name in viafrei-translator-service viafrei-translator-models; do
-              printf -- '- \x60%s/%s@%s\x60\n' "$REGISTRY" "$name" "$(cat "digests/$name.digest")" # \x60 is a backquote
-            done
-            printf '\n## Verify\n\nAfter docker login ghcr.io with an account that may read the packages:\n\n```sh\n'
-            for name in viafrei-translator-service viafrei-translator-models; do
-              ref="$REGISTRY/$name@$(cat "digests/$name.digest")"
+            printf 'Public, no sign-in needed; tags :%s, for linux/amd64, built from %s.\n\n' "$VERSION" "$COMMIT"
+            printf -- '- \x60%s\x60\n' "$SERVICE" "$MODELS" # \x60 is a backquote
+            printf '\n## Verify\n\n```sh\n'
+            for ref in "$SERVICE" "$MODELS"; do
               printf "cosign verify %s \\\\\n  --certificate-identity-regexp '%s' \\\\\n  --certificate-oidc-issuer %s \\\\\n  --certificate-github-workflow-sha %s\n" "$ref" "$IDENTITY" "$ISSUER" "$COMMIT"
               printf "gh attestation verify oci://%s --repo %s \\\\\n  --signer-workflow %s/.github/workflows/release.yml \\\\\n  --source-ref %s --source-digest %s\n" "$ref" "$GH_REPO" "$GH_REPO" "$GITHUB_REF" "$COMMIT"
             done
-            printf '```\n'
+            printf '```\n\n## Credits and licences\n\nThe models image holds 21 OPUS-MT models of the Language Technology Research Group at the University of Helsinki (Helsinki-NLP), converted to 8-bit CTranslate2, under the Apache License 2.0 and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All credits, which the images carry with every licence text under /licenses:\n\n<details><summary>NOTICE</summary>\n\n~~~text\n'
+            cat NOTICE
+            printf '\n~~~\n\n</details>\n'
           } > "$notes"
           gh api -X PATCH "repos/$GH_REPO/releases/$id" -F "body=@$notes" -F draft=false -f make_latest="$HIGHEST" > /dev/null
           got=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '"\(.id) \(.draft)"')

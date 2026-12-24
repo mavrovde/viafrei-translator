@@ -6,9 +6,7 @@
 #   build     compiles the static binary on the build platform for the target platform
 #   runtime   distroless static, non-root: no shell, no package manager
 #
-# Every base image is pinned by digest; Dependabot proposes updates. No label
-# org.opencontainers.image.source: it would link the private package to this
-# public repository (docs/releasing.md).
+# Every base image is pinned by digest; Dependabot proposes updates.
 
 FROM --platform=$BUILDPLATFORM mirror.gcr.io/library/golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build
 WORKDIR /src
@@ -31,6 +29,7 @@ ARG COMMIT=unknown
 LABEL org.opencontainers.image.title="viafrei-translator-service" \
       org.opencontainers.image.description="Translates the German texts of ViaFrei's messages" \
       org.opencontainers.image.url="https://github.com/mavrovde/viafrei-translator" \
+      org.opencontainers.image.source="https://github.com/mavrovde/viafrei-translator" \
       org.opencontainers.image.documentation="https://github.com/mavrovde/viafrei-translator/blob/main/docs/container.md" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${VERSION}" \

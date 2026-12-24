@@ -23,7 +23,7 @@ image: ## the service's image, and its smoke
 	docker build -t viafrei-translator-service:local . && scripts/image-smoke.sh viafrei-translator-service:local
 
 image-models: ## the model server's image (downloads several gigabytes)
-	docker build -t viafrei-translator-models:local --build-context papers=. models && scripts/models-smoke.sh viafrei-translator-models:local
+	docker build --platform linux/amd64 -t viafrei-translator-models:local --build-context papers=. models && scripts/models-smoke.sh viafrei-translator-models:local
 
 compare-images: ## the same texts through two models images: make -s compare-images OLD=... NEW=... > report.md
 	@scripts/compare-images.sh "$(OLD)" "$(NEW)"

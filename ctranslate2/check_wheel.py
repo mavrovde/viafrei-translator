@@ -1,6 +1,6 @@
 """Does the wheel hold what it may, and the licence text of all it holds?
 
-    python check_wheel.py onednn|mkl|ruy
+    python check_wheel.py onednn|mkl
 
 It takes no path: build.sh leaves the one wheel in /out, and in LINK the command
 CMake linked libctranslate2 with. Exit 1 when
@@ -38,9 +38,6 @@ MARKS = {
     "MKL": b"Intel MKL FATAL ERROR",
     "oneDNN": b"/oneDNN:",
     "cpu_features": b"GetX86Info",
-    "OpenBLAS": b"openblas_goto_num_threads_env",
-    "ruy": b"_ZN3ruy",
-    "cpuinfo": b"cpuinfo_initialize",
     "libgomp": b"libgomp: ",
 }
 # The archives and libraries each is linked from.
@@ -48,9 +45,6 @@ LINKED = {
     "MKL": r"libmkl_(core|intel_ilp64|gnu_thread)\.a",
     "oneDNN": r"libdnnl\.a",
     "cpu_features": r"libcpu_features\.a",
-    "OpenBLAS": r"libopenblas\.a",
-    "ruy": r"libruy(_\w+)?\.a",
-    "cpuinfo": r"lib(cpuinfo|clog)\.a",
     "libgomp": r"libgomp\.so|-lgomp",
 }
 SYSTEM_LINK = re.compile(r"-l(pthread|dl|m|rt)|lib(pthread|dl|m|rt)\.so")
@@ -59,7 +53,6 @@ HEADERS = {"CTranslate2", "adapted", "spdlog", "fmt", "pybind11", "BS_thread_poo
 HOLDS = {
     "onednn": HEADERS | {"libgomp", "cpu_features", "oneDNN"},
     "mkl": HEADERS | {"libgomp", "cpu_features", "oneDNN", "MKL"},
-    "ruy": HEADERS | {"libgomp", "OpenBLAS", "ruy", "cpuinfo"},
 }
 # The files each owes; LICENSE where nothing is said.
 TEXTS = {
@@ -68,7 +61,7 @@ TEXTS = {
     "libgomp": {"COPYING3", "COPYING.RUNTIME", "NOTICE"},
 }
 SYSTEM = {"libc.so.6", "libm.so.6", "libpthread.so.0", "libdl.so.2", "librt.so.1", "libgcc_s.so.1", "libstdc++.so.6",
-          "ld-linux-x86-64.so.2", "ld-linux-aarch64.so.1"}
+          "ld-linux-x86-64.so.2"}
 OWN = re.compile(r"^lib(ctranslate2|gomp)-[0-9a-f]+\.so[0-9.]*$")
 TEXT = re.compile(r"^[^/]+\.dist-info/licenses/([^/]+/.+)$")
 

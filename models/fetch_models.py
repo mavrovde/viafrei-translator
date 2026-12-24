@@ -17,22 +17,13 @@ For each model of models.json:
   * MANIFEST.sha256 lists every verified source file's sha256 and every file
     the conversion wrote, so the smoke can print what the image runs.
 
-Usage: PART=N/M python fetch_models.py
-       python fetch_models.py --check
-
-It takes no path: it reads the models.json beside it and writes to /models. The
+It takes no argument: it reads the models.json beside it and writes to /models. The
 names in that file become names of directories and files, so a name that could
 lead elsewhere, or that a program could take for an option, is refused.
-
-PART takes every M-th model from the N-th on (default 1/1: all of them) and names
-the list MANIFEST.N.sha256. --check, for the image, makes one MANIFEST.sha256 of
-the parts' lists and stops unless they name every pinned model with its pinned
-source files, and every converted file is there with its checksum.
 """
 
 from __future__ import annotations
 
-import glob
 import hashlib
 import http.client
 import json
@@ -87,50 +78,6 @@ def plan(models: dict) -> list[tuple[str, str, str, dict]]:
     return out
 
 
-def part_of(names: list[str], part: str) -> list[str]:
-    """The models of part "N/M"."""
-    n, _, m = part.partition("/")
-    if not (n.isdigit() and m.isdigit() and 1 <= int(n) <= int(m)):
-        raise VerifyError(f"{part!r} is no part")
-    return sorted(names)[int(n) - 1::int(m)]
-
-
-def lists(paths: list[str]) -> dict[str, str]:
-    """The checksum of every file the parts' lists name."""
-    listed: dict[str, str] = {}
-    for p in paths:
-        with open(p, encoding="utf-8") as fh:
-            for line in fh.read().splitlines():
-                sha, _, name = line.partition("  ")
-                if listed.setdefault(name, sha) != sha:
-                    raise VerifyError(f"{name}: two parts give two checksums")
-    return listed
-
-
-def check(models: dict, out_dir: str) -> None:
-    """Refuse a directory that is not every pinned model, converted; write its one MANIFEST.sha256."""
-    parts = sorted(glob.glob(os.path.join(out_dir, "MANIFEST.*.sha256")))
-    listed = lists(parts)
-    for name, _, f, spec in plan(models):
-        sha = listed.get(f"source/{name}/{f}")
-        if sha != spec["sha256"]:
-            raise VerifyError(f"{name}/{f}: made from {sha}, pinned {spec['sha256']}")
-        if f"int8/{name}/model.bin" not in listed:
-            raise VerifyError(f"{name}: not converted")
-    there = {os.path.relpath(os.path.join(root, f), out_dir) for root, _dirs, names in os.walk(out_dir) for f in names}
-    want = {n.removeprefix("int8/") for n in listed if n.startswith("int8/")}
-    if there - {os.path.basename(p) for p in parts} != want:
-        raise VerifyError(f"files and lists differ: {sorted((there ^ want) - {os.path.basename(p) for p in parts})[:5]}")
-    for f in sorted(want):
-        with open(os.path.join(out_dir, f), "rb") as fh:
-            if hashlib.sha256(fh.read()).hexdigest() != listed[f"int8/{f}"]:
-                raise VerifyError(f"{f}: not the converted file")
-    for p in parts:
-        os.remove(p)
-    with open(os.path.join(out_dir, "MANIFEST.sha256"), "w", encoding="utf-8") as fh:
-        fh.write("".join(f"{sha}  {n}\n" for n, sha in sorted(listed.items())))
-
-
 def setting(name: str, default: int, low: int, high: int) -> int:
     """A whole number from the environment, within its limits; empty is the default."""
     text = os.environ.get(name) or str(default)
@@ -167,13 +114,13 @@ def fetch(url: str) -> bytes:
         return r.read()
 
 
-def build(models: dict, out_dir: str, part: str) -> None:
-    """Fetch, verify and convert the part's models into out_dir."""
+def build(models: dict, out_dir: str) -> None:
+    """Fetch, verify and convert every model into out_dir."""
     tries, wait = setting("FETCH_TRIES", 5, 1, 10), setting("FETCH_WAIT_S", 2, 0, WAIT_MAX_S)
     os.makedirs(out_dir, exist_ok=True)
     manifest: list[str] = []
     files = plan(models)
-    for name in part_of(list(models["models"]), part):
+    for name in sorted(models["models"]):
         src = os.path.join(out_dir, "_src", name)
         os.makedirs(src, exist_ok=True)
         for model, url, f, spec in files:
@@ -199,21 +146,13 @@ def build(models: dict, out_dir: str, part: str) -> None:
                     manifest.append(f"{hashlib.sha256(fh.read()).hexdigest()}  int8/{os.path.relpath(p, out_dir)}")
         print(f"✓ {name}@{models['models'][name]['revision'][:12]} converted to int8", flush=True)
     shutil.rmtree(os.path.join(out_dir, "_src"), ignore_errors=True)
-    number = int(part.partition("/")[0])  # part_of has read it
-    with open(os.path.join(out_dir, f"MANIFEST.{number}.sha256"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(out_dir, "MANIFEST.sha256"), "w", encoding="utf-8") as fh:
         fh.write("".join(f"{line}\n" for line in manifest))
 
 
 def main() -> int:
-    if sys.argv[1:] not in ([], ["--check"]):
-        print("usage: fetch_models.py [--check]", file=sys.stderr)
-        return 2
     with open(MODELS_JSON, encoding="utf-8") as fh:
-        models = json.load(fh)
-    if sys.argv[1:]:
-        check(models, OUT_DIR)
-    else:
-        build(models, OUT_DIR, os.environ.get("PART") or "1/1")
+        build(json.load(fh), OUT_DIR)
     return 0
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -79,6 +80,26 @@ class Licences(unittest.TestCase):
                     fh.write(b"\0ELF" + mark + b"\0")
                 self.assertIn("CUDA runtime", str(licences.cuda_runtime(clean)))
             self.assertIn("no library", str(licences.cuda_runtime([package(root, "other", [])])))
+
+    def test_the_notice_credits_every_model_as_both_licences_ask(self) -> None:
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        if not os.path.isfile(os.path.join(root, "NOTICE")):
+            self.skipTest("the image's build has no checkout")
+        with open(os.path.join(root, "NOTICE"), encoding="utf-8") as fh:
+            notice = fh.read()
+        with open(os.path.join(root, "models", "models.json"), encoding="utf-8") as fh:
+            models = json.load(fh)["models"]
+        apache, cc = notice.index("\nApache License 2.0, and CC BY 4.0 in the author's packages:\n"), notice.index("\nCC BY 4.0:\n")
+        for name, m in models.items():
+            at = notice.find(f"  {name}\n    https://huggingface.co/{m['repo']}/tree/{m['revision']}\n")
+            self.assertTrue(apache < at < cc if m["hub_license_tag"] == "apache-2.0" else m["hub_license_tag"] == "cc-by-4.0" and at > cc, name)
+        for owed in (f"carries {len(models)} OPUS-MT models", "University of Helsinki", "CHANGED: ViaFrei converted every model", "without any warranty",
+                     "The image contains no training data.",
+                     "https://creativecommons.org/licenses/by/4.0/"):
+            self.assertIn(owed, notice)
+        for text in ("Apache-2.0.txt", "CC-BY-4.0.txt", "libyaml.txt", "python-incorporated.rst"):
+            self.assertIn(text, notice)
+            self.assertTrue(os.path.getsize(os.path.join(root, "THIRD_PARTY_LICENSES", text)) > 1000, text)
 
     def test_the_texts_the_repository_must_bring_are_there(self) -> None:
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "THIRD_PARTY_LICENSES")

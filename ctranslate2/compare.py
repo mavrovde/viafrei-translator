@@ -1,6 +1,6 @@
 """Do two builds of CTranslate2 translate alike, and how fast?
 
-    python compare.py run [mkl|onednn|ruy=<sha256 of that wheel>]...
+    python compare.py run [mkl|onednn=<sha256 of that wheel>]...
     python compare.py report                           > report.md
     python compare.py total <limit>                    > total.md
     python compare.py judge onednn|mkl <limit>
@@ -67,12 +67,12 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CONVERTED, RUN = os.path.join(ROOT, "converted"), os.path.join(ROOT, "results", "run.json")
 SENTENCES = os.path.join(ROOT, "test", "parity", "answers", "sentences.json")
 COMPARED, TOTAL, FOUND = os.path.join(ROOT, "compared"), os.path.join(ROOT, "total", "total.json"), os.path.join(ROOT, "found")
-PYTHON = {name: f"/opt/builds/{name}/bin/python" for name in ("published", "mkl", "onednn", "ruy")}
+PYTHON = {name: f"/opt/builds/{name}/bin/python" for name in ("published", "mkl", "onednn")}
 INTO_ENGLISH = "opus-mt-de-en"
 FIRST = "published"
 FORCED = {"CT2_FORCE_CPU_ISA": "AVX2", "ONEDNN_MAX_CPU_ISA": "AVX2", "MKL_ENABLE_INSTRUCTIONS": "AVX2"}
 NATIVE, AGAIN = "-native", "-again"
-LIKE = {"amd64": "mkl", "arm64": "ruy"}
+LIKE = {"amd64": "mkl"}
 ROUNDS = 2
 BUDGET_S = 480
 STEP = 20  # sentences between two lines of progress
@@ -142,7 +142,7 @@ def worker() -> int:
 class Build:
     def __init__(self, name: str) -> None:
         env = {**os.environ, "CT2_VERBOSE": "1"}
-        if platform.machine() == "x86_64" and not name.endswith(NATIVE):
+        if not name.endswith(NATIVE):
             env |= FORCED
         self.name = name
         self.proc = subprocess.Popen([PYTHON[name.partition("-")[0]], os.path.abspath(__file__), "worker"], env=env, text=True, encoding="utf-8",
@@ -278,7 +278,7 @@ def report(run: dict) -> str:
              + ", ".join(f"{n} {v}" for n, v in run["builds"].items() if not extra(n) and n != FIRST), ""]
     if run.get("fault"):
         lines += [f"**✗ NOT FINISHED: {run['fault']}. Without a result: {', '.join(run['unfinished']) or 'none'}.**", ""]
-    if run["arch"] == "amd64" and not run["intel"]:
+    if not run["intel"]:
         lines += ["The processor is not Intel's: all builds use oneDNN here, and nothing is said about Intel MKL. Repeat this job until it gets an Intel processor, as the published wheel expects.", ""]
     n = sum(len(m["asked"]) for m in run["models"].values())
     lines += [f"{n} sentences compared in {len(run['models'])} models.", "", "### Milliseconds for one sentence: median (mean)", ""]
@@ -341,7 +341,7 @@ def mixed(t: dict) -> list[str]:
 def other_wheels(t: dict, variant: str, where: str) -> list[str]:
     """The files to publish are the wheels that were compared."""
     out = []
-    for arch, name in (("amd64", variant), ("arm64", LIKE["arm64"])):
+    for arch, name in (("amd64", variant),):
         sums = []
         for path in glob.glob(os.path.join(glob.escape(where), f"*+cpu.{name}.*.whl")):
             with open(path, "rb") as fh:
@@ -357,7 +357,7 @@ def judge(t: dict, variant: str, limit: int, models) -> list[str]:
     """Why the variant must not be published; empty when it may."""
     out = missing(t, models) + mixed(t) + t["lasting"]
     out += [f"amd64: {m} was not compared on an Intel processor" for m, x in t["amd64"].items() if not x["intel"]]
-    return out + too_many(t, "amd64", variant, limit) + too_many(t, "arm64", LIKE["arm64"], limit)
+    return out + too_many(t, "amd64", variant, limit)
 
 
 def count_tables(found: dict) -> list[str]:
@@ -429,9 +429,8 @@ def main_run(args: list[str]) -> int:
     ours = [a.partition("=")[::2] for a in args]
     if any(name not in PYTHON or name == FIRST for name, _ in ours):
         raise SystemExit(f"compare: the builds are {', '.join(n for n in PYTHON if n != FIRST)}")
-    names = [FIRST, *(name for name, _ in ours), FIRST + AGAIN]
-    if platform.machine() == "x86_64":  # arm64 has one instruction set here
-        names += [name + NATIVE for name in names[:-1]]
+    names = [FIRST, *(name for name, _ in ours)]
+    names += [FIRST + AGAIN, *(name + NATIVE for name in names)]
     builds, done, begun = [], {}, {}
 
     def work() -> None:
@@ -445,7 +444,7 @@ def main_run(args: list[str]) -> int:
         tell(f"NOT FINISHED: {fault}")
     cpu, intel = processor()
     with open(RUN, "w", encoding="utf-8") as fh:
-        json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": intel,
+        json.dump({"arch": "amd64", "processor": cpu, "intel": intel,
                    "builds": {b.name: b.version for b in builds},
                    "wheels": dict(ours), "begun": so_far(begun),
                    "fault": fault, "lasting": lasting, "unfinished": sorted(set(every_model()) - set(done)), "models": done}, fh, ensure_ascii=False)

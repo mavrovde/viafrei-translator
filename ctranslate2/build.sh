@@ -2,15 +2,15 @@
 # CTranslate2 and its wheel, with the licence texts of all it holds. Runs in the
 # Dockerfile's stage `wheel`; the wheel lies in /out.
 #
-#   build.sh onednn | mkl | ruy
+#   build.sh onednn | mkl
 set -euo pipefail
-variant=${1:?usage: build.sh onednn|mkl|ruy}
+variant=${1:?usage: build.sh onednn|mkl}
 # Part of the version, so that no one takes this wheel for the published one.
 build=1
 export SOURCE_DATE_EPOCH=1731000000
 # With another compiler some sentences get other words: see the Dockerfile.
-if [[ $variant != ruy && $(g++ -dumpfullversion) != 10.3.1 ]]; then
-  echo "build: amd64 is built with GCC 10.3.1, this is $(g++ -dumpfullversion)" >&2
+if [[ $(g++ -dumpfullversion) != 10.3.1 ]]; then
+  echo "build: it is built with GCC 10.3.1, this is $(g++ -dumpfullversion)" >&2
   exit 1
 fi
 text() { # name, file, name of the text
@@ -49,24 +49,15 @@ header() { # a file of third_party: its licence is in the comments before its fi
   local file=$1
   sed '/^#/,$d' "CTranslate2/third_party/$file"
 }
-if [[ $variant == ruy ]]; then
-  submodule CTranslate2 third_party/ruy https://github.com/google/ruy 363f252289fb7a1fba1703d99196524698cb884d
-  submodule CTranslate2/third_party/ruy third_party/cpuinfo https://github.com/pytorch/cpuinfo 082deffc80ce517f81dc2f3aebe6ba671fcd09c9
-  text ruy CTranslate2/third_party/ruy/LICENSE LICENSE
-  text cpuinfo CTranslate2/third_party/ruy/third_party/cpuinfo/LICENSE LICENSE
-  header neon_mathfun.h > mathfun.txt
-  flags+=(-DWITH_MKL=OFF -DWITH_OPENBLAS=ON -DWITH_RUY=ON -DCMAKE_PREFIX_PATH=/opt/OpenBLAS)
+submodule CTranslate2 third_party/cpu_features https://github.com/google/cpu_features 8a494eb1e158ec2050e5f699a504fbc9b896a43b
+text cpu_features CTranslate2/third_party/cpu_features/LICENSE LICENSE
+{ header avx_mathfun.h; cat texts/SIMD_Utils.txt; } > mathfun.txt
+flags+=(-DWITH_DNNL=ON "-DCMAKE_CXX_FLAGS=-msse4.1")
+if [[ $variant == mkl ]]; then
+  export MKLROOT=/opt/mkl
+  flags+=(-DWITH_MKL=ON -DMKL_ROOT=/opt/mkl)
 else
-  submodule CTranslate2 third_party/cpu_features https://github.com/google/cpu_features 8a494eb1e158ec2050e5f699a504fbc9b896a43b
-  text cpu_features CTranslate2/third_party/cpu_features/LICENSE LICENSE
-  { header avx_mathfun.h; cat texts/SIMD_Utils.txt; } > mathfun.txt
-  flags+=(-DWITH_DNNL=ON "-DCMAKE_CXX_FLAGS=-msse4.1")
-  if [[ $variant == mkl ]]; then
-    export MKLROOT=/opt/mkl
-    flags+=(-DWITH_MKL=ON -DMKL_ROOT=/opt/mkl)
-  else
-    flags+=(-DWITH_MKL=OFF)
-  fi
+  flags+=(-DWITH_MKL=OFF)
 fi
 grep -qi 'copyright' mathfun.txt && grep -q 'Permission is' mathfun.txt || { echo "build: the maths headers name no licence" >&2; exit 1; }
 text mathfun mathfun.txt LICENSE
