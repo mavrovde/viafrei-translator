@@ -1,0 +1,797 @@
+{
+  "_comment": "The Opus-MT models the image is built from, one route per page language: German into the language directly where Helsinki-NLP publishes the pair, else through English; target_token is the >>id<< a multi-target model needs before each sentence. Each is pinned by repository and revision commit, and every file by its hash: LFS files by the sha256 the hub records, the others by their git blob sha1. fetch_models.py verifies each at build and refuses the image on any mismatch. Held equal to Models in internal/domain/translation by a test.",
+  "models": {
+    "opus-mt-de-en": {
+      "repo": "Helsinki-NLP/opus-mt-de-en",
+      "revision": "1a922f3b32a8e809e17a47d4b32142d8105924e5",
+      "src": "de",
+      "tgt": "en",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "7417e176589d903bb57420c5546287d810941afb",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "3d05a5bad924f2121cf5a006b36dfda02970289b",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "e743c3070f61f477cb62fe95ef2c9be2e77f3e488cb6b8030ff8a19e8295c87d",
+          "size": 297928209
+        },
+        "source.spm": {
+          "git_blob_sha1": "9dd0d88081be8d75fbc029762329cc11bfad07b9",
+          "size": 796845
+        },
+        "target.spm": {
+          "git_blob_sha1": "e73d58f99c702eb1746e3dc55bc76255d7aa4a94",
+          "size": 768489
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "6dafd08e4b7bed18a02878f5384793168a8d079c",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "0da41bcf74fa9a6af4855c7350e27819796d9ca9",
+          "size": 1273232
+        }
+      }
+    },
+    "opus-mt-de-pl": {
+      "repo": "Helsinki-NLP/opus-mt-de-pl",
+      "revision": "039c47d0cb7563cd885a1e9d79aa28ada0bae34a",
+      "src": "de",
+      "tgt": "pl",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "8f08811703748e1c14f04c7e1cd99f87929398ce",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "c0b1c376cc752e1c38203c27a00e4e6cd6e51527",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "787d6d8d0f21e5a9feb834d6229498772e8c4e6ab8159da2b4abe86aff2bb316",
+          "size": 302709369
+        },
+        "source.spm": {
+          "git_blob_sha1": "4c09762c3b03a6536156343fc2e48e536558e3f8",
+          "size": 823900
+        },
+        "target.spm": {
+          "git_blob_sha1": "310f7d72c49952d43837c7a23a33e96e6e7bb81d",
+          "size": 839333
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "14c214b063ce1b0266cb55c4576125f124ab115e",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "f45014c54f0d6bef7caa74dbddf076065e6eb274",
+          "size": 1467369
+        }
+      }
+    },
+    "opus-mt-de-nl": {
+      "repo": "Helsinki-NLP/opus-mt-de-nl",
+      "revision": "cff6d195ed0708e0ca965c4401372af990462e82",
+      "src": "de",
+      "tgt": "nl",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "3ff4974248f6763a9ef5ce58cf221e4e69c1e60f",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "f93fac4748219f993f202c63e89a1076cf62f72c",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "10fd0aa5322d8ca91471007a001cdfaa79b2ad42f0b872ae92d836b21427ec9b",
+          "size": 296832441
+        },
+        "source.spm": {
+          "git_blob_sha1": "68712089aaf84054e44894d918d50fae9b959d82",
+          "size": 829373
+        },
+        "target.spm": {
+          "git_blob_sha1": "24e8d9a433e410832730bcbfe89959d94c7597c9",
+          "size": 814500
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "ff5d4088b82dc1266f33a95f5d7364a8d17a8b63",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "df8571767dbd080896af812fcd1368fe108a0d77",
+          "size": 1327545
+        }
+      }
+    },
+    "opus-mt-en-ru": {
+      "repo": "Helsinki-NLP/opus-mt-en-ru",
+      "revision": "bb09c99d180016eac6819df3dae68edb1690fdee",
+      "src": "en",
+      "tgt": "ru",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "5330276e8482c2f613b35b7c0f9caaa54f11a988",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "fc835e82b535774cc1fb51717cbcc317da317cc7",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "d15fa58c6bc3efd3629c1b6b86d9aa6d15d2751a4620aa4cdd7eed7b5cbe583b",
+          "size": 306991893
+        },
+        "source.spm": {
+          "git_blob_sha1": "ee65931d442b9dbb755f640edb9f31b78c7c27ef",
+          "size": 802781
+        },
+        "target.spm": {
+          "git_blob_sha1": "5781b8215934ee03646a5935000a19f1233210f0",
+          "size": 1080169
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "462aca4d61e8761db1243aeec9703e325f6fab6f",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "39833c62b978f23b3429c9109dc4ee88e339c2d5",
+          "size": 2601758
+        }
+      }
+    },
+    "opus-mt-tc-big-en-tr": {
+      "repo": "Helsinki-NLP/opus-mt-tc-big-en-tr",
+      "revision": "e539fc16a8a1a0ea5950eb339b595bfcce990e90",
+      "src": "en",
+      "tgt": "tr",
+      "hub_license_tag": "cc-by-4.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "e2229e55db12a9a5284018e443f1f4afed4efe43",
+          "size": 1137
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "9649c310ccaa09a66c7a93acf6f61dfdfa8e2ebc",
+          "size": 301
+        },
+        "pytorch_model.bin": {
+          "sha256": "7bc7e1973431752bcbb083c090c3c8f1e6eb3389d2e2e0faf9bf1a85d969a789",
+          "size": 469780741
+        },
+        "source.spm": {
+          "sha256": "180d3f94ddfee5585d78b702290ded0f4f9bd40f299349c8383b32a579fefad4",
+          "size": 796953
+        },
+        "special_tokens_map.json": {
+          "git_blob_sha1": "6dc4d430ddbd24171268d73da061ce9f0b092911",
+          "size": 65
+        },
+        "target.spm": {
+          "sha256": "cd0c475692178b6c626aadaef01bd8f98d8053946938e4e67005fc1e4811d797",
+          "size": 833391
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "a14b7b52e29c8d81e023e664924cb9ed0832896e",
+          "size": 337
+        },
+        "vocab.json": {
+          "git_blob_sha1": "0dc21962e176abd434d8e6eeb05a971259bbf8b2",
+          "size": 1501287
+        }
+      }
+    },
+    "opus-mt-de-bg": {
+      "repo": "Helsinki-NLP/opus-mt-de-bg",
+      "revision": "44d6eebfb313a15614b4885c11b46b4d4c9f822d",
+      "src": "de",
+      "tgt": "bg",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "81f53cb452416ce3d5d413c1bec08d9915c4c044",
+          "size": 1394
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "41db18bfb3790257c733de4b812a5bf6249b9b5d",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "3ac15956cbc135e7eb09708b5822e581e363ba6a3fd9f717cdf408c2bf4e23aa",
+          "size": 304102677
+        },
+        "source.spm": {
+          "git_blob_sha1": "c8524a4a174f06a086f3ac933f6470d78541a9b7",
+          "size": 828343
+        },
+        "target.spm": {
+          "git_blob_sha1": "e8b2abfac0db719b8fb1aab073e08195c1ed7e2f",
+          "size": 1014706
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "6bb5d46c651598f250dd32beaf498fa9d27c981c",
+          "size": 44
+        },
+        "vocab.json": {
+          "git_blob_sha1": "67038795d5bb4a86d4160a8cbb42c8e5774931a2",
+          "size": 2405314
+        }
+      }
+    },
+    "opus-mt-de-cs": {
+      "repo": "Helsinki-NLP/opus-mt-de-cs",
+      "revision": "017f7b89949eaa566cdc88fe07477d9e50070b1d",
+      "src": "de",
+      "tgt": "cs",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "c466f3d5269dde68a906fe6188da153735ee2e34",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "a636859e23a61ea091379d32c7c90ee29a29db7e",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "643edd118e61299bec17b72f6359b2062800fb6be46614ada256e7808424404d",
+          "size": 298201125
+        },
+        "source.spm": {
+          "git_blob_sha1": "0bc3db9772d246f60abf68586e0b5fe21ec9b271",
+          "size": 818487
+        },
+        "target.spm": {
+          "git_blob_sha1": "fddb8ef8c10fa85e1b4df6b9f2b1a8ddb867a969",
+          "size": 823430
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "6c3a9dff81bb17bbf771d512faef9aa1f1277037",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "f8786050f14cb3029be08c089bf12d1ca3ed752f",
+          "size": 1446506
+        }
+      }
+    },
+    "opus-mt-de-da": {
+      "repo": "Helsinki-NLP/opus-mt-de-da",
+      "revision": "4f9dbae7897032895de6aee3b9dee0da4d15d117",
+      "src": "de",
+      "tgt": "da",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "94f25b21197a7e9c6d828a26102a4b6714150ef1",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "4e54ed61303020bda0c53dcd0baf05a1af5a4351",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "49f19be1c984612509f86d94a6f239f437c83da6f877b44067e29dbae8586da7",
+          "size": 295724361
+        },
+        "source.spm": {
+          "git_blob_sha1": "6cd2660593e325242d62258bd20304f7931fa0ac",
+          "size": 828729
+        },
+        "target.spm": {
+          "git_blob_sha1": "0ad15486cce8f30122cb6b374e95a5fd23792a1d",
+          "size": 819575
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "d1d933c62ca2e61fc24ffb514047aa4b99a91d21",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "87a37e34646dcd1eadf53fc25b0d310454a70651",
+          "size": 1333770
+        }
+      }
+    },
+    "opus-mt-de-el": {
+      "repo": "Helsinki-NLP/opus-mt-de-el",
+      "revision": "d18aca3b8bd32e5b2986ffa8cb7d984b3e833d7c",
+      "src": "de",
+      "tgt": "el",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "503895bfd393172069ea77c3504af48f26628bb6",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "d07c1953c939f81666c47f684094f0957a6c1b4e",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "7ed9c05dff14133e076c15f92c009b7fcdc99c6094e54b7862cf7e125af5e72b",
+          "size": 301724409
+        },
+        "source.spm": {
+          "git_blob_sha1": "53c3428040f6e99abf5b44750e05c41354ca4297",
+          "size": 828445
+        },
+        "target.spm": {
+          "git_blob_sha1": "ff687e47681cf8bc1e64227fcb83d84044b25a23",
+          "size": 1001548
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "149eeaab136885c50906bb37efab35c5e6243bdb",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "c1f15d27b5ebd853866bab0e7ea9aff80dc5ab04",
+          "size": 2329998
+        }
+      }
+    },
+    "opus-mt-de-es": {
+      "repo": "Helsinki-NLP/opus-mt-de-es",
+      "revision": "0c0187af74abb222c9d53a672e41dec7dc867b3f",
+      "src": "de",
+      "tgt": "es",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "7eae387e76d9930d644a250ba780aec7cd9139a3",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "f98da88b4b0a275614f51357591739762a6b1e8b",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "30c7fea1c1e773786404f7a7cdd0ce9d7a607153efde36d44d6fe11dbf916ba7",
+          "size": 304494609
+        },
+        "source.spm": {
+          "git_blob_sha1": "5c155f09be77af15356f445fe789cbac68726750",
+          "size": 828663
+        },
+        "target.spm": {
+          "git_blob_sha1": "bdba82aab2dbdc104e2ac2b0a2ab2d4d9d11bdb7",
+          "size": 818345
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "e236787bdfd339281715c59fa80dffa91c4f86c0",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "45f88ee2cd64fd8c7fb793dc4824097073b294a1",
+          "size": 1465772
+        }
+      }
+    },
+    "opus-mt-de-fr": {
+      "repo": "Helsinki-NLP/opus-mt-de-fr",
+      "revision": "2b4fe242d21e50e89d2917fa4d0b3616d157e339",
+      "src": "de",
+      "tgt": "fr",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "1016354ed71bb7cc5c9ac0cfc5a6ecfa36197d45",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "0b5a2a633e87de620050b3cb76ddf130cf3d9600",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "4546983124cbbffe67181fa43e55f69949c96a2bdad281958718f1efa207f096",
+          "size": 304190913
+        },
+        "source.spm": {
+          "git_blob_sha1": "a79b293297cdd423189ef296edd4ed21b7500d6f",
+          "size": 827737
+        },
+        "target.spm": {
+          "git_blob_sha1": "cbc015567f3926150096b7f3f950457a715b97af",
+          "size": 812399
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "2e7e4de3efb8845dbc93dcededb8535b796b0627",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "b32183440552ca7187264700c0a6db8c6f000825",
+          "size": 1464136
+        }
+      }
+    },
+    "opus-mt-de-hr": {
+      "repo": "Helsinki-NLP/opus-mt-de-hr",
+      "revision": "7c7bf5dc3549d2f6eec92a3f3f816226ee6fdfc3",
+      "src": "de",
+      "tgt": "hr",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "4b372ddbfd01eae1198f4a8edf05446120004af5",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "7a92572ea73b12051b5cfaa3cb435103339d32be",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "d1ab8153151c6265248eab5a9a66f8ea7e6baa8708eaa7eb38ef8186e9c1b7e2",
+          "size": 299159409
+        },
+        "source.spm": {
+          "git_blob_sha1": "954c6721b31cbbc888efc091c51fdf1ad971651a",
+          "size": 817418
+        },
+        "target.spm": {
+          "git_blob_sha1": "c7e36c30a62ffa399619a1e9d2b92f48241123b6",
+          "size": 808518
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "cbe7d2ff7f59ab9373793a2887f3ca6f5462f9fa",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "ca3340b8fcd056519ec2e641ed7769f30cb8e989",
+          "size": 1365828
+        }
+      }
+    },
+    "opus-mt-de-hu": {
+      "repo": "Helsinki-NLP/opus-mt-de-hu",
+      "revision": "069dd9617b1b782b265aaf26c5c368e0eef683a2",
+      "src": "de",
+      "tgt": "hu",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "5fe67e9bde115f43c21f3fcdaef276d9284b43e8",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "e41574be079a0d8010c2635934ad0e2b92554a35",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "bd954040dc8b4fff37ecbdefe962fe5fc1964f98d4afb9d936096e9995a66976",
+          "size": 299097849
+        },
+        "source.spm": {
+          "git_blob_sha1": "dd6bfa8a4caad463cf9df3ee71e658391bc9dde6",
+          "size": 818916
+        },
+        "target.spm": {
+          "git_blob_sha1": "25b51ece4628d6c23fa3e22744ac9071e25bf899",
+          "size": 844348
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "e29e137311a7e27f1ff68dcf1eb84f624ac828b8",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "8a04a69369e6c12c78963592e0a87e6c06fe8131",
+          "size": 1478338
+        }
+      }
+    },
+    "opus-mt-de-it": {
+      "repo": "Helsinki-NLP/opus-mt-de-it",
+      "revision": "9038fd00f2ee9f1671c14f5be664477f78222c39",
+      "src": "de",
+      "tgt": "it",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "99c7dac3789bfc0bdb4548ed04a55237b802040c",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "c801dfd1e8d3ecc882e34002c500aaacaa008e02",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "6befb07d1ef59667525f49a7c0f49916b9817626a1d2eb687fbf83b2cdd9046f",
+          "size": 301552041
+        },
+        "source.spm": {
+          "git_blob_sha1": "f5c8b95623463ccf7a97135c6c1f87c89ff3d6d5",
+          "size": 829341
+        },
+        "target.spm": {
+          "git_blob_sha1": "71a8e46a09cdd96eb586acd72dcf9dfdc3b19fd4",
+          "size": 814042
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "00558dc6362c7d1136b1aed1d8037a83eb5a9cdc",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "a2046e6fe67a5df102515d97192e4187c3da15e4",
+          "size": 1388022
+        }
+      }
+    },
+    "opus-mt-de-lt": {
+      "repo": "Helsinki-NLP/opus-mt-de-lt",
+      "revision": "7edb19c0d4631916c6c9844216e8a6a532a0dce2",
+      "src": "de",
+      "tgt": "lt",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "a39af86fa50b07f99c876c7f99e21b195edf45f1",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "e33e2b332e2f708a60ffaf8842755d92a9024d80",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "19277d40d7034688b2f80bb30428475cf9b5d7e85a6cca6967e76c0c8ee1aefd",
+          "size": 299489781
+        },
+        "source.spm": {
+          "git_blob_sha1": "9a50e9e6c859f0a56e611c53bdf2326801709cf1",
+          "size": 821071
+        },
+        "target.spm": {
+          "git_blob_sha1": "1fe1cab5c23d963f6c83521e817e63a7751a000d",
+          "size": 827465
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "c1df0fbb39577d6456a99508971326d9f56b74bb",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "df3176a1e31d0b5b1121ef7442bef84a749be02c",
+          "size": 1408351
+        }
+      }
+    },
+    "opus-mt-de-uk": {
+      "repo": "Helsinki-NLP/opus-mt-de-uk",
+      "revision": "a8ddab4329046d95e695b0f8193964f70bb90c65",
+      "src": "de",
+      "tgt": "uk",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "ffba98ce7c926eaa2e4fac30893012accac20559",
+          "size": 1394
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "e689f0b4e0dae4ea0699bb9887995ca88802e8ea",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "32d98f46a3ec931ec2d9deaa07b9d26f33e2b30cb0fecc68ac8b2235bdcb4da2",
+          "size": 307002153
+        },
+        "source.spm": {
+          "git_blob_sha1": "acfb1f209f0daf2ae9cd271f1ddd7078d2327837",
+          "size": 846351
+        },
+        "target.spm": {
+          "git_blob_sha1": "7378b8b31e54d4503669d986775d1986b15d1a1c",
+          "size": 1031063
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "a93c112b6a33987825bfc35bc639ece096490a4a",
+          "size": 44
+        },
+        "vocab.json": {
+          "git_blob_sha1": "f2f75331bfa5b26cf1f3ea4d82ebc60e15dfb5fc",
+          "size": 2510373
+        }
+      }
+    },
+    "opus-mt-en-ro": {
+      "repo": "Helsinki-NLP/opus-mt-en-ro",
+      "revision": "96e8fea9e44dae942c2e8a9078dc1615dd871ed9",
+      "src": "en",
+      "tgt": "ro",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "86d3ac2b3fdfbd1c3c48e58eb3e25e1c89c7e429",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "35a529abecbd2ab2239ae1cd620b4aed3afec9a8",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "5a405a5d907f3f2ff9f3dad01d04b618676a85f39c93191bc891402bb844a964",
+          "size": 300887193
+        },
+        "source.spm": {
+          "git_blob_sha1": "c372f65a89abd625c51df53e46a759d904bb9e55",
+          "size": 788572
+        },
+        "target.spm": {
+          "git_blob_sha1": "b3f0f7858ec6758b9f4891de33ed3c7acde833ca",
+          "size": 816966
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "87def4517e020ed381207ab583cae5bfb1ea0317",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "2f4d3c12a74555579e122ac428ec3201744ae3c5",
+          "size": 1392122
+        }
+      }
+    },
+    "opus-mt-en-sk": {
+      "repo": "Helsinki-NLP/opus-mt-en-sk",
+      "revision": "04d19ccd4566720bceeff93623d5cf93be659816",
+      "src": "en",
+      "tgt": "sk",
+      "hub_license_tag": "apache-2.0",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "a27f8497b75a1f3ddcf95c687c77038c71c1063a",
+          "size": 1381
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "d13b10b37f067d9ce8daab263497b8f1bbf481a6",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "1e4c2ed6e87dfd315ea440df7d302e3c5f36d7207e11b92cdee59e186fa235fc",
+          "size": 301876257
+        },
+        "source.spm": {
+          "git_blob_sha1": "eda006fee85c568ee1908918e676eece331fe355",
+          "size": 789505
+        },
+        "target.spm": {
+          "git_blob_sha1": "650e0197d623a683a286e07560ed525bb21b74bb",
+          "size": 829895
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "a392475559befcc52a581875a68becbcf8d9747e",
+          "size": 42
+        },
+        "vocab.json": {
+          "git_blob_sha1": "a5b761e0e76883422c7bd3850ee7e26eec2511b1",
+          "size": 1461131
+        }
+      }
+    },
+    "opus-mt-en-zls": {
+      "repo": "Helsinki-NLP/opus-mt-en-zls",
+      "revision": "f127a88f95d3550a38f6fe8075f91d0548220f3a",
+      "src": "en",
+      "tgt": "sr",
+      "hub_license_tag": "apache-2.0",
+      "target_token": ">>srp_Cyrl<<",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "adb72540637890a46d3bceeff8a8d6faead6a349",
+          "size": 1395
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "99fae695f80e4997cf2daeb95175e95250f848a2",
+          "size": 293
+        },
+        "pytorch_model.bin": {
+          "sha256": "b2ac522e84b2f2e84d5b7ac2f285a65df352d2afeb5734518e057f2b41b4fc00",
+          "size": 297064317
+        },
+        "source.spm": {
+          "git_blob_sha1": "18b97236ead86ec73755331a75ef881fe46b7049",
+          "size": 791933
+        },
+        "target.spm": {
+          "git_blob_sha1": "22603b79f0bce4c74bf314f7b0615fdb447616d2",
+          "size": 849610
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "dfc27c2c47197b67ed6c99ad42770819302d6dc4",
+          "size": 44
+        },
+        "vocab.json": {
+          "git_blob_sha1": "4e4737b23be225a649d896151d3cd46920848de2",
+          "size": 1609736
+        }
+      }
+    },
+    "opus-mt-tc-big-en-pt": {
+      "repo": "Helsinki-NLP/opus-mt-tc-big-en-pt",
+      "revision": "9f2863d807ecf91a374bdbecb8d01e402e90622e",
+      "src": "en",
+      "tgt": "pt",
+      "hub_license_tag": "cc-by-4.0",
+      "target_token": ">>por<<",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "59a7056d6a45fc99f6e5a67ac17a1d5d8f85e530",
+          "size": 1076
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "50a70dcc4e4b72eeeb8cb88be348df281e0743ac",
+          "size": 301
+        },
+        "pytorch_model.bin": {
+          "sha256": "076fefd494f4fb88872edbed7fc3c8203e556a7e7342aabc5ede9a73425e0eca",
+          "size": 465092037
+        },
+        "source.spm": {
+          "sha256": "7a7fcf812cf03a5785daa35d4932bbbe69e7e605c0fe56fce5a3f731d6c355aa",
+          "size": 802741
+        },
+        "special_tokens_map.json": {
+          "git_blob_sha1": "6dc4d430ddbd24171268d73da061ce9f0b092911",
+          "size": 65
+        },
+        "target.spm": {
+          "sha256": "b3cf20ccd4e48a89882cfdba157c05fa1cd71a6b69517dfc80e3a34d387ea91f",
+          "size": 824855
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "0e250176a95ca43504b8d906c2111dad790602fa",
+          "size": 337
+        },
+        "vocab.json": {
+          "git_blob_sha1": "5cd4d0600f34c66f46a449ed68ae89b54b872d1c",
+          "size": 1380764
+        }
+      }
+    },
+    "opus-mt-tc-big-en-lv": {
+      "repo": "Helsinki-NLP/opus-mt-tc-big-en-lv",
+      "revision": "ab7643b9b00a02b4495ad5925ba5e3d0d0f938e5",
+      "src": "en",
+      "tgt": "lv",
+      "hub_license_tag": "cc-by-4.0",
+      "target_token": ">>lav<<",
+      "files": {
+        "config.json": {
+          "git_blob_sha1": "677a933b6142399f15236299c8ba5fa8216259f7",
+          "size": 1076
+        },
+        "generation_config.json": {
+          "git_blob_sha1": "1c728429be1c666536aff4d1aefb9ceb55531eb7",
+          "size": 301
+        },
+        "pytorch_model.bin": {
+          "sha256": "88a3406033616826da3fcf8362adb719fbdc2676d2b9dae13cfaf807b5720c6b",
+          "size": 472312133
+        },
+        "source.spm": {
+          "sha256": "94634cc0b00a2a1e0e2e4317cc0a49d0154d835f7951425e45be15c72ba21417",
+          "size": 798014
+        },
+        "special_tokens_map.json": {
+          "git_blob_sha1": "6dc4d430ddbd24171268d73da061ce9f0b092911",
+          "size": 65
+        },
+        "target.spm": {
+          "sha256": "25446f415fe316afbf692acf7ef5131a74940dc820e2cbe31300f09ac3c492dc",
+          "size": 838711
+        },
+        "tokenizer_config.json": {
+          "git_blob_sha1": "1f9a646d79efe81e64fdd61fe9071f7d1a6c6561",
+          "size": 337
+        },
+        "vocab.json": {
+          "git_blob_sha1": "08569c4a128286e9ae686c5e14afc83ece40b9c5",
+          "size": 1533412
+        }
+      }
+    }
+  }
+}
