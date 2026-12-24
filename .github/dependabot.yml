@@ -1,0 +1,39 @@
+# Weekly dependency updates, each a pull request with the full CI. A version
+# update waits 7 days after its release (cooldown), so a malicious or broken
+# release has time to be found first; security updates are not delayed.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      # init, analyze and upload-sarif must be one version.
+      codeql:
+        patterns: ["github/codeql-action*"]
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directories: ["/", "/models"]
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+    open-pull-requests-limit: 3

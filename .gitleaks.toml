@@ -1,0 +1,18 @@
+title = "viafrei-translator"
+
+[extend]
+useDefault = true
+
+# The golden (test/parity/translation/golden.json) names each message's cache
+# key: the lowercase hex SHA-256 of its masked sentence (domain/translation
+# Key), public and derived from public text. The default generic-api-key rule
+# reads `"key": "<64 hex>"` as a secret. condition = AND: the finding must be in
+# that file AND its whole line must hold a `"key"` with a full 64-hex digest.
+# Any other secret in the golden is still a finding.
+[[allowlists]]
+description = "translation cache keys (sha256 of a masked public sentence) in the golden"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "line"
+paths = ['''^test/parity/translation/golden\.json$''']
+regexes = ['''"key": "[0-9a-f]{64}"''']
