@@ -25,7 +25,8 @@
 #      only, asked whether it stayed private, signed keyless with cosign, with
 #      SLSA provenance and an SPDX SBOM attested;
 #   3. verify: signature and both attestations of each, bound to this workflow
-#      and the gate's commit, and its smoke; scan: Trivy over each image, for
+#      and the gate's commit, and its smoke, that of the models image, with all
+#      models, on a runner of each platform; scan: Trivy over each image, for
 #      each platform;
 #   4. tag: only now :X.Y.Z, :X.Y (newest patch of its minor) and :latest
 #      (newest version) of both point at the digests, each read back;
@@ -318,9 +319,9 @@ jobs:
           retention-days: 7
 
   verify:
-    name: Verify the published image (${{ matrix.image }})
+    name: Verify the published image (${{ matrix.image }}, ${{ matrix.arch }})
     needs: [gate, publish]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -329,7 +330,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [viafrei-translator-service, viafrei-translator-models]
+        include:
+          - { image: viafrei-translator-service, arch: amd64, runner: ubuntu-24.04 }
+          - { image: viafrei-translator-models, arch: amd64, runner: ubuntu-24.04 }
+          # Its own CTranslate2, so its own smoke, on a real arm64 processor.
+          - { image: viafrei-translator-models, arch: arm64, runner: ubuntu-24.04-arm }
     env:
       IMAGE: ghcr.io/mavrovde/${{ matrix.image }}
       COMMIT: ${{ needs.gate.outputs.commit }}
@@ -361,7 +366,13 @@ jobs:
         run: gh attestation verify "oci://$REF" --repo "$GH_REPO" --signer-workflow mavrovde/viafrei-translator/.github/workflows/release.yml --source-ref "$GITHUB_REF" --source-digest "$COMMIT"
       - name: cosign verify-attestation (the SPDX SBOM, same identity)
         run: cosign verify-attestation "$REF" --type spdxjson --certificate-identity-regexp "$IDENTITY" --certificate-oidc-issuer "$ISSUER" --certificate-github-workflow-sha "$COMMIT" > /dev/null
-      - run: docker pull --quiet "$REF"
+      - name: Pull it, for this runner's own processor
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker pull --quiet "$REF"
+          got=$(docker image inspect -f '{{.Architecture}}' "$REF") own=$(docker version -f '{{.Server.Arch}}')
+          [[ $got == "$ARCH" && $own == "$ARCH" ]] || { echo "::error::the image is for $got and the runner is $own, both must be $ARCH"; exit 1; }
       - name: Smoke the service
         if: matrix.image == 'viafrei-translator-service'
         env:

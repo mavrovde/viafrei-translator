@@ -352,6 +352,12 @@ class EngineTests(unittest.TestCase):
             pass
         self.assertEqual((dict(f.done), f.inflight), ({}, {}))
 
+    def test_the_smoke_refuses_another_ctranslate2(self) -> None:
+        for version, machine in (("4.5.0+cpu.mkl.1", "x86_64"), ("4.5.0+cpu.onednn.2", "x86_64"), ("4.5.0+cpu.ruy.1", "aarch64")):
+            self.assertEqual(smoke.engine_fault(version, machine), "")
+        for version, machine in (("4.5.0", "x86_64"), ("4.5.0", "aarch64"), ("4.5.0+cpu.mkl.1", "aarch64"), ("4.5.0+cpu.ruy.1", "x86_64"), ("4.5.0+cpu.ruy.1", "riscv64")):
+            self.assertIn("is not one that", smoke.engine_fault(version, machine))
+
     def test_the_smoke_drives_every_page_language_by_the_routes_rule(self) -> None:
         r = smoke.routes(MODELS)
         self.assertEqual(len(r), 21)

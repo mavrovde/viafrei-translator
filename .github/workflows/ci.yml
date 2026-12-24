@@ -177,14 +177,15 @@ jobs:
   # In parts, side by side: to fetch and convert all models takes too long for
   # one job. Each part is a whole image that holds the models of a few routes.
   image-models:
-    name: Models image (part ${{ matrix.part }} of 7)
+    name: Models image (${{ matrix.arch }}, part ${{ matrix.part }} of 7)
     needs: image-models-changed
     if: needs.image-models-changed.outputs.changed == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        arch: [amd64, arm64] # each has its own CTranslate2
         part: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -207,7 +208,7 @@ jobs:
           tags: viafrei-translator-models:ci
       - name: Every route of this part answers and keeps its placeholders
         run: scripts/models-smoke.sh viafrei-translator-models:ci
-      # Once: the parts differ in their models alone. Vulnerabilities alone: the
+      # Once per platform: the parts differ in their models alone. Vulnerabilities alone: the
       # search for secrets would read every weight.
       - name: Trivy (HIGH and CRITICAL with a fix fail)
         if: matrix.part == 1
