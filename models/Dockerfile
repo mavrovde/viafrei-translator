@@ -26,7 +26,7 @@ COPY models.json fetch_models.py ./
 # How often a lost download is tried, and the first wait in seconds (fetch_models.py).
 ARG FETCH_TRIES=5
 ARG FETCH_WAIT_S=2
-RUN python fetch_models.py models.json /models
+RUN python fetch_models.py
 
 FROM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
@@ -45,7 +45,7 @@ COPY --from=papers THIRD_PARTY_LICENSES /licenses/THIRD_PARTY_LICENSES
 # (RELEASE=1, set by release.yml) also stops when NVIDIA's CUDA runtime is inside.
 ARG RELEASE=
 COPY licences.py /tmp/
-RUN python /tmp/licences.py /licenses/THIRD_PARTY_LICENSES /licenses/packages ${RELEASE:+--release} && rm /tmp/licences.py
+RUN python /tmp/licences.py && rm /tmp/licences.py
 USER translator
 EXPOSE 8793
 HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \

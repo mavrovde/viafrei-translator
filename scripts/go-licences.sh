@@ -16,7 +16,10 @@ collect() { # name, directory
     [[ -f $f ]] || continue
     mkdir -p "$out/$1"
     install -m 0644 "$f" "$out/$1/"
-    case ${f##*/} in LICEN* | COPYING*) found=1 ;; esac
+    case ${f##*/} in
+      LICEN* | COPYING*) found=1 ;;
+      *) ;; # a notice or a patent file goes along but is no licence
+    esac
   done
   [[ -n $found ]] || { echo "go-licences: $1 has no licence file in $2" >&2; exit 1; }
 }

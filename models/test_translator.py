@@ -49,21 +49,15 @@ class FetchModels(unittest.TestCase):
         with self.assertRaises(fetch_models.VerifyError):
             fetch_models.verify_file("m/pytorch_model.bin", body + b"!", {**spec, "size": len(body)})
 
-    def test_small_file_verified_by_git_blob_sha1(self) -> None:
-        body = b'{"a": 1}'
-        blob = hashlib.sha1(b"blob %d\0" % len(body) + body).hexdigest()
-        self.assertEqual(fetch_models.git_blob_sha1(body), blob)
-        fetch_models.verify_file("m/config.json", body, {"git_blob_sha1": blob, "size": len(body)})
-        with self.assertRaises(fetch_models.VerifyError):
-            fetch_models.verify_file("m/config.json", b'{"a": 2}', {"git_blob_sha1": blob, "size": len(body)})
-
     def test_a_file_with_no_hash_is_refused(self) -> None:
         with self.assertRaises(fetch_models.VerifyError):
             fetch_models.verify_file("m/x", b"x", {"size": 1})
 
-    def test_known_git_blob_of_the_empty_file(self) -> None:
-        # git hash-object /dev/null — the formula is git's, not ours
-        self.assertEqual(fetch_models.git_blob_sha1(b""), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
+    def test_a_name_that_leads_elsewhere_is_refused(self) -> None:
+        for bad in ("../x", "/x", "..", ".x", "a/b", "--model", "", "a b", "a\n"):
+            for models in ({bad: MODELS["models"]["opus-mt-de-en"]}, {"m": {**MODELS["models"]["opus-mt-de-en"], "files": {bad: {}}}}):
+                with self.assertRaisesRegex(fetch_models.VerifyError, "no plain name"):
+                    fetch_models.plan({"models": models})
 
     def test_the_plan_fetches_every_pinned_file_at_its_commit(self) -> None:
         plan = fetch_models.plan(MODELS)
@@ -71,9 +65,7 @@ class FetchModels(unittest.TestCase):
         for name, url, f, spec in plan:
             m = MODELS["models"][name]
             self.assertEqual(url, f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/{f}")
-            self.assertTrue("sha256" in spec or "git_blob_sha1" in spec, f"{name}/{f} is unpinned")
-            if f == "pytorch_model.bin":
-                self.assertRegex(spec["sha256"], r"^[0-9a-f]{64}$")
+            self.assertRegex(spec["sha256"], r"^[0-9a-f]{64}$", f"{name}/{f} is unpinned")
 
     def test_the_plan_refuses_a_branch_name_or_a_model_without_weights(self) -> None:
         bad = json.loads(json.dumps(MODELS))
@@ -121,10 +113,8 @@ class Downloads(unittest.TestCase):
         try:
             with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
                 one = {"models": {"opus-mt-de-en": MODELS["models"]["opus-mt-de-en"]}}
-                with open(os.path.join(d, "m.json"), "w", encoding="utf-8") as fh:
-                    json.dump(one, fh)
                 with self.assertRaises(fetch_models.VerifyError):
-                    fetch_models.main(["", os.path.join(d, "m.json"), d])
+                    fetch_models.build(one, d)
         finally:
             fetch_models.fetch = real
         self.assertEqual(len(asked), 1)

@@ -38,10 +38,13 @@ type Model struct {
 	Src, Tgt string
 }
 
+// intoEnglish is the first step of every route through English.
+const intoEnglish = "opus-mt-de-en"
+
 // Models are the translator's pinned models by their short name, the
 // models the platform's translator image is built from.
 var Models = map[string]Model{
-	"opus-mt-de-en":        {Revision: "1a922f3b32a8e809e17a47d4b32142d8105924e5", Src: "de", Tgt: "en"},
+	intoEnglish:            {Revision: "1a922f3b32a8e809e17a47d4b32142d8105924e5", Src: "de", Tgt: "en"},
 	"opus-mt-de-pl":        {Revision: "039c47d0cb7563cd885a1e9d79aa28ada0bae34a", Src: "de", Tgt: "pl"},
 	"opus-mt-de-nl":        {Revision: "cff6d195ed0708e0ca965c4401372af990462e82", Src: "de", Tgt: "nl"},
 	"opus-mt-en-ru":        {Revision: "bb09c99d180016eac6819df3dae68edb1690fdee", Src: "en", Tgt: "ru"},
@@ -70,11 +73,11 @@ var Models = map[string]Model{
 // English translation is made once and reused by every language that
 // pivots through it.
 var Routes = map[string][]string{
-	"en": {"opus-mt-de-en"},
+	"en": {intoEnglish},
 	"pl": {"opus-mt-de-pl"},
 	"nl": {"opus-mt-de-nl"},
-	"ru": {"opus-mt-de-en", "opus-mt-en-ru"},
-	"tr": {"opus-mt-de-en", "opus-mt-tc-big-en-tr"},
+	"ru": {intoEnglish, "opus-mt-en-ru"},
+	"tr": {intoEnglish, "opus-mt-tc-big-en-tr"},
 	"bg": {"opus-mt-de-bg"},
 	"cs": {"opus-mt-de-cs"},
 	"da": {"opus-mt-de-da"},
@@ -86,11 +89,11 @@ var Routes = map[string][]string{
 	"it": {"opus-mt-de-it"},
 	"lt": {"opus-mt-de-lt"},
 	"uk": {"opus-mt-de-uk"},
-	"lv": {"opus-mt-de-en", "opus-mt-tc-big-en-lv"},
-	"pt": {"opus-mt-de-en", "opus-mt-tc-big-en-pt"},
-	"ro": {"opus-mt-de-en", "opus-mt-en-ro"},
-	"sk": {"opus-mt-de-en", "opus-mt-en-sk"},
-	"sr": {"opus-mt-de-en", "opus-mt-en-zls"},
+	"lv": {intoEnglish, "opus-mt-tc-big-en-lv"},
+	"pt": {intoEnglish, "opus-mt-tc-big-en-pt"},
+	"ro": {intoEnglish, "opus-mt-en-ro"},
+	"sk": {intoEnglish, "opus-mt-en-sk"},
+	"sr": {intoEnglish, "opus-mt-en-zls"},
 }
 
 // ModelVersion is a model's version as the translator answers it and the
