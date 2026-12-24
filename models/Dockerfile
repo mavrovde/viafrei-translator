@@ -17,20 +17,23 @@
 # at the repository's root, which the build is given as the context `papers`;
 # the image carries them, as the licences of the models ask.
 
-FROM --platform=$BUILDPLATFORM python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d AS convert
+FROM --platform=$BUILDPLATFORM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254 AS convert
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
 COPY convert.txt ./
 RUN pip install --require-hashes --only-binary :all: -r convert.txt
 COPY models.json fetch_models.py ./
+# How often a lost download is tried, and the first wait in seconds (fetch_models.py).
+ARG FETCH_TRIES=5
+ARG FETCH_WAIT_S=2
 RUN python fetch_models.py models.json /models
 
-FROM python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+FROM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt /tmp/
 # No installer stays: the server needs none, and each is a package more to watch.
 RUN pip install --require-hashes --only-binary :all: -r /tmp/requirements.txt \
- && pip uninstall -y setuptools wheel pip \
+ && pip uninstall -y setuptools wheel packaging pip \
  && rm -r /tmp/requirements.txt /usr/local/lib/python3.11/ensurepip \
  && useradd --system --uid 10031 --no-create-home translator
 WORKDIR /app

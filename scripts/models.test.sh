@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=26
+EXPECTED_TESTS=34
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -87,6 +87,11 @@ PY
   mutate "sha256 not compared" fetch_models.py 'if False:' 'if sha256 != spec["sha256"]:'
   mutate "git blob not compared" fetch_models.py 'if False:' 'if blob != spec["git_blob_sha1"]:'
   mutate "an unpinned file accepted" fetch_models.py 'pass' 'raise VerifyError(f"{name}: no hash pinned — refusing an unpinned file")'
+  mutate "a wrong hash tried again" fetch_models.py 'return True' 'return isinstance(e, (OSError, http.client.HTTPException))'
+  mutate "a lost connection not tried again" fetch_models.py 'if True:' 'if n == tries or not passing(e):'
+  mutate "the waits do not grow" fetch_models.py 'wait = wait' 'wait = min(wait * 2, WAIT_MAX_S)'
+  mutate "the smoke's limit removed" smoke.py 'rate >= 0' 'rate >= MIN_SURVIVAL'
+  mutate "the smoke asks in brackets alone" smoke.py 'for form in ["brackets"]:' 'for form in FORMS:'
   mutate "the LRU bound removed" server.py 'while False:' 'while len(self.loaded) >= self.max_loaded:'
   mutate "the queue bound removed" server.py 'queue.Queue(maxsize=0)' 'queue.Queue(maxsize=max(1, queue_max))'
   mutate "the version suffix changed" server.py "m['revision'][:8]" "m['revision'][:12]"

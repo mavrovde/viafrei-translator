@@ -6,15 +6,20 @@ It asks the running service (127.0.0.1:8793 inside its own container) to transla
 sentences along every route viafrei-translator uses (en, pl, nl directly; ru and
 tr through English), and prints:
 
-  * per route: how many answers came back, how many kept every placeholder
-    ([1], [2], … exactly once each — viafrei-translator refuses any other answer), the
-    median and worst latency of a warm call;
+  * per route: how many answers came back; how many kept every placeholder exactly
+    once each, and in which form. As the service does (translation.Forms), it asks
+    in brackets ([1], [2], …) first and in the next form only when a model lost or
+    doubled one: some models do so with brackets in a quarter of the sentences. The
+    service refuses only a sentence that no form carried. Then the median and worst
+    latency of the last call, once the model is loaded;
+  * for each sentence that failed, on one line: the route, the sentence's number,
+    the model and what went wrong;
   * one sample line per route, so a person can read the quality;
   * the image's MANIFEST.sha256: the sha256 of every verified source file and
     every converted file — what this container actually runs.
 
-Exit 0 when every route answered and at least MIN_SURVIVAL of the answers kept
-their placeholders; 1 otherwise; 2 when the service never became ready. It
+Exit 0 when every route answered and in each at least MIN_SURVIVAL of the answers
+kept their placeholders; 1 otherwise; 2 when the service never became ready. It
 writes nothing anywhere; no message text of ours is involved, the sentences are
 below.
 """
@@ -61,6 +66,14 @@ def routes(models_json: dict) -> dict[str, list[str]]:
 
 
 PH = re.compile(r"\[(\d+)\]")
+# The service's placeholder forms in its order, each as it writes the placeholder 1 and how it reads one back.
+# TestTheSmokeAsksInTheServicesForms holds them to translation.Forms.
+FORMS = {
+    "brackets": ("[1]", r"\[\s*(\d{1,3})\s*\]"),
+    "curly": ("{1}", r"\{\s*(\d{1,3})\s*\}"),
+    "x": ("X1", r"\bX(\d{1,3})\b"),
+    "hash": ("#1", r"#\s*(\d{1,3})\b"),
+}
 
 
 def post(model: str, text: str) -> tuple[int, dict, float]:
@@ -74,21 +87,84 @@ def post(model: str, text: str) -> tuple[int, dict, float]:
         return e.code, {}, time.monotonic() - t0
 
 
-def translate(model: str, text: str) -> tuple[str | None, float]:
-    """Retry while the model loads (503 loading) or the sentence is still being translated (202 pending)."""
-    deadline = time.monotonic() + READY_S
+def translate(model: str, text: str) -> tuple[str | None, float, str]:
+    """The answer, the time from when the model was there until it, and why there is none. Retries while the model
+    loads (503 loading) or the sentence is still being translated (202 pending)."""
+    start = time.monotonic()
+    deadline = start + READY_S
     while True:
-        status, body, dt = post(model, text)
+        status, body, _ = post(model, text)
+        now = time.monotonic()
         if status == 200:
-            return body.get("text"), dt
-        if status not in (202, 503) or time.monotonic() > deadline:
-            return None, dt
-        time.sleep(2)
+            return body.get("text"), now - start, ""
+        if status not in (202, 503) or now > deadline:
+            return None, now - start, f"status {status}"
+        time.sleep(2 if status == 503 else 0.2)
+        if status == 503:
+            start = time.monotonic()
 
 
 def intact(out: str, n: int) -> bool:
     found = PH.findall(out)
     return sorted(found) == [str(i) for i in range(1, n + 1)]
+
+
+def write(form: str, text: str) -> str:
+    """The bracket placeholders of text, written in the form."""
+    return PH.sub(lambda m: FORMS[form][0].replace("1", m.group(1)), text)
+
+
+def read(form: str, text: str) -> str:
+    """The form's placeholders in an answer, back in brackets."""
+    return re.sub(FORMS[form][1], lambda m: f"[{int(m.group(1))}]", text)
+
+
+def along(steps: list[str], sentence: str) -> tuple[str | None, str, str, float]:
+    """One sentence along a route as the service sends it: in each step the forms in turn, until one keeps every
+    placeholder. The text, the way that carried it ("" for none), what went wrong and in which model, and the time of
+    the route's last call."""
+    n, text, way, took = len(PH.findall(sentence)), sentence, next(iter(FORMS)), 0.0
+    for step in steps:
+        for form in FORMS:
+            out, took, why = translate(step, write(form, text))
+            if out is None:
+                return None, "", f"not answered by {step} ({why})", took
+            out = read(form, out)
+            if intact(out, n):
+                break
+        else:
+            return out, "", f"placeholders lost by {step} in every form", took
+        text, way = out, form if form != next(iter(FORMS)) else way
+    return text, way, "", took
+
+
+def route(lang: str, steps: list[str]) -> bool:
+    """Prints what one route did; whether it passed."""
+    ways: dict[str, int] = {}
+    wrong: list[str] = []
+    answered, lat, sample = 0, [], ""
+    for i, s in enumerate(SENTENCES, 1):
+        text, way, why, took = along(steps, s)
+        if why:
+            wrong.append(f"sentence {i} {why}")
+        if text is None:
+            continue
+        answered += 1
+        lat.append(took)
+        if way:
+            ways[way] = ways.get(way, 0) + 1
+            sample = sample or f"{s}\n      → {text}"
+    kept = sum(ways.values())
+    rate = kept / answered if answered else 0.0
+    med, worst = (statistics.median(lat) * 1000, max(lat) * 1000) if lat else (float("nan"), float("nan"))
+    print(f"{lang}: {answered}/{len(SENTENCES)} answered, placeholders kept {kept}/{answered} ({rate:.0%}; "
+          + ", ".join(f"{w} {c}" for w, c in ways.items()) + f"), latency median {med:.0f} ms, worst {worst:.0f} ms")
+    if sample:
+        print(f"   e.g. {sample}")
+    passed = answered == len(SENTENCES) and rate >= MIN_SURVIVAL
+    if wrong:
+        print(f"{'·' if passed else '✗'} {lang}: " + "; ".join(wrong))
+    return passed
 
 
 def main() -> int:
@@ -98,43 +174,15 @@ def main() -> int:
     except OSError as e:
         print(f"✗ the translator does not answer on {URL}: {e}", file=sys.stderr)
         return 2
-    ok = True
     with open(MODELS_JSON, encoding="utf-8") as fh:
         plan = routes(json.load(fh))
-    for lang, steps in plan.items():
-        kept = answered = 0
-        lat: list[float] = []
-        sample = ""
-        for s in SENTENCES:
-            n = len(PH.findall(s))
-            text: str | None = s
-            src = s
-            for step in steps:  # the first pass warms (loads) each model
-                src = text
-                text, _ = translate(step, text)
-                if text is None:
-                    break
-            if text is None or src is None:
-                continue
-            # a second, timed call of the route's last step on the same input: the warm latency
-            _, dt = translate(steps[-1], src)
-            lat.append(dt)
-            answered += 1
-            kept += 1 if intact(text, n) else 0
-            sample = sample or f"{s}\n      → {text}"
-        rate = kept / answered if answered else 0.0
-        med = statistics.median(lat) * 1000 if lat else float("nan")
-        worst = max(lat) * 1000 if lat else float("nan")
-        print(f"{lang}: {answered}/{len(SENTENCES)} answered, placeholders kept {kept}/{answered} ({rate:.0%}), warm latency median {med:.0f} ms, worst {worst:.0f} ms")
-        if sample:
-            print(f"   e.g. {sample}")
-        if answered < len(SENTENCES) or rate < MIN_SURVIVAL:
-            ok = False
+    failed = [lang for lang, steps in plan.items() if not route(lang, steps)]
     print("\nMANIFEST.sha256 (what this image runs):")
     with open("/models/MANIFEST.sha256", encoding="utf-8") as fh:
         print(fh.read().rstrip())
-    print("\n✓ translator smoke passed" if ok else f"\n✗ translator smoke FAILED: a route did not answer every sentence or kept placeholders below {MIN_SURVIVAL:.0%}")
-    return 0 if ok else 1
+    print("\n✓ translator smoke passed" if not failed else f"\n✗ translator smoke FAILED for {', '.join(failed)}: "
+          f"not every sentence answered, or placeholders kept below {MIN_SURVIVAL:.0%} (the ✗ lines above name the sentences)")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
