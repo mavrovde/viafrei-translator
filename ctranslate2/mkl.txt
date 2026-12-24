@@ -1,0 +1,7 @@
+# Intel MKL 2023.2.0, the version in the published wheel of CTranslate2 4.5.0;
+# for amd64 alone. Installed with --no-deps: what these packages ask for besides
+# (Intel's OpenMP, TBB) is not used.
+mkl-static==2023.2.0 \
+    --hash=sha256:a7eb43d9029b14ea8698d4841db768d42edf759ba1dfd3cbe1e74aa1b24697b6
+mkl-include==2023.2.0 \
+    --hash=sha256:698b43ed127bfaaac7db8f9909fd26878ca5ac17dea4c7650c49c6a17043f020

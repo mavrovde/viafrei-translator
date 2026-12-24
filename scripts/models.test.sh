@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=34
+EXPECTED_TESTS=36
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -52,12 +52,16 @@ for n, x in m.items():
 PY
 check "models.json pins twenty-one models, each by a 40-hex commit and every file by a hash and a size" $?
 
-grep -qE '^RUN python fetch_models\.py$' "$SRC/Dockerfile"; check "the image is built from models.json through fetch_models.py" $?
-! grep -v -- '--from=convert' "$SRC/Dockerfile" | grep -cE '^COPY .*(\.bin|\.spm|/models)' > /dev/null; check "no model file is copied from the checkout into the image" $?
+grep -qx 'RUN python fetch_models.py' "$SRC/Dockerfile" && grep -qx 'ARG PART=1/1' "$SRC/Dockerfile" && grep -q '^RUN python fetch_models.py --check ' "$SRC/Dockerfile"; check "the image is built from models.json through fetch_models.py, and checked against it" $?
+! grep -vE -- '--from=(convert(ed)?|part-[1-7]) ' "$SRC/Dockerfile" | grep -cE '^COPY .*(\.bin|\.spm|/models)' > /dev/null; check "no model file is copied from the checkout into the image" $?
 grep -qE '^FROM python:[0-9.]+-slim-bookworm@sha256:[0-9a-f]{64}' "$SRC/Dockerfile"; check "the base image is pinned by digest" $?
 grep -qE '^USER translator$' "$SRC/Dockerfile"; check "the service does not run as root" $?
 grep -qE '^RUN python /tmp/licences\.py ' "$SRC/Dockerfile" && grep -qE '^ARG RELEASE=$' "$SRC/Dockerfile" && grep -qE '^ +RELEASE=1$' "$ROOT/.github/workflows/release.yml"; check "the image's build collects the licence texts, and a release's refuses the CUDA runtime" $?
-[ "$(grep -cE 'pip install' "$SRC/Dockerfile")" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes" $?
+[ "$(grep -E 'pip install' "$SRC/Dockerfile" | grep -cvF 'pip install --no-index --no-deps --force-reinstall "$1"')" -eq 2 ] && [ "$(grep -cE 'pip install --require-hashes --only-binary :all: -r ' "$SRC/Dockerfile")" -eq 2 ]; check "both stages install from a lock with hashes, and else only a wheel given to the build" $?
+tools="$(python3 -I -B "$ROOT/ctranslate2/test_tools.py" 2>&1)" && grep -qx 'OK' <<< "$tools" && grep -qE '^Ran 26 tests' <<< "$tools"; check "the tests of ctranslate2's check and comparison (26 ran)" $?
+images="$(python3 -I -B "$HERE/compare_images.test.py" 2>&1)" && grep -qx 'OK' <<< "$images" && grep -qE '^Ran 6 tests' <<< "$images"; check "the tests of the comparison of two images (6 ran)" $?
+guard="$(python3 -I -B "$HERE/no_model_uploads.test.py" 2>&1)" && grep -qx 'OK' <<< "$guard"; check "the tests of the check on uploads" $?
+python3 -I -B "$HERE/no_model_uploads.py" > /dev/null; check "no workflow uploads what can hold a model" $?
 n="$(sed -nE 's/^ +part: \[.*, ([0-9]+)\]$/\1/p' "$ROOT/.github/workflows/ci.yml")"
 parts() { local i; for i in $(seq 1 "$n"); do "$HERE/models-part.sh" "$i" "$n" || return; done | jq -s "$1"; }
 whole="$(parts 'map(.models) | add' | jq -S .)" && [ "$whole" = "$(jq -S .models "$SRC/models.json")" ]; check "CI's $n parts hold every model as it is pinned" $?

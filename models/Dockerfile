@@ -26,19 +26,61 @@ COPY models.json fetch_models.py ./
 # How often a lost download is tried, and the first wait in seconds (fetch_models.py).
 ARG FETCH_TRIES=5
 ARG FETCH_WAIT_S=2
+
+# All models, or one part of them: PART=2/7. The release converts seven parts in
+# jobs of their own, pushes each to the private package, and gives them to the
+# build in place of the stages part-1 to part-7
+# (--build-context part-2=docker-image://...@sha256:...). Here the first holds
+# everything and the others nothing.
+ARG PART=1/1
 RUN python fetch_models.py
+
+FROM scratch AS part-1
+COPY --from=convert /models /
+FROM scratch AS part-2
+FROM scratch AS part-3
+FROM scratch AS part-4
+FROM scratch AS part-5
+FROM scratch AS part-6
+FROM scratch AS part-7
+
+FROM scratch AS converted
+COPY --from=part-1 / /
+COPY --from=part-2 / /
+COPY --from=part-3 / /
+COPY --from=part-4 / /
+COPY --from=part-5 / /
+COPY --from=part-6 / /
+COPY --from=part-7 / /
+
+# No wheel: the image takes the CTranslate2 that requirements.txt names. To try a
+# wheel of ctranslate2/ before it is published, give its directory instead
+# (--build-context wheels=out); one that does not hold just that wheel stops the
+# build.
+FROM scratch AS wheels
+COPY models.json /none
 
 FROM python:3.11.18-slim-bookworm@sha256:239247b4474bd06f64928957080b8b3f0e6b889288c1d1c9cbe77ad489628254
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt /tmp/
+COPY --from=wheels / /tmp/wheels/
 # No installer stays: the server needs none, and each is a package more to watch.
 RUN pip install --require-hashes --only-binary :all: -r /tmp/requirements.txt \
+ && if [ ! -e /tmp/wheels/none ]; then \
+      set -- /tmp/wheels/ctranslate2-*.whl; \
+      if [ "$#" -ne 1 ] || [ ! -e "$1" ]; then echo "wheels must hold one wheel of ctranslate2" >&2; exit 1; fi; \
+      pip install --no-index --no-deps --force-reinstall "$1"; \
+    fi \
  && pip uninstall -y setuptools wheel packaging pip \
- && rm -r /tmp/requirements.txt /usr/local/lib/python3.11/ensurepip \
+ && rm -r /tmp/requirements.txt /tmp/wheels /usr/local/lib/python3.11/ensurepip \
  && useradd --system --uid 10031 --no-create-home translator
 WORKDIR /app
-COPY --from=convert /models /models
+COPY --from=converted / /models
 COPY models.json server.py smoke.py ./
+# Every model of the list is there, each file is the converted one, and the
+# parts' lists become one.
+COPY fetch_models.py ./
+RUN python fetch_models.py --check && rm fetch_models.py
 COPY --from=papers LICENSE NOTICE /licenses/
 COPY --from=papers THIRD_PARTY_LICENSES /licenses/THIRD_PARTY_LICENSES
 # The texts of Python and of every package; stops when one is missing. A release

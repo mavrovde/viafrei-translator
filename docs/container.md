@@ -59,8 +59,27 @@ models image those of Python and of every Python package. A build stops when a m
 NVIDIA's CUDA runtime and Intel MKL are among them. The first released image will hold a CTranslate2 built from source without
 CUDA, with a complete list. The release's build (`RELEASE=1`) stops, before anything is pushed, when the CUDA runtime is found.
 
-The first stage of `models/Dockerfile` fetches the 21 models from huggingface.co at the revisions of `models/models.json`, one after
-the other, and compares every file with its checksum there. One difference and there is no image.
+`ctranslate2/` builds CTranslate2 without CUDA from its source, and the workflow `CTranslate2` asks the published wheel and the own
+builds for the same translations: a report per model says how many are identical, which lines differ and how long a text takes. A
+maintainer then publishes them as a release of their own (`ctranslate2-4.5.0-1`, a prerelease, never the latest; docs/releasing.md
+says how). `models/requirements.txt` then names them by their checksums; until then the image holds the published wheel.
+
+To try a wheel before it is published, give the image the directory it lies in. The image then holds that CTranslate2 instead of
+the published one, and its build looks for the CUDA runtime as a release does:
+
+```sh
+docker build --build-arg VARIANT=onednn --output wheels ctranslate2      # on arm64: VARIANT=ruy
+docker build --build-arg RELEASE=1 --build-context wheels=wheels --build-context papers=. -t viafrei-translator-models:new models
+scripts/models-smoke.sh viafrei-translator-models:new
+scripts/compare-images.sh <the image in use> viafrei-translator-models:new > report.md
+```
+
+The last command sends the same texts through both images, model by model, with one CPU and 1024 MiB each. Its report lists every
+translation that differs, the seconds per text and the memory. It pulls nothing. Run it on the kind of processor the image is for: an
+Intel processor for amd64, as the published wheel expects.
+
+The first stages of `models/Dockerfile` fetch the 21 models from huggingface.co at the revisions of `models/models.json`, all in one
+go or, in a release, in parts side by side, and compare every file with its checksum there. One difference and there is no image.
 Every Python package is pinned with its hashes, for amd64 and arm64: `models/requirements.txt` for the server and
 `models/convert.txt` for the conversion. The checksums of the converted files are written to the manifest but compared with
 nothing yet.

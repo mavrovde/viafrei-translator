@@ -1,0 +1,228 @@
+# Builds CTranslate2 for the CPU from its source (ctranslate2/Dockerfile says
+# why) and asks the published wheel and our builds for the same translations.
+# It publishes nothing: ctranslate2-publish.yml does, from a run of this one.
+#
+# The run is red when a model is missing, or when our build that should do just
+# what the wheel does (mkl for amd64, ruy for arm64) gives more other lines than
+# the limit. How onednn compares is shown, and judged when it is to be published.
+#
+# A runner may have another processor than an Intel processor, as the published
+# wheel expects, so the times here only show a direction. A pull request takes
+# what it gets. A run started by hand is the one to publish from, so there each
+# part for amd64 needs an Intel processor and is red within seconds without one:
+# "Re-run failed jobs" repeats all of these at once, with the same wheels, until
+# each has found one. The results of every attempt are kept and count. Never
+# "Re-run all jobs": it builds new wheels, the results of the ones before stay,
+# and the last job is red because the results are not all about the same wheels.
+name: CTranslate2
+
+on:
+  pull_request:
+    paths: ["ctranslate2/**", "test/parity/answers/sentences.json", ".github/workflows/ctranslate2.yml"]
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: How many lines may differ from the published wheel, for each platform
+        default: "0"
+
+permissions:
+  contents: read
+
+# A build's record would be an artifact that others can read.
+env:
+  DOCKER_BUILD_RECORD_UPLOAD: false
+
+concurrency:
+  group: ctranslate2-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # oneDNN, for both wheels for amd64. Compiled anew it takes 11 to 13 minutes on a
+  # runner's four processors (measured), 14 with everything around it: too close to
+  # the 15 minutes the other jobs have, so this one alone may take 25. That happens
+  # when ctranslate2/'s first steps change or the cache is gone; else it is taken
+  # from the cache.
+  libraries:
+    name: The libraries below it (kept in the cache)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ctranslate2
+          target: libraries-onednn
+          cache-from: type=gha,scope=ctranslate2-onednn
+          cache-to: type=gha,scope=ctranslate2-onednn,mode=max
+          outputs: type=cacheonly
+
+  build:
+    name: Wheel (${{ matrix.variant }}, ${{ matrix.arch }})
+    needs: libraries
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: onednn, arch: amd64, runner: ubuntu-24.04 }
+          - { variant: mkl, arch: amd64, runner: ubuntu-24.04 }
+          - { variant: ruy, arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: CTranslate2 and its wheel
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ctranslate2
+          build-args: VARIANT=${{ matrix.variant }}
+          cache-from: type=gha,scope=ctranslate2-onednn
+          outputs: type=local,dest=wheel
+      - run: cd wheel && sha256sum ./*.whl | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.arch }}-${{ matrix.variant }}
+          path: wheel/*.whl
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+
+  attest:
+    name: Attest the wheels
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheel-*
+          path: wheels
+          merge-multiple: true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: wheels/*.whl
+
+  compare:
+    name: Same translations (${{ matrix.arch }}, part ${{ matrix.part }} of 7)
+    needs: build
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+        part: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: An Intel processor, for wheels that are to be published
+        if: github.event_name == 'workflow_dispatch' && matrix.arch == 'amd64'
+        run: |
+          grep -m1 '^model name' /proc/cpuinfo
+          grep -qE '^vendor_id[[:space:]]*: GenuineIntel$' /proc/cpuinfo || { echo "::error::no Intel processor this time: when the run has ended, choose \"Re-run failed jobs\""; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheel-${{ matrix.arch }}-*
+          path: wheels
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Fetch and convert the models of this part
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          scripts/models-part.sh "$PART" 7 > "$RUNNER_TEMP/models.json"
+          mv "$RUNNER_TEMP/models.json" models/models.json
+          docker buildx build --target converted --output type=local,dest=converted --build-context papers=. models
+      - name: Ask every build
+        run: |
+          image=$(sed -nE 's/^FROM (python:[^ ]+)$/\1/p' models/Dockerfile)
+          docker run --rm -v "$PWD:/w" -w /w "$image" ctranslate2/compare.sh
+      # Named by the processor and the attempt, so that a repeated part never takes
+      # the place of what another one found.
+      # compare.py stops by itself after eight minutes, so there is a report even then.
+      - name: The report
+        id: report
+        if: ${{ !cancelled() && hashFiles('results/report.md') != '' }}
+        env:
+          ARCH: ${{ matrix.arch }}
+          PART: ${{ matrix.part }}
+        run: |
+          cat results/report.md >> "$GITHUB_STEP_SUMMARY"
+          cpu=$(jq -r 'if .intel then "intel" else "other" end' results/run.json)
+          mkdir compared
+          name=$ARCH-$PART-$cpu-$GITHUB_RUN_ATTEMPT
+          cp results/run.json "compared/$name.json"
+          cp results/report.md "compared/$name.md"
+          sort -k2 converted/MANIFEST.*.sha256 > "compared/$name.sha256"
+          echo "name=compared-$name" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.report.outputs.name != '' }}
+        with:
+          name: ${{ steps.report.outputs.name }}
+          path: |
+            compared/*.json
+            compared/*.md
+            compared/*.sha256
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+
+  total:
+    name: All parts together
+    needs: compare
+    # Also when a part is red: what the others found is shown.
+    if: ${{ !cancelled() && needs.compare.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: compared-*
+          path: compared
+          merge-multiple: true
+      - run: mkdir -p compared # there is none when no part has a result
+      # Says it and does not judge: a difference is a finding for docs/container.md.
+      - name: Is the conversion the same everywhere?
+        run: |
+          # The model into English is in every part: a second conversion that differs shows too.
+          # Files that one platform does not have yet are not compared.
+          export LC_ALL=C
+          shopt -s nullglob
+          for arch in amd64 arm64; do cat /dev/null compared/"$arch"-*.sha256 | sort -k2b,2 -k1,1 | uniq > "$arch"; done
+          join -1 2 -2 2 amd64 arm64 > both
+          awk '$2 != $3' both > difference
+          if [[ ! -s difference ]]; then
+            echo "Every converted file found on both amd64 and arm64 is the same ($(wc -l < both) files)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            { echo "The converted files differ:"; echo '```'; cat difference; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Every model, and within the limit
+        env:
+          LIMIT: ${{ inputs.limit || '0' }}
+        run: |
+          mkdir total
+          st=0
+          python3 ctranslate2/compare.py total "$LIMIT" > total.md || st=$?
+          cat total.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$st"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: total
+          path: total/total.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30

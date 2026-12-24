@@ -1,0 +1,111 @@
+# Publishes the wheels that a finished run of ctranslate2.yml built and compared,
+# as a release of their own. A maintainer starts it by hand and names the run
+# (docs/releasing.md). It refuses a run
+#   - that is not a green, hand-started run of ctranslate2.yml on main,
+#   - whose ctranslate2/ is not the one on main now,
+#   - that misses a model, or a run on an Intel processor for one,
+#   - in which the variant gives more other lines than allowed,
+#   - whose results are not all about the same wheels,
+# and a wheel that this run did not build, attest and compare.
+#
+# The release is none of the service: its tag is ctranslate2-<version>-<n>, which
+# neither release.yml (v*) nor release-please (it reads "ctranslate2" as a
+# component it does not know) takes for one, and it is a prerelease, which
+# GitHub never shows as "latest".
+name: Publish CTranslate2
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number (id) of the finished run of "CTranslate2"
+        required: true
+      variant:
+        description: The variant for amd64
+        type: choice
+        options: [onednn, mkl]
+        required: true
+      limit:
+        description: How many lines may differ from the published wheel, for each platform
+        default: "0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ctranslate2-publish
+  cancel-in-progress: false
+
+env:
+  RELEASE: ctranslate2-4.5.0-1
+
+jobs:
+  publish:
+    name: Publish the wheels
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # creates the release and its tag
+      actions: read # the run and what it uploaded
+      attestations: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ inputs.run }}
+      VARIANT: ${{ inputs.variant }}
+      LIMIT: ${{ inputs.limit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Not published yet (a release is never replaced)
+        run: |
+          if found=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE" 2>&1); then echo "::error::$RELEASE exists already"; exit 1; fi
+          [[ $found == *"HTTP 404"* ]] || { echo "::error::cannot tell whether $RELEASE exists: $found"; exit 1; }
+      - name: The run is a green one of main, with the same source
+        run: |
+          [[ $RUN =~ ^[0-9]+$ ]] || { echo "::error::'$RUN' is no run's number"; exit 1; }
+          gh api "repos/$GH_REPO/actions/runs/$RUN" > run.json
+          jq '{path, event, head_branch, status, conclusion, head_sha, repository: .head_repository.full_name}' run.json
+          jq -e --arg repo "$GH_REPO" '(.path | split("@")[0]) == ".github/workflows/ctranslate2.yml" and .event == "workflow_dispatch"
+            and .head_branch == "main" and .status == "completed" and .conclusion == "success"
+            and .head_repository.full_name == $repo' run.json > /dev/null \
+            || { echo "::error::run $RUN is not a green, hand-started run of ctranslate2.yml on main"; exit 1; }
+          sha=$(jq -r .head_sha run.json)
+          git merge-base --is-ancestor "$sha" HEAD || { echo "::error::$sha is not on main"; exit 1; }
+          [[ $(git rev-parse "$sha:ctranslate2") == "$(git rev-parse HEAD:ctranslate2)" ]] || { echo "::error::ctranslate2/ has changed since run $RUN: compare again"; exit 1; }
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ inputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: "{total,wheel-amd64-${{ inputs.variant }},wheel-arm64-ruy}"
+          path: found
+          merge-multiple: true
+      - name: Every model, on Intel, within the limit, and with these very wheels
+        run: python3 ctranslate2/compare.py judge "$VARIANT" "$LIMIT"
+      - name: The two wheels are those of that run
+        run: |
+          cd found
+          wheels=(*.whl)
+          [[ ${#wheels[@]} -eq 2 ]] || { echo "::error::expected two wheels, found ${wheels[*]}"; exit 1; }
+          for w in "${wheels[@]}"; do
+            gh attestation verify "$w" --repo "$GH_REPO" --signer-workflow "$GH_REPO/.github/workflows/ctranslate2.yml" --source-ref refs/heads/main --source-digest "$SHA"
+          done
+          sha256sum -- "${wheels[@]}" | tee SHA256SUMS
+      - name: The release, never the latest
+        run: |
+          cat > notes.md <<EOF
+          CTranslate2 4.5.0 (MIT, https://github.com/OpenNMT/CTranslate2) for the CPU, built from its source without CUDA by
+          ctranslate2/Dockerfile. For the image viafrei-translator-models; not a release of the service. Each wheel carries the licence
+          text of everything compiled into it, in its .dist-info/licenses.
+
+          Built and compared in https://github.com/$GH_REPO/actions/runs/$RUN
+
+              gh attestation verify <file> --repo $GH_REPO
+          EOF
+          gh release create "$RELEASE" --target "$SHA" --prerelease --latest=false --title "$RELEASE" --notes-file notes.md found/*.whl found/SHA256SUMS
+          [[ $(gh release view "$RELEASE" --json isPrerelease --jq .isPrerelease) == true ]] || { echo "::error::$RELEASE is no prerelease"; exit 1; }
+          cat found/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"

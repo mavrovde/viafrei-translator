@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+# A build's record would be an artifact that others can read.
+env:
+  DOCKER_BUILD_RECORD_UPLOAD: false
+
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -35,7 +39,7 @@ jobs:
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint@sha256:887a259a5a534f3c4f36cb02dca341673c6089431057242cdc931e9f133147e9 -no-color
       - name: shellcheck
-        run: shellcheck --severity=warning --exclude=SC2319 scripts/*.sh
+        run: shellcheck --severity=warning --exclude=SC2319 scripts/*.sh ctranslate2/*.sh
       - name: The scripts' self-tests
         run: |
           bash scripts/ghcr-private.test.sh
@@ -130,6 +134,16 @@ jobs:
         with:
           sarif_file: sarif/trivy.sarif
           category: trivy-service
+
+  parts-image:
+    name: Parts of the models serve both platforms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/parts-image.test.sh
 
   # The model server's image downloads several gigabytes, so it is built here
   # only when something it is made or checked with changed; this job's summary

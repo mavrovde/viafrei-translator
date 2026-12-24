@@ -12,6 +12,7 @@ import hashlib
 import http.client
 import io
 import json
+import tempfile
 import os
 import sys
 import tempfile
@@ -67,6 +68,53 @@ class FetchModels(unittest.TestCase):
             self.assertEqual(url, f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/{f}")
             self.assertRegex(spec["sha256"], r"^[0-9a-f]{64}$", f"{name}/{f} is unpinned")
 
+    def test_the_parts_hold_every_model_once(self) -> None:
+        names = list(MODELS["models"])
+        for m in (1, 4, 30):
+            parts = [fetch_models.part_of(names, f"{n}/{m}") for n in range(1, m + 1)]
+            self.assertEqual(sorted(x for p in parts for x in p), sorted(names))
+        for bad in ("0/4", "5/4", "4", "a/b", ""):
+            with self.assertRaises(fetch_models.VerifyError):
+                fetch_models.part_of(names, bad)
+
+    def test_the_image_holds_every_model_as_converted(self) -> None:
+        sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
+        models = {"models": {n: {"repo": f"r/{n}", "revision": "a" * 40, "files": {"pytorch_model.bin": {"sha256": sha(n.encode())}}} for n in ("m1", "m2")}}
+
+        def lay(root: str) -> None:
+            for i, n in enumerate(("m1", "m2"), 1):
+                os.makedirs(os.path.join(root, n))
+                with open(os.path.join(root, n, "model.bin"), "wb") as fh:
+                    fh.write(b"int8")
+                with open(os.path.join(root, f"MANIFEST.{i}.sha256"), "w", encoding="utf-8") as fh:
+                    fh.write(f"{sha(n.encode())}  source/{n}/pytorch_model.bin\n{sha(b'int8')}  int8/{n}/model.bin\n")
+
+        def spoil_other(root: str) -> None:
+            with open(os.path.join(root, "m1", "model.bin"), "wb") as fh:
+                fh.write(b"other")
+
+        def spoil_source(root: str) -> None:
+            p = os.path.join(root, "MANIFEST.1.sha256")
+            with open(p, encoding="utf-8") as fh:
+                text = fh.read()
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(text.replace(sha(b"m1"), sha(b"x")))
+
+        def spoil_extra(root: str) -> None:
+            with open(os.path.join(root, "m1", "more"), "wb") as fh:
+                fh.write(b"x")
+
+        with tempfile.TemporaryDirectory() as root:
+            lay(root)
+            fetch_models.check(models, root)
+            self.assertEqual(sorted(os.listdir(root)), ["MANIFEST.sha256", "m1", "m2"])
+        for spoil in (lambda r: os.remove(os.path.join(r, "MANIFEST.2.sha256")), lambda r: os.remove(os.path.join(r, "m2", "model.bin")), spoil_other, spoil_source, spoil_extra):
+            with tempfile.TemporaryDirectory() as root:
+                lay(root)
+                spoil(root)
+                with self.assertRaises(fetch_models.VerifyError):
+                    fetch_models.check(models, root)
+
     def test_the_plan_refuses_a_branch_name_or_a_model_without_weights(self) -> None:
         bad = json.loads(json.dumps(MODELS))
         bad["models"]["opus-mt-de-en"]["revision"] = "main"
@@ -114,7 +162,7 @@ class Downloads(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
                 one = {"models": {"opus-mt-de-en": MODELS["models"]["opus-mt-de-en"]}}
                 with self.assertRaises(fetch_models.VerifyError):
-                    fetch_models.build(one, d)
+                    fetch_models.build(one, d, "1/1")
         finally:
             fetch_models.fetch = real
         self.assertEqual(len(asked), 1)
