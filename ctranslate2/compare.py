@@ -27,10 +27,22 @@ before must not speak for them. `judge` decides whether a variant may be
 published: no model missing, each compared on an Intel processor, within the
 limit, and the files to publish are the wheels that were compared.
 
-A runner may have another processor than an Intel processor, as the published
-wheel expects. AVX2 is forced on all three places that choose for themselves,
-so that eight-bit products saturate as they do on a processor without AVX-512
-and VNNI; the times show a direction and no more.
+Each build chooses its library by itself, as it would in use: with Intel MKL
+inside it takes that on Intel's processors and oneDNN on any other. So a runner
+with another processor compares oneDNN with oneDNN and says nothing about MKL;
+MKL forced there takes thirty times as long. The times show a direction and no
+more.
+
+AVX2 is forced on all three places that choose for themselves, so that eight-bit
+products saturate as they do on a processor without AVX-512 and VNNI. That is
+what counts. Beside it each build runs as the processor lets it (`mkl-native`,
+compared with `published-native`), and the wheel a second time in a process of
+its own (`published-again`): how often the wheel differs from itself says what a
+difference of ours is worth. These extra ones are asked once and not judged.
+
+`run` says how far it is and shows each line that differs when it comes. After
+BUDGET_S seconds it stops: what is complete is written and reported, the report
+names what is missing, and it exits with 1.
 """
 
 from __future__ import annotations
@@ -41,6 +53,7 @@ import json
 import os
 import platform
 import re
+import signal
 import statistics
 import subprocess
 import sys
@@ -54,10 +67,26 @@ PYTHON = {name: f"/opt/builds/{name}/bin/python" for name in ("published", "mkl"
 INTO_ENGLISH = "opus-mt-de-en"
 FIRST = "published"
 FORCED = {"CT2_FORCE_CPU_ISA": "AVX2", "ONEDNN_MAX_CPU_ISA": "AVX2", "MKL_ENABLE_INSTRUCTIONS": "AVX2"}
-# As the wheel does by itself on an Intel processor.
-WITH_MKL = {FIRST: {"CT2_USE_MKL": "1"}, "mkl": {"CT2_USE_MKL": "1"}}
+NATIVE, AGAIN = "-native", "-again"
 LIKE = {"amd64": "mkl", "arm64": "ruy"}
 ROUNDS = 2
+BUDGET_S = 480
+STEP = 20  # sentences between two lines of progress
+PLACEHOLDER = re.compile(r"\[\s*(\d+)\s*\]")
+
+
+class NotFinished(Exception):
+    """The time is over."""
+
+
+def extra(name: str) -> bool:
+    """Whether this is a build run in another way, which is not judged."""
+    return name.endswith((NATIVE, AGAIN))
+
+
+def reference(name: str) -> str:
+    """The build that `name` is compared with."""
+    return FIRST + NATIVE if name.endswith(NATIVE) and name != FIRST + NATIVE else FIRST
 
 
 def processor() -> str:
@@ -107,10 +136,10 @@ def worker() -> int:
 class Build:
     def __init__(self, name: str, wheel: str = "") -> None:
         env = {**os.environ, "CT2_VERBOSE": "1"}
-        if platform.machine() == "x86_64":
-            env |= FORCED | WITH_MKL.get(name, {})
+        if platform.machine() == "x86_64" and not name.endswith(NATIVE):
+            env |= FORCED
         self.name, self.wheel = name, wheel
-        self.proc = subprocess.Popen([PYTHON[name], os.path.abspath(__file__), "worker"], env=env, text=True, encoding="utf-8",
+        self.proc = subprocess.Popen([PYTHON[name.partition("-")[0]], os.path.abspath(__file__), "worker"], env=env, text=True, encoding="utf-8",
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         self.version = self._answer()["version"]
 
@@ -126,80 +155,137 @@ class Build:
         return self._answer()
 
     def end(self) -> None:
-        self.proc.stdin.close()
+        self.proc.kill()  # it may still be translating
         self.proc.wait()
 
 
 # --- the comparison ------------------------------------------------------
+def tell(text: str) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}] {text}", file=sys.stderr, flush=True)
+
+
+def show_differing(model: str, asked: str, texts: dict, i: int) -> None:
+    for name, answers in texts.items():
+        ref = reference(name)
+        if answers[i] != texts[ref][i]:
+            tell(f"DIFFERS {model}: {asked!r}: {ref} {texts[ref][i]!r}, {name} {answers[i]!r}")
+
+
 def ask_all(builds: list, model: str, asked: list[str]) -> tuple[dict, dict]:
-    """Every sentence to every build in turn, ROUNDS times: the answers and the times."""
+    """Every sentence to every build in turn, ROUNDS times (the extra ones once): the answers and the times."""
     texts, times = {b.name: [] for b in builds}, {b.name: [] for b in builds}
+    judged = [b for b in builds if not extra(b.name)]
     for n in range(ROUNDS * len(asked)):
         r, i = divmod(n, len(asked))
-        turn = (i + r) % len(builds)
-        for b in builds[turn:] + builds[:turn]:
+        now = builds if r == 0 else judged
+        turn = (i + r) % len(now)
+        for b in now[turn:] + now[:turn]:
             a = b.ask(text=asked[i])
             times[b.name].append(a["ms"])
             if r == 0:
                 texts[b.name].append(a["text"])
             elif texts[b.name][i] != a["text"]:
                 raise ValueError(f"{b.name}: {model} translates {asked[i]!r} differently the second time")
+        if r == 0:
+            show_differing(model, asked[i], texts, i)
+        if (n + 1) % STEP == 0:
+            tell(f"{model}: {n + 1} of {ROUNDS * len(asked)}")
     return texts, times
 
 
-def compare(builds: list, sentences: list[str], models: dict) -> dict:
-    """What each build answers, and the time of each answer. The first of the builds sets the English sentences."""
-    out: dict = {}
-    for model in sorted(models, key=lambda n: (n != INTO_ENGLISH, n)):
+def compare(builds: list, sentences: list[str], models: dict, out: dict | None = None) -> dict:
+    """What each build answers, and the time of each answer; a model goes into `out` when it is complete. The first of
+    the builds sets the English sentences."""
+    out = {} if out is None else out
+    for number, model in enumerate(sorted(models, key=lambda n: (n != INTO_ENGLISH, n)), 1):
+        tell(f"{model}: model {number} of {len(models)}")
         asked = sentences if models[model]["src"] == "de" else out[INTO_ENGLISH]["out"][builds[0].name]
         for b in builds:
             b.ask(model=model)
             b.ask(text=asked[0])  # the first call also fills caches
         texts, times = ask_all(builds, model, asked)
         out[model] = {"asked": asked, "out": texts, "ms": times}
-        print(f"{model}: " + ", ".join(f"{n} {statistics.median(t):.0f} ms" for n, t in times.items()), file=sys.stderr, flush=True)
+        tell(f"{model}: " + ", ".join(f"{n} {statistics.median(t):.0f} ms" for n, t in times.items()))
     return out
 
 
 def differing(m: dict, name: str) -> list[tuple[str, str, str]]:
-    if not len(m["asked"]) == len(m["out"][FIRST]) == len(m["out"][name]):
+    ref = m["out"][reference(name)]
+    if not len(m["asked"]) == len(ref) == len(m["out"][name]):
         raise ValueError(f"{name} did not answer every sentence")
-    return [(q, x, y) for q, x, y in zip(m["asked"], m["out"][FIRST], m["out"][name]) if x != y]
+    return [(q, x, y) for q, x, y in zip(m["asked"], ref, m["out"][name]) if x != y]
+
+
+def keeps(asked: str, answer: str) -> bool:
+    """Every placeholder is in the answer, each as often as in the sentence."""
+    return sorted(PLACEHOLDER.findall(asked)) == sorted(PLACEHOLDER.findall(answer))
+
+
+def lost(m: dict, name: str) -> int:
+    """How many answers lost or doubled a placeholder: worse than another wording."""
+    return sum(not keeps(q, a) for q, a in zip(m["asked"], m["out"][name]))
 
 
 def ratio(m: dict, name: str) -> float:
-    return statistics.median(m["ms"][name]) / statistics.median(m["ms"][FIRST])
+    return statistics.median(m["ms"][name]) / statistics.median(m["ms"][reference(name)])
+
+
+def speed(times: list[float]) -> str:
+    return f"{statistics.median(times):.0f} ({statistics.mean(times):.0f})"
+
+
+def table(head: list[str], rows: list[list]) -> list[str]:
+    def row(cells) -> str:
+        return "| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |"
+    return [row(head), "|" + "-|" * len(head), *(row(r) for r in rows), ""]
+
+
+def side_by_side(run: dict) -> list[str]:
+    """Every sentence that a judged build translates otherwise than the wheel, all answers beside each other."""
+    names = [n for n in run["builds"] if not extra(n)]
+    out = []
+    for model, m in run["models"].items():
+        rows = [[q, *(a if keeps(q, a) else f"{a} **(placeholder lost)**" for a in answers)]
+                for q, *answers in zip(m["asked"], *(m["out"][n] for n in names)) if len(set(answers)) > 1]
+        if rows:
+            out += [f"#### {model}: {len(rows)} sentences", "", *table(["Sentence", *names], rows)]
+    return out or ["None.", ""]
 
 
 def report(run: dict) -> str:
-    """A table per build, and every line that differs."""
-    lines = [f"Processor: {run['processor']}; compared with **{FIRST}** ({run['builds'][FIRST]})", ""]
+    """The speeds, how many lines differ, and every line that does."""
+    names = list(run["builds"])
+    lines = [f"Processor: {run['processor']}; compared with **{FIRST}** ({run['builds'][FIRST]}): "
+             + ", ".join(f"{n} {v}" for n, v in run["builds"].items() if not extra(n) and n != FIRST), ""]
+    if run.get("fault"):
+        lines += [f"**✗ NOT FINISHED: {run['fault']}. Without a result: {', '.join(run['unfinished']) or 'none'}.**", ""]
     if run["arch"] == "amd64" and not run["intel"]:
-        lines += ["The processor is not Intel's: Intel MKL may take other paths than on an Intel processor, as the published wheel expects. Repeat this job until it gets one.", ""]
-    for name, version in run["builds"].items():
-        if name == FIRST:
-            continue
-        lines += [f"### {name} ({version})", "", f"| Model | Sentences | Identical | Median ms, {FIRST} | Median ms, {name} | Ratio |", "|-|-|-|-|-|-|"]
-        other = []
-        for model, m in run["models"].items():
-            d = differing(m, name)
-            n = len(m["asked"])
-            lines.append(f"| {model} | {n} | {(n - len(d)) / n:.1%} | {statistics.median(m['ms'][FIRST]):.0f} | {statistics.median(m['ms'][name]):.0f} | {ratio(m, name):.2f} |")
-            other += [f"- {model}: `{q}`\n  - {FIRST}: `{x}`\n  - {name}: `{y}`" for q, x, y in d]
-        lines += ["", f"{len(other)} lines differ.", "", *other, ""]
-    return "\n".join(lines)
+        lines += ["The processor is not Intel's: all builds use oneDNN here, and nothing is said about Intel MKL. Repeat this job until it gets an Intel processor, as the published wheel expects.", ""]
+    n = sum(len(m["asked"]) for m in run["models"].values())
+    lines += [f"{n} sentences compared in {len(run['models'])} models.", "", "### Milliseconds for one sentence: median (mean)", ""]
+    lines += table(["Model", *names], [[model, *(speed(m["ms"][b]) for b in names)] for model, m in run["models"].items()])
+    others = [n for n in names if n != FIRST]
+    lines += ["### Lines that differ", ""]
+    lines += table(["Model", "Sentences", *(f"{n} against {reference(n)}" for n in others)],
+                   [[model, len(m["asked"]), *(len(differing(m, n)) for n in others)] for model, m in run["models"].items()])
+    lines += ["### Lines that lost a placeholder", ""]
+    lines += table(["Model", *names], [[model, *(lost(m, n) for n in names)] for model, m in run["models"].items()])
+    return "\n".join([*lines, "### The lines, side by side", "", *side_by_side(run)])
 
 
 def total(runs: list[dict]) -> dict:
     """Per platform and model: compared on Intel?, sentences, and per build the differing lines and the ratio of the times."""
     seen: dict = {}
+    speeds: dict = {arch: {} for arch in LIKE}
     for r in runs:
         for model, m in r["models"].items():
             seen.setdefault((r["arch"], model), []).append((r["intel"], m))
+            speeds[r["arch"]].setdefault(model, {})[r["processor"]] = {b: speed(t) for b, t in m["ms"].items()}
     out: dict = {arch: {} for arch in LIKE}
     # Of every run, also of those that do not count below.
     out["wheels"] = {arch: {n: sorted({r["wheels"].get(n, "") for r in runs if r["arch"] == arch})
-                            for n in sorted({n for r in runs if r["arch"] == arch for n in r["builds"]} - {FIRST})} for arch in LIKE}
+                            for n in sorted({n for r in runs if r["arch"] == arch for n in r["builds"] if n in PYTHON} - {FIRST})} for arch in LIKE}
+    out["speeds"] = speeds
     for (arch, model), found in sorted(seen.items()):
         intel = any(i for i, _ in found)
         counted = [m for i, m in found if i == intel]
@@ -207,6 +293,7 @@ def total(runs: list[dict]) -> dict:
         out[arch][model] = {
             "intel": intel, "sentences": len(counted[0]["asked"]),
             "differing": {n: max(len(differing(m, n)) for m in counted) for n in names},
+            "lost": {n: max(lost(m, n) for m in counted) for n in counted[0]["out"]},
             "ratio": {n: statistics.median(ratio(m, n) for m in counted) for n in names},
         }
     return out
@@ -250,18 +337,32 @@ def judge(t: dict, variant: str, limit: int, models) -> list[str]:
     return out + too_many(t, "amd64", variant, limit) + too_many(t, "arm64", LIKE["arm64"], limit)
 
 
+def count_tables(found: dict) -> list[str]:
+    """Per model and in all: the lines that differ, and those that lost a placeholder."""
+    names = sorted({n for x in found.values() for n in x["differing"]}, key=lambda n: (extra(n), n))
+    everyone = [FIRST, *names]
+    if not found:
+        return ["Nothing was compared.", ""]
+    rows = [[model, "yes" if x["intel"] else "no", x["sentences"], *(x["differing"].get(n, "") for n in names)] for model, x in found.items()]
+    rows.append(["**all**", "", sum(x["sentences"] for x in found.values()), *(sum(x["differing"].get(n, 0) for x in found.values()) for n in names)])
+    gone = [[model, *(x["lost"].get(n, "") for n in everyone)] for model, x in found.items()]
+    gone.append(["**all**", *(sum(x["lost"].get(n, 0) for x in found.values()) for n in everyone)])
+    return ["Lines that differ from the reference:", "", *table(["Model", "Intel run", "Sentences", *(f"{n} against {reference(n)}" for n in names)], rows),
+            "Lines that lost a placeholder:", "", *table(["Model", *everyone], gone)]
+
+
+def speed_table(speeds: dict) -> list[str]:
+    names = sorted({n for by in speeds.values() for ms in by.values() for n in ms}, key=lambda n: (extra(n), n != FIRST, n))
+    rows = [[model, cpu, *(ms.get(n, "") for n in names)] for model, by in speeds.items() for cpu, ms in sorted(by.items())]
+    return ["Milliseconds for one sentence, median (mean). Compare within a row only: each processor has its own speed.", "",
+            *table(["Model", "Processor", *names], rows)] if rows else []
+
+
 def total_report(t: dict, wrong: list[str]) -> str:
     lines = ["## All parts together", ""]
     for arch in LIKE:
-        found = t[arch]
-        names = sorted({n for x in found.values() for n in x["differing"]})
-        lines += [f"### {arch}", "", "| Model | Intel run | Sentences | " + " | ".join(f"{n}: other lines | {n}: time / {FIRST}" for n in names) + " |", "|-|-|-|" + "-|-|" * len(names)]
-        for model, x in found.items():
-            lines.append(f"| {model} | {'yes' if x['intel'] else 'no'} | {x['sentences']} | " + " | ".join(f"{x['differing'][n]} | {x['ratio'][n]:.2f}" for n in names) + " |")
-        for n in names:
-            lines.append(f"\n{n}: {sum(x['differing'][n] for x in found.values())} of {sum(x['sentences'] for x in found.values())} lines differ, "
-                         f"median time {statistics.median(x['ratio'][n] for x in found.values()):.2f} of {FIRST}.")
-        lines += ["", *(f"{n}: wheel {', '.join(s or 'not named' for s in sums)}" for n, sums in t["wheels"][arch].items()), ""]
+        lines += [f"### {arch}", "", *count_tables(t[arch]), *speed_table(t["speeds"][arch])]
+        lines += [*(f"{n}: wheel {', '.join(s or 'not named' for s in sums)}" for n, sums in t["wheels"][arch].items()), ""]
     return "\n".join(lines + [f"- ✗ {w}" for w in wrong])
 
 
@@ -276,20 +377,41 @@ def read(path: str) -> dict:
         return json.load(fh)
 
 
+def within(seconds: int, builds: list, sentences: list[str], models: dict) -> tuple[dict, str]:
+    """The comparison as far as it came, and what ended it early; the alarm also ends the wait for a build that hangs."""
+    def over(*_) -> None:
+        raise NotFinished(f"the {seconds} seconds were over")
+    done: dict = {}
+    signal.signal(signal.SIGALRM, over)
+    signal.alarm(seconds)
+    try:
+        compare(builds, sentences, models, done)
+    except (NotFinished, ValueError, RuntimeError, OSError) as e:
+        return done, str(e)
+    finally:
+        signal.alarm(0)
+    return done, ""
+
+
 def main_run(args: list[str]) -> int:
     ours = [a.partition("=")[::2] for a in args]
     if any(name not in PYTHON or name == FIRST for name, _ in ours):
         raise SystemExit(f"compare: the builds are {', '.join(n for n in PYTHON if n != FIRST)}")
-    builds = [Build(FIRST), *(Build(name, wheel) for name, wheel in ours)]
-    done = compare(builds, read(SENTENCES), every_model())
+    builds = [Build(FIRST), *(Build(name, wheel) for name, wheel in ours), Build(FIRST + AGAIN)]
+    if platform.machine() == "x86_64":  # arm64 has one instruction set here
+        builds += [Build(name + NATIVE) for name in (FIRST, *(name for name, _ in ours))]
+    done, fault = within(BUDGET_S, builds, read(SENTENCES), every_model())
     for b in builds:
         b.end()
+    if fault:
+        tell(f"NOT FINISHED: {fault}")
     cpu = processor()
     with open(RUN, "w", encoding="utf-8") as fh:
         json.dump({"arch": {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()], "processor": cpu, "intel": "Intel" in cpu,
                    "builds": {b.name: b.version for b in builds},
-                   "wheels": {b.name: b.wheel for b in builds if b.name != FIRST}, "models": done}, fh, ensure_ascii=False)
-    return 0
+                   "wheels": {b.name: b.wheel for b in builds if b.wheel},
+                   "fault": fault, "unfinished": sorted(set(every_model()) - set(done)), "models": done}, fh, ensure_ascii=False)
+    return 1 if fault else 0
 
 
 def main_report() -> int:

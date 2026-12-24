@@ -3,11 +3,14 @@ scripts/models.test.sh runs them."""
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
+import io
 import os
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,10 +70,15 @@ class CheckWheel(unittest.TestCase):
                 self.assertEqual(faults(variant, files), ["ctranslate2.libs/libother-0c.so holds NVIDIA CUDA"])
 
     def test_an_unknown_static_library_is_a_fault(self) -> None:
-        for planted in ("/usr/lib64/libunknown.a", "-lunknown", "-Wl,--whole-archive,/x/libunknown.a", "/usr/lib64/libunknown.so"):
+        for planted in ("/usr/lib64/libunknown.a", "-lunknown", "-Wl,--whole-archive,/x/libunknown.a", "/usr/lib64/libunknown.so",
+                        "-Wl,--as-needed,-lunknown", "-Wl,-Bstatic,-lunknown,-Bdynamic", "-Wl,/x/libunknown.so", "-Wl,--push-state,/x/libunknown.so.3"):
             got = faults("onednn", wheel("onednn"), link("onednn").replace(" -ldl", f" {planted} -ldl"))
             self.assertEqual(len(got), 1, planted)
             self.assertRegex(got[0], r"^is linked with (-l|lib)unknown\S*, which is not known$")
+
+    def test_an_option_for_the_linker_is_no_library(self) -> None:
+        more = " -Wl,-rpath,/opt/x.so.d:/x -Wl,-soname,libother.so.1 -Wl,-z,relro,--gc-sections -ldl"
+        self.assertEqual(faults("onednn", wheel("onednn"), link("onednn").replace(" -ldl", more)), [])
 
     def test_ruy_in_a_wheel_for_amd64_is_a_fault(self) -> None:
         files = wheel("onednn")
@@ -148,6 +156,47 @@ class Compare(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differently the second time"):
             compare.compare(builds, ["a"], MODELS)
 
+    def test_the_wheel_is_also_compared_with_itself(self) -> None:
+        names = ["published", "mkl", "published-again", "published-native", "mkl-native"]
+        calls: list[str] = []
+        got = compare.compare([Fake(n, calls, "de-en" if n.endswith("-native") else "none") for n in names], ["a", "b"], MODELS)["opus-mt-de-en"]
+        self.assertEqual({n: len(compare.differing(got, n)) for n in names[1:]}, {"mkl": 0, "published-again": 0, "published-native": 2, "mkl-native": 0})
+        self.assertEqual({n: len(t) for n, t in got["ms"].items()}, {"published": 4, "mkl": 4, "published-again": 2, "published-native": 2, "mkl-native": 2})
+
+    def test_a_lost_placeholder_is_counted_and_marked(self) -> None:
+        self.assertTrue(compare.keeps("[1] bis [2]", "von [ 2 ] [1]"))
+        self.assertFalse(compare.keeps("[1] bis [2]", "[1]"))
+        self.assertFalse(compare.keeps("[1]", "[1] [1]"))
+        run = a_run(models={"opus-mt-de-en": {"src": "de"}})
+        run["models"]["opus-mt-de-en"] |= {"asked": ["[1]|x"], "out": {"published": ["[1]"], "mkl": ["-"], "onednn": ["[1]"]}}
+        self.assertIn("| [1]\\|x | [1] | - **(placeholder lost)** | [1] |", compare.report(run))
+        self.assertEqual(compare.total([run])["amd64"]["opus-mt-de-en"]["lost"], {"published": 0, "mkl": 1, "onednn": 0})
+
+    def test_a_run_that_ends_early_has_a_result(self) -> None:
+        class Slow(Fake):
+            def ask(self, model: str = "", text: str = "") -> dict:
+                if model == "opus-mt-de-pl":
+                    time.sleep(30)
+                return super().ask(model, text)
+        for last, why in ((Slow("mkl", []), "the 1 seconds were over"), (Fake("mkl", [], moody=True), "differently the second time")):
+            with contextlib.redirect_stderr(io.StringIO()):
+                done, fault = compare.within(1, [Fake("published", []), last], ["a"], MODELS)
+            self.assertIn(why, fault)
+            self.assertEqual(list(done), ["opus-mt-de-en"] if isinstance(last, Slow) else [])
+        run = {**a_run(), "fault": "the time was over", "unfinished": ["opus-mt-x"]}
+        self.assertIn("NOT FINISHED: the time was over. Without a result: opus-mt-x.", compare.report(run))
+
+    def test_a_line_that_differs_is_shown_when_it_comes(self) -> None:
+        shown = io.StringIO()
+        with contextlib.redirect_stderr(shown):
+            compare.compare([Fake("published", []), Fake("mkl", [], "de-en")], ["a"], MODELS)
+        self.assertEqual(shown.getvalue().count("DIFFERS"), 1)
+        self.assertIn("DIFFERS opus-mt-de-en: 'a': published 'en:a', mkl 'en:a!'", shown.getvalue())
+
+    def test_the_library_is_each_builds_own_choice(self) -> None:
+        with open(compare.__file__, encoding="utf-8") as fh:
+            self.assertNotIn("CT2_USE_MKL", fh.read())
+
     def test_a_build_that_did_not_answer_every_sentence_is_no_comparison(self) -> None:
         for name in ("published", "onednn"):
             run = a_run()
@@ -159,18 +208,23 @@ class Compare(unittest.TestCase):
 
     def test_the_report_shows_every_line_that_differs(self) -> None:
         got = compare.report(a_run(change="de-en"))
-        self.assertIn("| opus-mt-de-en | 2 | 0.0% | 2 | 1 | 0.50 |", got)
-        self.assertIn("2 lines differ.\n\n- opus-mt-de-en: `a`\n  - published: `en:a`\n  - onednn: `en:a!`", got)
+        self.assertIn("6 sentences compared in 3 models.", got)
+        self.assertIn("| opus-mt-de-en | 2 (2) | 1 (1) | 1 (1) |", got)
+        self.assertIn("| opus-mt-de-en | 2 | 0 | 2 |", got)
+        self.assertIn("#### opus-mt-de-en: 2 sentences\n\n| Sentence | published | mkl | onednn |\n|-|-|-|-|\n| a | en:a | en:a | en:a! |", got)
         self.assertNotIn("not Intel's", got)
         self.assertIn("not Intel's", compare.report(a_run(intel=False)))
         self.assertNotIn("not Intel's", compare.report(a_run("arm64", intel=False)))
 
     def test_an_intel_run_counts_alone_and_stays(self) -> None:
         t = compare.total([a_run(change="de-en"), a_run(intel=False), a_run("arm64", False)])
-        self.assertEqual(t["amd64"]["opus-mt-de-en"], {"intel": True, "sentences": 2, "differing": {"mkl": 0, "onednn": 2}, "ratio": {"mkl": 0.5, "onednn": 0.5}})
+        self.assertEqual(t["amd64"]["opus-mt-de-en"], {"intel": True, "sentences": 2, "differing": {"mkl": 0, "onednn": 2}, "lost": {"published": 0, "mkl": 0, "onednn": 0}, "ratio": {"mkl": 0.5, "onednn": 0.5}})
         t = compare.total([a_run(intel=False, change="de-en")])
         self.assertFalse(t["amd64"]["opus-mt-de-en"]["intel"])
         self.assertIn("| opus-mt-de-en | no | 2 |", compare.total_report(t, []))
+        both = compare.total_report(compare.total([a_run(), a_run(intel=False)]), [])
+        for cpu in ("Intel X", "AMD Y"):
+            self.assertIn(f"| opus-mt-de-en | {cpu} | 2 (2) | 1 (1) | 1 (1) |", both)
 
     def test_a_variant_is_published_only_when_all_is_known_and_alike(self) -> None:
         good = compare.total([a_run(change="de-en"), a_run("arm64", False)])

@@ -82,6 +82,20 @@ def needed(content: bytes) -> list[str]:
     return [line.split("[", 1)[1].split("]", 1)[0] for line in out.splitlines() if "(NEEDED)" in line]
 
 
+# The linker's options whose next word is no library that is linked.
+WITH_VALUE = {"-soname", "-h", "-rpath", "-rpath-link", "-o", "-z", "-Map", "-dynamic-linker", "--version-script", "--dynamic-list"}
+
+
+def to_linker(words: list[str]) -> list[str]:
+    """The libraries among what the compiler hands on to the linker (-Wl,...)."""
+    out, before = [], ""
+    for w in words:
+        if before not in WITH_VALUE and (w.startswith("-l") or not w.startswith("-") and re.search(r"\.(a|so)(\.|$)", w)):
+            out.append(w.rsplit("/", 1)[-1])
+        before = w
+    return out
+
+
 def libraries(link: str) -> list[str]:
     """Everything a link command names besides its own objects, output and plain flags."""
     out, words = [], shlex.split(link)[1:]
@@ -91,6 +105,8 @@ def libraries(link: str) -> list[str]:
             skip = not skip
         elif w.startswith("-l"):
             out.append(w)
+        elif w.startswith("-Wl,"):
+            out += to_linker(w.split(",")[1:])
         elif w.startswith("-"):
             out += [n for n in re.split("[/,=]", w) if n.endswith(".a")]
         elif not w.endswith(".o"):

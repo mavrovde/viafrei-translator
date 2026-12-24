@@ -143,8 +143,10 @@ jobs:
           docker run --rm -v "$PWD:/w" -w /w "$image" ctranslate2/compare.sh
       # Named by the processor, so that a repeated part never takes the place of
       # what an Intel run found.
+      # compare.py stops by itself after eight minutes, so there is a report even then.
       - name: The report
         id: report
+        if: ${{ !cancelled() && hashFiles('results/report.md') != '' }}
         env:
           ARCH: ${{ matrix.arch }}
           PART: ${{ matrix.part }}
@@ -157,6 +159,7 @@ jobs:
           sort -k2 converted/MANIFEST.*.sha256 > "compared/$ARCH-$PART-$cpu.sha256"
           echo "name=compared-$ARCH-$PART-$cpu" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.report.outputs.name != '' }}
         with:
           name: ${{ steps.report.outputs.name }}
           path: |
@@ -170,6 +173,8 @@ jobs:
   total:
     name: All parts together
     needs: compare
+    # Also when a part is red: what the others found is shown.
+    if: ${{ !cancelled() && needs.compare.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

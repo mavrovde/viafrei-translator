@@ -27,5 +27,8 @@ for v in "${variants[@]}"; do
   [[ ${#found[@]} -eq 1 && -f ${found[0]} ]] || { echo "compare: expected one wheel of $v, found ${found[*]}" >&2; exit 1; }
   install "$v" "${found[0]}"
 done
-python ctranslate2/compare.py run "${builds[@]}"
+# A run that did not finish has a report too, and stays red.
+st=0
+python ctranslate2/compare.py run "${builds[@]}" || st=$?
 python ctranslate2/compare.py report > results/report.md
+exit "$st"
