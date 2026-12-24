@@ -29,6 +29,13 @@ updates:
     open-pull-requests-limit: 5
   - package-ecosystem: docker
     directories: ["/", "/models"]
+    ignore:
+      # CTranslate2 4.5.0, which the models image pins, has no build for a Python
+      # newer than 3.12, and the lock files are made for 3.11. Patch releases still
+      # come. Python 3.x to 3.y is a minor update, so both kinds are named. Goes
+      # when CTranslate2 is updated.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     schedule:
       interval: weekly
       day: monday
