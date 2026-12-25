@@ -190,7 +190,7 @@ func outage(t *testing.T, reason translation.Reason) {
 }
 
 // TestAFailedRenewalPausesTheOthers: an answer that is none pauses the
-// renewals too, its own sentence cooling; a refused one says nothing about the
+// renewals too, its own sentence cooling; a refused or too long one says nothing about the
 // next; and one a reader came to wait for is his: it cools and pauses none.
 func TestAFailedRenewalPausesTheOthers(t *testing.T) {
 	begun, hold := make(chan struct{}, 1), make(chan struct{})
@@ -201,6 +201,7 @@ func TestAFailedRenewalPausesTheOthers(t *testing.T) {
 	}{
 		"malformed":  {out: translation.Outcome{Reason: translation.Malformed}, calls: 1, cooled: 1},
 		"refused":    {out: translation.Outcome{Model: translation.ModelVersion("opus-mt-de-en"), Text: "[7]"}, calls: 2, cooled: 2},
+		"too long":   {out: translation.Outcome{Reason: translation.TooLong}, calls: 2, cooled: 2},
 		"a reader's": {out: translation.Outcome{Reason: translation.Unavailable}, joined: true, calls: 2, cooled: 1},
 	} {
 		s := &stub{answer: func(string, string) translation.Outcome {

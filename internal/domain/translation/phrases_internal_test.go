@@ -291,3 +291,14 @@ func TestABrokenPhraseFileIsRefused(t *testing.T) {
 	}()
 	mustPhrases([]byte(`{`), roadtextJSON, roadText)
 }
+
+// TestATableOfHoursThatIsNoneStopsTheStart: the embedded table is read once,
+// when the package loads.
+func TestATableOfHoursThatIsNoneStopsTheStart(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("a broken table was taken")
+		}
+	}()
+	mustHours([]byte("[]"))
+}

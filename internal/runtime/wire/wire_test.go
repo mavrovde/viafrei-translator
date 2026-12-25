@@ -106,6 +106,17 @@ func TestTheServiceRunsWhileTheDatabaseIsDown(t *testing.T) {
 	}
 }
 
+// The fill gets each of its settings as it was read.
+func TestTheFillGetsItsSettings(t *testing.T) {
+	cfg, err := config.Load([]string{"VFTR_TRANSLATION_RUN_MOST=7", "VFTR_TRANSLATION_OFTEN_AFTER=8", "VFTR_TRANSLATION_LONG_COOL=9h", "VFTR_TRANSLATION_REFUSED_COOL=5h"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := FillSettings(cfg); s.RunMost != 7 || s.OftenAfter != 8 || s.LongCool != 9*time.Hour || s.RefusedCool != 5*time.Hour {
+		t.Errorf("%+v", s)
+	}
+}
+
 func TestWhatCannotStart(t *testing.T) {
 	cfg := local()
 	cfg.DB.URL = config.NewSecret("postgres://u:hidden@h:port/d")

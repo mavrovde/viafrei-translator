@@ -131,3 +131,93 @@ func TestTheOldestWaitingHasItsTurn(t *testing.T) {
 		}
 	}
 }
+
+// TestALanguageIsTakenInARun: while closures keep coming in two languages, the
+// fill takes at most RunMost sentences of one before it goes to the other, a
+// title of the language among them, so the translator reads a model in once a
+// run; and without runs it changes the model with each closure.
+func TestALanguageIsTakenInARun(t *testing.T) {
+	for most, want := range map[int]struct {
+		changes, title int
+	}{
+		0: {16, 16}, 1: {16, 16}, 4: {4, 3}, 100: {1, 3},
+	} {
+		s, begun, open := held()
+		set := settings
+		set.MaxPending, set.OldestEvery, set.RunMost = 40, 0, most
+		if most > 1 {
+			set.OldestEvery = 4
+		}
+		q, _, _ := queue(t, newCache(), s, set)
+		q.Enqueue(ranked("pl", "Eins.", translation.RankSafety))
+		<-begun
+		q.Enqueue(ranked("pl", "Titel.", translation.RankBeside))
+		for i := range 15 {
+			// one of a language after one of the other, each more urgent
+			rank := translation.RankSafety + translation.Rank(15-i)
+			q.Enqueue(ranked([]string{"fr", "pl"}[i%2], "Sperrung "+strconv.Itoa(i)+".", rank))
+		}
+		close(open)
+		q.Drain(context.Background())
+		got, changes := s.asked(), 0
+		for i := 1; i < len(got); i++ {
+			if strings.Split(got[i], ":")[0] != strings.Split(got[i-1], ":")[0] {
+				changes++
+			}
+		}
+		if title := slices.Index(got, "opus-mt-de-pl:Titel."); len(got) != 17 || changes != want.changes || title != want.title {
+			t.Errorf("at most %d in a row: %d changes, the title is number %d: %v, want %+v", most, changes, title, got, want)
+		}
+	}
+}
+
+// TestAFailureEndsTheRun: a model that stays loading, or a translator that does
+// not take a language, holds the fill for one sentence of it and not for the
+// run: the closures of the other languages, newer ones too, go before its next.
+// Two failing languages do not take turns before a third; a title does not go
+// before a closure of a failing one; and without runs the order stays the
+// oldest's.
+func TestAFailureEndsTheRun(t *testing.T) {
+	for name, c := range map[string]struct {
+		most   int
+		reason translation.Reason
+		want   []string
+	}{
+		"loading": {100, translation.Loading, []string{"pl:Eins", "nl:Eins", "fr:Eins", "fr:Zwei", "pl:Zwei", "nl:Zwei", "pl:Drei", "es:Titel"}},
+		"down":    {100, translation.Unavailable, []string{"pl:Eins", "nl:Eins", "fr:Eins", "fr:Zwei", "pl:Zwei", "nl:Zwei", "pl:Drei", "es:Titel"}},
+		"no runs": {0, translation.Loading, []string{"pl:Eins", "pl:Zwei", "pl:Drei", "nl:Eins", "nl:Zwei", "fr:Eins", "fr:Zwei", "es:Titel"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s, begun, open := held()
+			echoes := s.answer
+			s.answer = func(m, x string) translation.Outcome {
+				got := echoes(m, x)
+				if m != "opus-mt-de-fr" {
+					return translation.Outcome{Reason: c.reason}
+				}
+				return got
+			}
+			set := settings
+			set.MaxPending, set.CoolingMax, set.RunMost = 20, 20, c.most
+			q, _, _ := queue(t, newCache(), s, set)
+			q.Enqueue(ranked("pl", "Eins", translation.RankSafety))
+			<-begun
+			for _, j := range []string{"pl:Zwei", "pl:Drei", "nl:Eins", "nl:Zwei", "fr:Eins", "fr:Zwei"} {
+				lang, text, _ := strings.Cut(j, ":")
+				q.Enqueue(ranked(lang, text, translation.RankSafety))
+			}
+			q.Enqueue(ranked("es", "Titel", translation.RankBeside))
+			close(open)
+			q.Drain(context.Background())
+			var got []string
+			for _, a := range s.asked() {
+				if a = strings.TrimPrefix(a, "opus-mt-de-"); len(got) == 0 || got[len(got)-1] != a {
+					got = append(got, a)
+				}
+			}
+			if !slices.Equal(got, c.want) {
+				t.Errorf("order %v, want %v", got, c.want)
+			}
+		})
+	}
+}

@@ -88,3 +88,12 @@ func TestWorkdaysAreMondayToSaturday(t *testing.T) {
 		}
 	}
 }
+
+// A bare number no "Uhr" follows before the next day is no time.
+func TestABareNumberIsNoTime(t *testing.T) {
+	for _, de := range []string{"Mo 8", "Mo 8 Di 9 Uhr"} {
+		if p, ok := translation.HoursPlanOf(de, "en"); ok {
+			t.Errorf("%q: %+v", de, p)
+		}
+	}
+}

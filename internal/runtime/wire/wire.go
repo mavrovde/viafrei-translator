@@ -35,8 +35,8 @@ func Logger(cfg *config.Config, w io.Writer) *slog.Logger {
 // FillSettings are the fill's.
 func FillSettings(cfg *config.Config) translate.Settings {
 	t := cfg.Translation
-	return translate.Settings{MaxPending: t.QueueMax, CoolingMax: t.CoolingMax, TouchedMax: t.TouchedMax, WaitAsks: t.WaitAsks, Workers: t.Workers, OldestEvery: t.OldestEvery, EarlyCalls: t.EarlyCalls, AskTime: t.AskTime,
-		FailureCool: t.FailureCool, RefusedCool: t.RefusedCool, RetryCool: t.RetryCool, WaitPoll: t.WaitPoll, TouchFlush: t.TouchFlush, DrainTimeout: t.DrainTimeout, StatsEvery: t.StatsEvery,
+	return translate.Settings{MaxPending: t.QueueMax, CoolingMax: t.CoolingMax, TouchedMax: t.TouchedMax, WaitAsks: t.WaitAsks, Workers: t.Workers, OldestEvery: t.OldestEvery, RunMost: t.RunMost, OftenAfter: t.OftenAfter, EarlyCalls: t.EarlyCalls, AskTime: t.AskTime,
+		FailureCool: t.FailureCool, RefusedCool: t.RefusedCool, LongCool: t.LongCool, RetryCool: t.RetryCool, WaitPoll: t.WaitPoll, TouchFlush: t.TouchFlush, DrainTimeout: t.DrainTimeout, StatsEvery: t.StatsEvery,
 		NameStreetM: float64(t.NameStreetM), NamePlaceM: float64(t.NamePlaceM)}
 }
 
@@ -152,6 +152,7 @@ func fillGauges(q *translate.Queue) []httpapi.Gauge {
 		{Name: "translator_fill_touched", Help: "Rows whose use of the day is remembered.", Value: float64(touched)},
 		c("shown", "Sentences answers showed pending.", n.Shown), c("queued", "Sentences queued.", n.Queued), c("full", "Sentences turned away by a full queue.", n.Full),
 		c("stored", "Translations stored.", n.Stored), c("refused", "Translations refused for a broken placeholder.", n.Refused), c("failed", "Sentences the model server failed on.", n.Failed),
+		c("too_long", "Sentences longer than the model reads.", n.TooLong), c("often", "Places in a full queue given to a sentence shown often.", n.Often),
 		c("early_queued", "Sentences queued before an answer showed them.", n.EarlyQueued), c("early_stored", "Of these, stored.", n.EarlyStored), c("early_calls", "Model calls made for them.", n.EarlyCalls)}
 }
 

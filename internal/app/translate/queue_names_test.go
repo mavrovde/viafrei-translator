@@ -110,3 +110,19 @@ func TestASentenceWaitsForTheNamesNearIt(t *testing.T) {
 		t.Errorf("stored %v", c.rows)
 	}
 }
+
+// TestATextWithoutANameAsksForNone: a sentence at a point with no word that
+// may be a name reads none and is asked as it is.
+func TestATextWithoutANameAsksForNone(t *testing.T) {
+	here := translation.Point{Lat: 53.55, Lon: 9.96}
+	c, s := newCache(), &stub{answer: echo}
+	q, _, _ := queue(t, c, s, settings)
+	q.WithNames(&places{at: here, err: errors.New("down")})
+	j := job("en", "gesperrt")
+	j.At = &here
+	q.Enqueue(j)
+	q.Drain(context.Background())
+	if c.rows[row{j.Key, "en", model("en")}] != "en(gesperrt)" {
+		t.Errorf("stored %v", c.rows)
+	}
+}

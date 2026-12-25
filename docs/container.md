@@ -41,6 +41,11 @@ models are translating (`VFTR_TRANSLATION_DRAIN_TIMEOUT`, 5 s). Give it more tha
 network once it is built and writes nothing. It holds two models in memory at a time (`TRANSLATOR_MAX_LOADED`), and reads one in
 when it is asked. One CPU and 1 GiB of memory are enough for it.
 
+A model reads 512 pieces of words at once. The server cuts a longer sentence after a semicolon, a part that is still too long after a
+comma, translates the parts and joins them. A part with no such place is refused with 422 `{"error": "too_long", "limit": 512,
+"unit": "pieces"}`; the service then does not ask again for `VFTR_TRANSLATION_LONG_COOL`. `TRANSLATOR_PIECES_MAX` (512, 16 to 512)
+sets a lower limit; the server does not start with another value.
+
 It has no authentication and translates whatever it is sent: let only the service reach it.
 
 The image carries `/models/MANIFEST.sha256`, the checksums of the fetched and the converted files.

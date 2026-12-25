@@ -15,6 +15,8 @@ tr through English), and prints:
   * for each sentence that failed, on one line: the route, the sentence's number,
     the model and what went wrong;
   * one sample line per route, so a person can read the quality;
+  * whether a sentence longer than a model reads is translated in parts, and one with
+    no place to cut it is refused (422 too_long);
   * the CTranslate2 it runs on, which must be one that ctranslate2/ builds for this
     platform, with the licence texts in its metadata: never the published wheel;
   * the image's MANIFEST.sha256: the sha256 of every verified source file and
@@ -90,7 +92,11 @@ def post(model: str, text: str) -> tuple[int, dict, float]:
         with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 — loopback
             return r.status, json.loads(r.read()), time.monotonic() - t0
     except urllib.error.HTTPError as e:
-        return e.code, {}, time.monotonic() - t0
+        try:
+            said = json.loads(e.read())
+        except ValueError:
+            said = {}
+        return e.code, said, time.monotonic() - t0
 
 
 def translate(model: str, text: str) -> tuple[str | None, float, str]:
@@ -104,7 +110,7 @@ def translate(model: str, text: str) -> tuple[str | None, float, str]:
         if status == 200:
             return body.get("text"), now - start, ""
         if status not in (202, 503) or now > deadline:
-            return None, now - start, f"status {status}"
+            return None, now - start, f"status {status}" + (f" {body['error']}" if body.get("error") else "")
         time.sleep(2 if status == 503 else 0.2)
         if status == 503:
             start = time.monotonic()
@@ -173,6 +179,21 @@ def route(lang: str, steps: list[str]) -> bool:
     return passed
 
 
+# More pieces than a model has positions, both within the server's 2000 characters: one with places to cut, one with none.
+LONG = "; ".join(["Vollsperrung, Bus, Rad, Kfz, Tor, Weg, Hof"] * 40)
+UNCUT = "a b " * 499
+
+
+def long_fault(model: str) -> str:
+    """What is wrong with how the server takes a sentence longer than the model reads; empty when nothing is."""
+    text, _, why = translate(model, LONG)
+    if text is None or ";" not in text:
+        return f"a long sentence came back without its parts ({why or 'cut off'})"
+    if (why := translate(model, UNCUT)[2]) != "status 422 too_long":
+        return f"a long sentence with no place to cut it was not refused as too long ({why or 'translated'})"
+    return ""
+
+
 def engine_fault(version: str) -> str:
     """Why this CTranslate2 must not be in the image; empty when it may."""
     built = re.fullmatch(r"[0-9.]+\+cpu\.([a-z]+)\.[0-9]+", version)
@@ -193,15 +214,19 @@ def main() -> int:
     engine = metadata.version("ctranslate2")
     wrong = engine_fault(engine)
     print(f"✗ {wrong}" if wrong else f"CTranslate2 {engine} on {platform.machine()}")
+    if long := long_fault(plan["en"][0]):
+        print(f"✗ {long}")
     failed = [lang for lang, steps in plan.items() if not route(lang, steps)]
     print("\nMANIFEST.sha256 (what this image runs):")
     with open("/models/MANIFEST.sha256", encoding="utf-8") as fh:
         print(fh.read().rstrip())
     if wrong:
         print("\n✗ translator smoke FAILED: the wrong CTranslate2")
-    print(("" if wrong else "\n✓ translator smoke passed") if not failed else f"\n✗ translator smoke FAILED for {', '.join(failed)}: "
+    if long:
+        print("\n✗ translator smoke FAILED: long sentences")
+    print(("" if wrong or long else "\n✓ translator smoke passed") if not failed else f"\n✗ translator smoke FAILED for {', '.join(failed)}: "
           f"not every sentence answered, or placeholders kept below {MIN_SURVIVAL:.0%} (the ✗ lines above name the sentences)")
-    return 1 if failed or wrong else 0
+    return 1 if failed or wrong or long else 0
 
 
 if __name__ == "__main__":
