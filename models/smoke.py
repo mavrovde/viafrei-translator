@@ -15,8 +15,9 @@ tr through English), and prints:
   * for each sentence that failed, on one line: the route, the sentence's number,
     the model and what went wrong;
   * one sample line per route, so a person can read the quality;
-  * whether a sentence longer than a model reads is translated in parts, and one with
-    no place to cut it is refused (422 too_long);
+  * whether a sentence longer than a model reads comes back with every one of its
+    parts, and one with no place to cut it is refused (422 too_long): one model out
+    of German and one out of English;
   * the CTranslate2 it runs on, which must be one that ctranslate2/ builds for this
     platform, with the licence texts in its metadata: never the published wheel;
   * the image's MANIFEST.sha256: the sha256 of every verified source file and
@@ -179,18 +180,25 @@ def route(lang: str, steps: list[str]) -> bool:
     return passed
 
 
-# More pieces than a model has positions, both within the server's 2000 characters: one with places to cut, one with none.
-LONG = "; ".join(["Vollsperrung, Bus, Rad, Kfz, Tor, Weg, Hof"] * 40)
+# More pieces than the server gives a model at once, within its 2000 characters: 40 parts, each with a number of its own,
+# in the two languages the models translate from; and a text with no place to cut it.
+NUMBERS = range(101, 141)
+LONG = {
+    "de": "; ".join(f"Linie {n} fährt nicht, die Straße ist gesperrt" for n in NUMBERS) + ".",
+    "en": "; ".join(f"Line {n} does not run, the road is closed" for n in NUMBERS) + ".",
+}
 UNCUT = "a b " * 499
 
 
-def long_fault(model: str) -> str:
+def long_fault(model: str, src: str) -> str:
     """What is wrong with how the server takes a sentence longer than the model reads; empty when nothing is."""
-    text, _, why = translate(model, LONG)
-    if text is None or ";" not in text:
-        return f"a long sentence came back without its parts ({why or 'cut off'})"
+    text, _, why = translate(model, LONG[src])
+    if text is None:
+        return f"{model}: a long sentence was not answered ({why})"
+    if lost := [str(n) for n in NUMBERS if not re.search(rf"\b{n}\b", text)]:
+        return f"{model}: a long sentence came back without its parts {', '.join(lost)}"
     if (why := translate(model, UNCUT)[2]) != "status 422 too_long":
-        return f"a long sentence with no place to cut it was not refused as too long ({why or 'translated'})"
+        return f"{model}: a long sentence with no place to cut it was not refused as too long ({why or 'translated'})"
     return ""
 
 
@@ -214,8 +222,10 @@ def main() -> int:
     engine = metadata.version("ctranslate2")
     wrong = engine_fault(engine)
     print(f"✗ {wrong}" if wrong else f"CTranslate2 {engine} on {platform.machine()}")
-    if long := long_fault(plan["en"][0]):
-        print(f"✗ {long}")
+    through = next(steps[1] for steps in plan.values() if len(steps) == 2)
+    long = [fault for fault in (long_fault(plan["en"][0], "de"), long_fault(through, "en")) if fault]
+    for fault in long:
+        print(f"✗ {fault}")
     failed = [lang for lang, steps in plan.items() if not route(lang, steps)]
     print("\nMANIFEST.sha256 (what this image runs):")
     with open("/models/MANIFEST.sha256", encoding="utf-8") as fh:

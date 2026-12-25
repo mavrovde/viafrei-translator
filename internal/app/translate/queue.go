@@ -350,18 +350,30 @@ func (q *Queue) noteAsked(id string) {
 	q.asked[id]++
 }
 
-// weight is what a sentence's turn and place depend on: its rank, at least a
-// message's when it is shown often (Settings.OftenAfter), and how many answers
-// showed it. Closures and dangers stay before all others. Under q.mu.
-func (q *Queue) weight(id string, j translation.Job) (translation.Rank, int) {
-	n := q.asked[id]
+// turn is how soon a sentence is wanted, the higher the sooner: twice its rank,
+// which leaves room for one between two ranks.
+type turn int
+
+const (
+	turnMessage = turn(2 * translation.RankMessage)
+	// turnDanger is that of a closure or a danger in a text beside the
+	// messages where a text shown often goes with them: before both.
+	turnDanger = turnMessage + 1
+)
+
+// weight is what a sentence's turn and place depend on: its rank, and where
+// Settings.OftenAfter is set how many answers showed it. Under q.mu.
+func (q *Queue) weight(id string, j translation.Job) (turn, int) {
+	t, n := turn(2*j.Rank), q.asked[id]
 	switch {
 	case q.set.OftenAfter <= 0:
-		return j.Rank, 0
+		n = 0
+	case j.Rank == translation.RankBesideSafety:
+		t = turnDanger
 	case n >= q.set.OftenAfter:
-		return max(j.Rank, translation.RankMessage), n
+		t = max(t, turnMessage)
 	}
-	return j.Rank, n
+	return t, n
 }
 
 // displace takes out the waiting sentence of the lowest rank under that of j,
@@ -374,7 +386,7 @@ func (q *Queue) displace(id string, j translation.Job) bool {
 	rank, shown := q.weight(id, j)
 	often := q.set.OftenAfter > 0 && shown >= q.set.OftenAfter
 	at, oldest := -1, q.set.OldestEvery > 0
-	var low translation.Rank
+	var low turn
 	var least int
 	for i, w := range q.order {
 		if q.busy[w] {
@@ -772,7 +784,7 @@ func (q *Queue) healthy(waiting []string) []string {
 	if len(q.failing) == 0 {
 		return waiting
 	}
-	var top translation.Rank
+	var top turn
 	for _, id := range waiting {
 		r, _ := q.weight(id, q.jobs[id])
 		top = max(top, r)
@@ -811,7 +823,7 @@ func (q *Queue) ran(lang string, got outcome) {
 // it is picked. Under q.mu.
 func (q *Queue) next(order []string, jobs map[string]translation.Job, model string) string {
 	first, same := "", false
-	var rank translation.Rank
+	var rank turn
 	var shown int
 	for _, id := range order {
 		r, n := q.weight(id, jobs[id])
@@ -907,7 +919,8 @@ func (q *Queue) count(f func(*Counts)) {
 }
 
 // cool keeps a sentence from being asked again, for as long as what ended its
-// asking says; over Settings.CoolingMax the lapsed entries go, then the
+// asking says, and one whose English was refused before no longer than that
+// English (outcome.until); over Settings.CoolingMax the lapsed entries go, then the
 // oldest. Under q.mu.
 func (q *Queue) cool(id string, got outcome) {
 	pause := q.set.FailureCool
@@ -918,6 +931,10 @@ func (q *Queue) cool(id string, got outcome) {
 		pause = q.set.RefusedCool
 	case got.long:
 		pause = q.set.LongCool
+	}
+	until := got.until
+	if until.IsZero() {
+		until = q.now().Add(pause)
 	}
 	if _, ok := q.cooling[id]; !ok && len(q.cooling) >= q.set.CoolingMax {
 		now := q.now()
@@ -938,7 +955,7 @@ func (q *Queue) cool(id string, got outcome) {
 	if _, ok := q.cooling[id]; !ok {
 		q.coolOrder = append(q.coolOrder, id)
 	}
-	q.cooling[id] = cooled{until: q.now().Add(pause), got: got}
+	q.cooling[id] = cooled{until: until, got: got}
 }
 
 // outcome is ensure's answer: the text (ok), or a retry soon, or a wait
@@ -953,8 +970,12 @@ type outcome struct {
 	down    bool
 	left    bool
 	refused bool
-	// long is a sentence longer than the model reads, with no place to cut it.
-	long        bool
+	// long is a sentence longer than the model reads, with no place to cut
+	// it, or whose answer found no end.
+	long bool
+	// until is when a final outcome ends that was not asked for now but
+	// taken from the asking before (ended).
+	until       time.Time
 	wait, model string
 }
 
@@ -975,6 +996,7 @@ func (q *Queue) ended(lang, key string) (outcome, bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	c := q.cooling[idOf(lang, key)]
+	c.got.until = c.until
 	return c.got, c.got.final() && c.until.After(q.now())
 }
 
@@ -1087,9 +1109,9 @@ func (q *Queue) unanswered(a *asking, job translation.Job, lang string, reason t
 		return outcome{wait: string(reason), model: step}
 	case yielded:
 		return q.leave(a)
-	case translation.TooLong:
+	case translation.TooLong, translation.Endless:
 		q.tally(a, &q.n.TooLong, &q.n.EarlyRefused)
-		q.log.Warn("a sentence is longer than the model reads and has no place to cut it: shown German-only", "kind", "translation_refused", "key", job.Key, "lang", lang, "model", step, "why", string(reason))
+		q.log.Warn("a sentence, or the model's answer to it, is longer than the model takes: shown German-only", "kind", "translation_refused", "key", job.Key, "lang", lang, "model", step, "why", string(reason))
 		return outcome{long: true}
 	}
 	q.tally(a, &q.n.Failed, &q.n.EarlyFailed)
@@ -1224,7 +1246,7 @@ func pinned(out translation.Outcome, step string) bool {
 // that carried it. A form whose call the translator does not answer, or
 // answers from another model version, ends the asking with that answer; the
 // next form is asked only for a translation that dropped, doubled or broke
-// a placeholder. An answer the asking already holds is not asked for again.
+// a placeholder, or that found no end (translation.Endless). An answer the asking already holds is not asked for again.
 // No call begins once the lock is held for Settings.AskTime (later), nor for
 // a sentence no answer has shown that has to give way (yielded).
 func (q *Queue) ask(a *asking, step, input string, slots int, grouped bool) (translation.Outcome, bool, string) {
@@ -1236,12 +1258,14 @@ func (q *Queue) ask(a *asking, step, input string, slots int, grouped bool) (tra
 		text := f.Encode(input)
 		got, held := a.answers[step+":"+text]
 		if !held {
-			if got = q.call(a, step, text, i, grouped); !pinned(got, step) {
+			if got = q.call(a, step, text, i, grouped); !pinned(got, step) && got.Reason != translation.Endless {
 				return got, false, ""
 			}
 			a.answers[step+":"+text] = got
 		}
-		out = got
+		if out = got; !out.OK() {
+			continue
+		}
 		out.Text = f.Decode(out.Text)
 		if translation.PlaceholdersIntact(out.Text, slots) && (!grouped || translation.HasWord(out.Text)) {
 			return out, true, f.Name

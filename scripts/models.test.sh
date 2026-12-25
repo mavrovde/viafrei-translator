@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=49
+EXPECTED_TESTS=53
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -108,12 +108,15 @@ PY
   mutate "commas cut before semicolons" server.py 'CUTS = (",", ";")' 'CUTS = (";", ",")'
   mutate "a mark inside a number cuts" server.py 're.escape(mark) + r"\s*"' 're.escape(mark) + r"\s+"'
   mutate "clauses that fit together sent apart" server.py 'if False:' 'if groups and count(f"{groups[-1]}{marks[0]} {clause}") <= limit:'
-  mutate "a full stop the model adds kept" server.py 'if False:' 'if mark and not part.endswith("."):'
+  mutate "a full stop the model adds kept" server.py 'if False:' 'if not part.endswith("."):'
   mutate "a part without a translation left out" server.py 'continue' 'return ""  # a part without a translation: the sentence has none'
   mutate "the target token and the end not counted" server.py 'len(src.encode(t, out_type=str))' 'len(pieces(t))'
-  mutate "a refusal for length not kept" server.py 'if (isinstance' 'if box.get("too_long") or (isinstance'
+  mutate "a refusal for length not kept" server.py 'if (isinstance' 'if "refused" in box or (isinstance'
   mutate "the limit's bounds removed" server.py 'if not re.fullmatch(r"[0-9]{1,9}", raw):' 'if not re.fullmatch(r"[0-9]{1,9}", raw) or not least <= int(raw) <= most:'
-  mutate "the smoke accepts a long sentence cut off" smoke.py 'if text is None:' 'if text is None or ";" not in text:'
+  mutate "the smoke accepts a long sentence cut off" smoke.py 'if lost := []:' 'if lost := [str(n) for n in NUMBERS if not re.search(rf"\b{n}\b", text)]:'
+  mutate "an answer that fills every position served" server.py 'if False:' 'if len(said) >= POSITIONS:'
+  mutate "a part without an end not cut smaller" server.py 'raise' 'return in_parts(text, count, count(text) // 2, one, lang)'
+  mutate "a name at the start of a part loses its capital" server.py 'if part[:1].islower():' 'if part[:1].islower() and out[:1].isupper() and out[1:2].islower():'
   mutate "a package without a text accepted" licences.py 'pass' 'missing.append(name)'
   mutate "a text of a package inside taken for its own" licences.py 'TEXT.search(f) for' 'OWN.search(f) for'
   mutate "the CUDA runtime accepted" licences.py 'if False:' 'if any(mark in content for mark in CUDA):'

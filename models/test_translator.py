@@ -185,21 +185,24 @@ class Smoke(unittest.TestCase):
         self.assertIn("✗ hr: sentence 4 not answered by a (status 500)\n", out)
 
 
-    def test_the_smoke_asks_for_a_long_sentence_and_for_one_without_a_cut(self) -> None:
-        for s in (smoke.LONG, smoke.UNCUT):
+    def test_the_smoke_asks_for_a_long_sentence_in_both_languages_and_for_one_without_a_cut(self) -> None:
+        for s in (*smoke.LONG.values(), smoke.UNCUT):
             self.assertLessEqual(len(s), server.MAX_TEXT)
-            self.assertGreater(len(re.findall(r"\w+|[;,]", s)), server.POSITIONS)
-        whole, refused = (smoke.LONG, 1.0, ""), (None, 1.0, "status 422 too_long")
+            self.assertGreater(len(re.findall(r"\w+|[;,]", s)), server.PIECES_MAX)
+        refused = (None, 1.0, "status 422 too_long")
         real = smoke.translate
         try:
-            for long, uncut, fault in ((whole, refused, ""),
-                                       ((None, 1.0, "status 500 translation failed"), refused, "without its parts (status 500"),
-                                       (("Closed", 1.0, ""), refused, "without its parts (cut off"),
-                                       (whole, (None, 1.0, "status 500 translation failed"), "not refused as too long"),
-                                       (whole, ("a", 1.0, ""), "(translated)")):
-                smoke.translate = lambda model, text, long=long, uncut=uncut: long if text == smoke.LONG else uncut
-                got = smoke.long_fault("m")
-                self.assertTrue(fault in got and bool(got) == bool(fault), got)
+            for src, long in smoke.LONG.items():
+                whole = (long, 1.0, "")
+                for said, uncut, fault in ((whole, refused, ""),
+                                           ((None, 1.0, "status 500 translation failed"), refused, "not answered (status 500"),
+                                           ((long.replace("120", "119"), 1.0, ""), refused, "without its parts 120"),
+                                           ((long[:-20 - len(long) // 40], 1.0, ""), refused, "without its parts 1"),
+                                           (whole, (None, 1.0, "status 500 translation failed"), "not refused as too long"),
+                                           (whole, ("a", 1.0, ""), "(translated)")):
+                    smoke.translate = lambda model, text, long=long, said=said, uncut=uncut: said if text == long else uncut
+                    got = smoke.long_fault("m", src)
+                    self.assertTrue(fault in got and bool(got) == bool(fault), got)
         finally:
             smoke.translate = real
 
@@ -242,6 +245,26 @@ class LongSentences(unittest.TestCase):
             return f" {text[:1].upper()}{text[1:].removesuffix('.')}. "
         self.assertEqual(self.said("Straße zu; bus fährt, Tor auf.", 12, one=model), "Straße zu; bus fährt, Tor auf.")
 
+    def test_a_name_or_a_placeholder_at_the_start_of_a_part_keeps_its_capital(self) -> None:
+        for start in ("A1 closed", "X1 closed", "B", "ÖPNV closed"):
+            self.assertEqual(self.said("frei; zu", 5, one=lambda t: start if t == "zu" else "free"), f"free; {start}")
+        self.assertEqual(self.said("frei; zu", 5, one=lambda t: "Closed" if t == "zu" else "Free"), "Free; closed")
+
+    def test_an_answer_without_an_end_is_never_served_and_its_part_alone_is_cut_smaller(self) -> None:
+        def model(asked: list[str]):
+            def one(text: str) -> str:
+                asked.append(text)
+                if len(text) > 8 or "loop" in text:
+                    raise server.AnswerTooLong
+                return f"<{text}>"
+            return one
+        asked: list[str] = []
+        self.assertEqual(self.said("aa, bb, cc, dd; ee, ff; gesperrt", 14, one=model(asked)), "<aa, bb>, <cc, dd>; <ee, ff>; <gesperrt>")
+        self.assertEqual(asked, ["aa, bb, cc, dd", "aa, bb", "cc, dd", "ee, ff", "gesperrt"])
+        for text in ("loop", "aa; loop", "aa, bb, loop, cc"):
+            with self.assertRaises(server.AnswerTooLong):
+                self.said(text, 14, one=model([]))
+
     def test_a_part_of_names_alone_stays_and_one_without_an_answer_leaves_none(self) -> None:
         self.assertEqual(self.said("[1]; {2} 12; X3; #4; frei", 8), "[1]; {2} 12; X3; #4; <frei>")
         self.assertEqual(self.said("eins; zwei", 5, one=lambda t: "" if t == "zwei" else t), "")
@@ -283,9 +306,27 @@ class LongSentences(unittest.TestCase):
             fn(fits + " w")
         self.assertEqual(len(asked), 3)
 
+    def test_the_loader_never_returns_an_answer_that_fills_every_position(self) -> None:
+        length = [511]
+
+        def translate_batch(batch, beam_size: int, max_decoding_length: int):
+            return [types.SimpleNamespace(hypotheses=[["w"] * min(length[0], max_decoding_length)])]
+        pieces = types.SimpleNamespace(encode=lambda text, out_type: text.split(" "), decode=" ".join)
+        sys.modules["ctranslate2"] = types.SimpleNamespace(Translator=lambda *_, **__: types.SimpleNamespace(translate_batch=translate_batch))
+        sys.modules["sentencepiece"] = types.SimpleNamespace(SentencePieceProcessor=lambda model_file: pieces)
+        try:
+            fn = server.ct2_loader("/none")("m")
+        finally:
+            del sys.modules["ctranslate2"], sys.modules["sentencepiece"]
+        self.assertEqual(len(fn("a").split(" ")), 511)
+        for n in (512, 900):
+            length[0] = n
+            with self.assertRaises(server.AnswerTooLong):
+                fn("a")
+
     def test_the_limit_is_a_setting_with_bounds(self) -> None:
         name = "TRANSLATOR_PIECES_MAX"
-        self.assertEqual(server.PIECES_MAX, 512)
+        self.assertEqual(server.PIECES_MAX, 256)
         try:
             for text, want in (("16", 16), ("512", 512)):
                 os.environ[name] = text
@@ -462,6 +503,20 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(e.submit("opus-mt-de-en", "kurz")[1]["text"], "KURZ")
         self.assertEqual((tried, e.jobs.qsize(), e.errors), (["x" * 11, "kurz"], 0, 0))
         self.assertEqual(json.loads(log.getvalue()), {"level": 40, "kind": "translator_too_long", "model": "opus-mt-de-en", "limit": 10, "characters": 11})
+
+    def test_an_answer_without_an_end_is_refused_and_the_refusal_kept(self) -> None:
+        def loader(name: str):
+            def fn(text: str) -> str:
+                raise server.AnswerTooLong
+            return fn
+        e = server.Engine(self.known, loader)
+        e.request_load("opus-mt-de-en")
+        e.step(block=False)
+        e.submit("opus-mt-de-en", "kurz")
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            e.step(block=False)
+        self.assertEqual(e.submit("opus-mt-de-en", "kurz"), (422, {"error": "answer_too_long", "limit": 512, "unit": "pieces"}, None, None))
+        self.assertEqual((json.loads(log.getvalue())["kind"], e.errors), ("translator_answer_too_long", 0))
 
     def test_a_model_that_will_not_load_leaves_the_service_alive(self) -> None:
         def broken(name: str):

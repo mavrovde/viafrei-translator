@@ -8,7 +8,8 @@
 // pair or a body of another shape is an outcome, never an error; 202 (the
 // sentence is taken, its answer kept for the next ask) and a 503 whose
 // error is "loading" (the model is being read in) say "ask again", apart
-// from busy. 422 whose error is "too_long" says never to ask again.
+// from busy. 422 says that the sentence ("too_long"), or the model's answer
+// to these words ("answer_too_long"), is too long: never to ask them again.
 package translator
 
 import (
@@ -85,8 +86,8 @@ func (c *Client) Translate(ctx context.Context, model, text string) translation.
 		}
 		return translation.Outcome{Reason: translation.Busy}
 	case http.StatusUnprocessableEntity:
-		if fault(raw) == "too_long" {
-			return translation.Outcome{Reason: translation.TooLong}
+		if r := translation.Reason(fault(raw)); r == translation.TooLong || r == translation.Endless {
+			return translation.Outcome{Reason: r}
 		}
 		return translation.Outcome{Reason: translation.Unavailable}
 	case http.StatusTooManyRequests:
