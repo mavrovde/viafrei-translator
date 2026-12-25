@@ -17,13 +17,15 @@ import (
 //go:embed hours.json
 var hoursJSON []byte
 
-var hoursWords = func() map[string]map[string]string {
+var hoursWords = mustHours(hoursJSON)
+
+func mustHours(raw []byte) map[string]map[string]string {
 	var out map[string]map[string]string
-	if err := json.Unmarshal(hoursJSON, &out); err != nil {
+	if err := json.Unmarshal(raw, &out); err != nil {
 		panic("translation: hours.json: " + err.Error())
 	}
 	return out
-}()
+}
 
 var (
 	hoursToken = regexp.MustCompile(`^(?:\p{L}+|\d+(?:[.:]\d+)?|[-–,;+])`)

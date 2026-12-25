@@ -41,6 +41,21 @@ models are translating (`VFTR_TRANSLATION_DRAIN_TIMEOUT`, 5 s). Give it more tha
 network once it is built and writes nothing. It holds two models in memory at a time (`TRANSLATOR_MAX_LOADED`), and reads one in
 when it is asked. One CPU and 1 GiB of memory are enough for it.
 
+A model has 512 positions, for the pieces it reads and for those it writes. The server cuts a sentence of more than 64 pieces
+(`TRANSLATOR_PIECES_MAX`, 16 to 512) after a semicolon, a part that is still too long after a comma, translates the parts and joins
+them. A part with no such place is given whole while it has a position for every piece, and refused with 422
+`{"error": "too_long", "limit": 512, "unit": "pieces"}` when it has not.
+
+The 64 rest on a measurement of 25 December 2026 with long sentences of 32 or 40 numbered clauses. `opus-mt-tc-big-en-lv` kept
+every clause at up to 64 pieces, left out 3 of 32 at 96, 6 of 40 at 128 and 24 of 40 at 256. `opus-mt-de-hu` left out its first at
+192, `opus-mt-de-en` none. The other models were not measured. About 4 in 100 sentences are longer than 64 pieces. Measure again
+before raising it, or when a model changes.
+
+An answer that fills all 512, or is more than 4 times as long as its text (`TRANSLATOR_GROWTH_MAX`, 2 to 32), was cut off or
+repeats itself. It is never served: its part is cut smaller, and where that cannot be the refusal is 422 `answer_too_long`. After
+either refusal the service does not ask again for `VFTR_TRANSLATION_LONG_COOL`. The server does not start with a setting outside
+its bounds.
+
 It has no authentication and translates whatever it is sent: let only the service reach it.
 
 The image carries `/models/MANIFEST.sha256`, the checksums of the fetched and the converted files.

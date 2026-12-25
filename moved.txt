@@ -10,7 +10,7 @@
 # by invented ones in the first commit here, and so were a telephone prefix, an
 # internal number and one kind of work; nothing else differed from the source.
 # Its own lines may be changed the same way: that needs no carrying over.
-commit viafrei-api 7fdb3ac75550a0c49b10329a6a453189e108d69b
+commit viafrei-api 673006bc01dfd30285eeb2b37765038cf672d785
 
 same viafrei-api internal/domain/translation internal/domain/translation
 same viafrei-api internal/app/translate internal/app/translate

@@ -8,7 +8,8 @@
 // pair or a body of another shape is an outcome, never an error; 202 (the
 // sentence is taken, its answer kept for the next ask) and a 503 whose
 // error is "loading" (the model is being read in) say "ask again", apart
-// from busy.
+// from busy. 422 says that the sentence ("too_long"), or the model's answer
+// to these words ("answer_too_long"), is too long: never to ask them again.
 package translator
 
 import (
@@ -80,13 +81,15 @@ func (c *Client) Translate(ctx context.Context, model, text string) translation.
 	case http.StatusAccepted:
 		return translation.Outcome{Reason: translation.Taken}
 	case http.StatusServiceUnavailable:
-		var e struct {
-			Error string `json:"error"`
-		}
-		if json.Unmarshal(raw, &e) == nil && e.Error == "loading" {
+		if fault(raw) == "loading" {
 			return translation.Outcome{Reason: translation.Loading}
 		}
 		return translation.Outcome{Reason: translation.Busy}
+	case http.StatusUnprocessableEntity:
+		if r := translation.Reason(fault(raw)); r == translation.TooLong || r == translation.Endless {
+			return translation.Outcome{Reason: r}
+		}
+		return translation.Outcome{Reason: translation.Unavailable}
 	case http.StatusTooManyRequests:
 		return translation.Outcome{Reason: translation.Busy}
 	case http.StatusBadRequest, http.StatusNotFound:
@@ -103,4 +106,13 @@ func (c *Client) Translate(ctx context.Context, model, text string) translation.
 		return translation.Outcome{Reason: translation.Malformed}
 	}
 	return translation.Outcome{Model: *out.Model, Text: *out.Text}
+}
+
+// fault is the error a refusal names; empty when it names none.
+func fault(raw []byte) string {
+	var e struct {
+		Error string `json:"error"`
+	}
+	_ = json.Unmarshal(raw, &e)
+	return e.Error
 }

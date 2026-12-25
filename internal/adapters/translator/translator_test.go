@@ -49,6 +49,10 @@ func TestTranslateMapsEveryAnswerToAnOutcome(t *testing.T) {
 		{429, ``, translation.Outcome{Reason: translation.Busy}},
 		{400, ``, translation.Outcome{Reason: translation.Unsupported}},
 		{404, ``, translation.Outcome{Reason: translation.Unsupported}},
+		{422, `{"error":"too_long","limit":512,"unit":"pieces"}`, translation.Outcome{Reason: translation.TooLong}},
+		{422, `{"error":"answer_too_long","limit":512,"unit":"pieces"}`, translation.Outcome{Reason: translation.Endless}},
+		{422, `{"error":"else"}`, translation.Outcome{Reason: translation.Unavailable}},
+		{422, `x`, translation.Outcome{Reason: translation.Unavailable}},
 		{500, ``, translation.Outcome{Reason: translation.Unavailable}},
 	} {
 		status, body = k.status, k.body

@@ -410,7 +410,10 @@ type Reason string
 // translator refused it for now (its queue is full); Taken, it took the
 // sentence and keeps the answer for the next ask; Loading, it is reading
 // the model in; Unsupported, it serves no such model; Unavailable, it did
-// not answer; Malformed, it answered something else than a translation.
+// not answer; Malformed, it answered something else than a translation;
+// TooLong, the sentence is longer than the model reads and has no place to
+// cut it, so it will never be translated; Endless, the model found no end of
+// its answer to these words, and may to the sentence in another form.
 const (
 	Timeout     Reason = "timeout"
 	Busy        Reason = "busy"
@@ -419,6 +422,8 @@ const (
 	Unsupported Reason = "unsupported"
 	Unavailable Reason = "unavailable"
 	Malformed   Reason = "malformed"
+	TooLong     Reason = "too_long"
+	Endless     Reason = "answer_too_long"
 )
 
 // Outcome is the translator's answer for one sentence: the model version

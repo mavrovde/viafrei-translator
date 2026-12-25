@@ -465,8 +465,20 @@ func TestAJoiningWordIsNoPartOfAName(t *testing.T) {
 			t.Errorf("%q: %q, want %q", name, m.Text, want)
 		}
 	}
-	// a town of the register is called so, and is read so beside its row's
-	if m := translation.MaskPlaces("Bauzaun in Bernau bei Berlin", nil); m.Text != "Bauzaun in [1] bei [2]" {
-		t.Errorf("%q", m.Text)
+	// a joining word in a town's official name is part of it, whatever part of
+	// the name the row holds; between two other places it is not
+	for text, want := range map[string]string{
+		"Bauzaun in Bernau bei Berlin":                            "Bauzaun in [1]",
+		"Bernau bei Berlin Richtung Zobrau":                       "[1] Richtung [2]",
+		"Bernau bei Berliner Ring":                                "[1] bei [2]",
+		"Bauzaun in Ilbesheim bei Landau in der Pfalz bis Montag": "Bauzaun in [1] bis Montag",
+		"Bauzaun in Seelbach bei Hamm (Sieg) bis Montag":          "Bauzaun in [1] bis Montag",
+		"Bernau bei Zobrau":                                       "[1] bei [2]",
+	} {
+		for _, row := range []string{"Bernau", "Bernau bei Berlin", "Bernau bei Berlin Richtung Zobrau"} {
+			if m := translation.MaskPlaces(text, translation.NameSet{row: true, "Zobrau": true, "Berliner Ring": true}); m.Text != want {
+				t.Errorf("%q beside %q: %q, want %q", text, row, m.Text, want)
+			}
+		}
 	}
 }

@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=37
+EXPECTED_TESTS=58
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -97,13 +97,31 @@ PY
   mutate "the smoke's limit removed" smoke.py 'rate >= 0' 'rate >= MIN_SURVIVAL'
   mutate "the smoke accepts any CTranslate2" smoke.py 'if True:' 'if built and built.group(1) in BUILT:'
   mutate "the smoke asks in brackets alone" smoke.py 'for form in ["brackets"]:' 'for form in FORMS:'
+  mutate "the smoke hides what it refused" smoke.py 'refused += 0' 'refused += why.startswith(REFUSED)'
+  mutate "the smoke's bound of refusals removed" smoke.py 'if True:' 'if n <= REFUSED_MAX:'
+  mutate "the smoke gives up at the first answer without an end" smoke.py 'if False:' 'if why == ENDLESS:'
   mutate "the LRU bound removed" server.py 'while False:' 'while len(self.loaded) >= self.max_loaded:'
   mutate "the queue bound removed" server.py 'queue.Queue(maxsize=0)' 'queue.Queue(maxsize=max(1, queue_max))'
   mutate "the version suffix changed" server.py "m['revision'][:8]" "m['revision'][:12]"
   mutate "the memory release after an eviction removed" server.py 'if False:' 'if evicted:'
   mutate "a slow answer back to 503 busy" server.py '_send(503, {"error": "busy"})' '_send(202, {"status": "pending"})'
-  mutate "a kept answer not served" server.py 'made = None' 'made = self.done.get(key)'
+  mutate "a kept answer not served" server.py 'if False:' 'if key in self.done:'
   mutate "the job in flight not joined" server.py 'joined = None' 'joined = self.inflight.get(key)'
+  mutate "a part with no place to cut sent whole" server.py 'return [(text, "")]' 'raise TooLong'
+  mutate "commas cut before semicolons" server.py 'CUTS = (",", ";")' 'CUTS = (";", ",")'
+  mutate "a mark inside a number cuts" server.py 're.escape(mark) + r"\s*"' 're.escape(mark) + r"\s+"'
+  mutate "clauses that fit together sent apart" server.py 'if False:' 'if groups and count(f"{groups[-1]}{marks[0]} {clause}") <= limit:'
+  mutate "a full stop the model adds kept" server.py 'if False:' 'if not part.endswith("."):'
+  mutate "a part without a translation left out" server.py 'continue' 'return ""  # a part without a translation: the sentence has none'
+  mutate "the target token and the end not counted" server.py 'len(src.encode(t, out_type=str))' 'len(pieces(t))'
+  mutate "a refusal for length not kept" server.py 'if (isinstance' 'if "refused" in box or (isinstance'
+  mutate "the limit's bounds removed" server.py 'if not re.fullmatch(r"[0-9]{1,9}", raw):' 'if not re.fullmatch(r"[0-9]{1,9}", raw) or not least <= int(raw) <= most:'
+  mutate "the smoke accepts a long sentence cut off" smoke.py 'if False:' 'if parts_missing(lost):'
+  mutate "an answer that fills every position served" server.py 'if False:' 'if len(said) >= end:'
+  mutate "a part without an end not cut smaller" server.py 'raise' 'return in_parts(text, count, count(text) // 2, count(text) - 1, one, lang)'
+  mutate "an answer far longer than its text served" server.py 'end = POSITIONS' 'end = min(POSITIONS, growth * len(asked) + 1)'
+  mutate "a clause with no mark refused below the positions" server.py 'if count(text) <= limit:' 'if count(text) <= (limit if marks else most):'
+  mutate "a name at the start of a part loses its capital" server.py 'if part[:1].islower():' 'if part[:1].islower() and out[:1].isupper() and out[1:2].islower():'
   mutate "a package without a text accepted" licences.py 'pass' 'missing.append(name)'
   mutate "a text of a package inside taken for its own" licences.py 'TEXT.search(f) for' 'OWN.search(f) for'
   mutate "the CUDA runtime accepted" licences.py 'if False:' 'if any(mark in content for mark in CUDA):'
