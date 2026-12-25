@@ -93,9 +93,10 @@ def whole(name: str, default: int, least: int, most: int) -> int:
     return int(raw)
 
 
-# Half the positions: an answer may need twice the pieces of its text (measured on 1,500 stored sentences: 1.75 times at
-# the 99th percentile of the hungriest language, 2.07 at most).
-PIECES_MAX = whole("TRANSLATOR_PIECES_MAX", 256, 16, POSITIONS)
+# Far below the positions: real models leave clauses out long before these are full. Of three texts of 32 or 40 numbered
+# clauses opus-mt-tc-big-en-lv kept every one at 32, 48 and 64 pieces, lost 3 of 32 at 96, 6 of 40 at 128 and 24 of 40 at
+# 256; opus-mt-de-hu lost its first at 192, opus-mt-de-en none at 256. Of 15,650 German sentences 4 in 100 have more than 64.
+PIECES_MAX = whole("TRANSLATOR_PIECES_MAX", 64, 16, POSITIONS)
 # Of 153,160 stored translations 9 were more than 4 times as long as their text, and none of the 9 was right.
 GROWTH_MAX = whole("TRANSLATOR_GROWTH_MAX", 4, 2, 32)
 

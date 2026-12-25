@@ -137,19 +137,21 @@ class Downloads(unittest.TestCase):
 class Smoke(unittest.TestCase):
     """The smoke against made-up models: each loses the placeholders of the forms it is given."""
 
-    def run_route(self, steps: list[str], loses, silent=lambda model, text: False) -> tuple[bool, str, list[str]]:
+    def run_route(self, steps: list[str], loses, silent=lambda model, text: False, endless=lambda model, text: False) -> tuple[bool, str, list[str]]:
         asked: list[str] = []
 
         def translate(model: str, text: str):
             asked.append(f"{model} {text}")
             if silent(model, text):
                 return None, 0.1, "status 500"
+            if endless(model, text):
+                return None, 0.1, "status 422 answer_too_long"
             return ("nothing" if loses(model, text) else text), 0.1, ""
         real, smoke.translate = smoke.translate, translate
         out = io.StringIO()
         try:
             with contextlib.redirect_stdout(out):
-                passed = smoke.route("hr", steps)
+                passed, self.refused = smoke.route("hr", steps)
         finally:
             smoke.translate = real
         return passed, out.getvalue(), asked
@@ -181,9 +183,29 @@ class Smoke(unittest.TestCase):
     def test_a_sentence_without_an_answer_fails_the_route(self) -> None:
         passed, out, _ = self.run_route(["a", "b"], lambda *_: False, lambda model, text: model == "a" and "Stau" in text)
         self.assertFalse(passed)
-        self.assertIn("7/8 answered, placeholders kept 7/7 (100%", out)
+        self.assertIn("7/8 answered, 0 refused, placeholders kept 7/8 (88%", out)
         self.assertIn("✗ hr: sentence 4 not answered by a (status 500)\n", out)
 
+    def test_an_answer_without_an_end_is_asked_in_the_next_form_as_the_service_does(self) -> None:
+        passed, out, asked = self.run_route(["m"], lambda *_: False, endless=lambda model, text: "[4]" in text)
+        self.assertTrue(passed, out)
+        self.assertEqual((self.refused, len(asked)), (0, 8 + 3))
+        self.assertIn("8/8 answered, 0 refused, placeholders kept 8/8 (100%; curly 3, brackets 5)", out)
+
+    def test_a_refused_sentence_is_counted_named_and_as_good_as_lost(self) -> None:
+        passed, out, _ = self.run_route(["a", "b"], lambda *_: False, endless=lambda model, text: model == "b" and "Stau" in text)
+        self.assertTrue(passed, out)
+        self.assertEqual(self.refused, 1)
+        self.assertIn("7/8 answered, 1 refused, placeholders kept 7/8 (88%", out)
+        self.assertIn("· hr: sentence 4 refused by b: its answer has no end in any form\n", out)
+        passed, out, _ = self.run_route(["b"], lambda model, text: "Unfall" in text, endless=lambda model, text: "Stau" in text)
+        self.assertFalse(passed, "one refused and one lost are two of eight")
+        passed, out, _ = self.run_route(["b"], lambda *_: False, endless=lambda *_: True)
+        self.assertEqual((passed, self.refused), (False, 8))
+
+    def test_many_refusals_on_all_routes_together_fail_the_smoke(self) -> None:
+        self.assertEqual(smoke.refusals_fault({"hr": 1, "hu": 1, "bg": 0, "da": 1, "lt": 1}), "")
+        self.assertEqual(smoke.refusals_fault({"hr": 1, "hu": 1, "bg": 0, "da": 1, "lt": 1, "uk": 1}), "5 sentences refused, more than 4: hr 1, hu 1, da 1, lt 1, uk 1")
 
     def test_the_smoke_asks_for_a_long_sentence_in_both_languages_and_for_one_without_a_cut(self) -> None:
         for s in (*smoke.LONG.values(), smoke.UNCUT):
@@ -345,7 +367,7 @@ class LongSentences(unittest.TestCase):
 
     def test_the_limit_is_a_setting_with_bounds(self) -> None:
         name = "TRANSLATOR_PIECES_MAX"
-        self.assertEqual((server.PIECES_MAX, server.GROWTH_MAX), (256, 4))
+        self.assertEqual((server.PIECES_MAX, server.GROWTH_MAX), (64, 4))
         try:
             for text, want in (("16", 16), ("512", 512)):
                 os.environ[name] = text

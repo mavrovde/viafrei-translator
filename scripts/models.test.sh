@@ -16,7 +16,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 SRC="$ROOT/models"
-EXPECTED_TESTS=55
+EXPECTED_TESTS=58
 
 pass=0; fail=0
 check() { if [ "$2" -eq 0 ]; then pass=$((pass + 1)); else fail=$((fail + 1)); printf '  ✗ %s\n' "$1"; fi; }
@@ -97,6 +97,9 @@ PY
   mutate "the smoke's limit removed" smoke.py 'rate >= 0' 'rate >= MIN_SURVIVAL'
   mutate "the smoke accepts any CTranslate2" smoke.py 'if True:' 'if built and built.group(1) in BUILT:'
   mutate "the smoke asks in brackets alone" smoke.py 'for form in ["brackets"]:' 'for form in FORMS:'
+  mutate "the smoke hides what it refused" smoke.py 'refused += 0' 'refused += why.startswith(REFUSED)'
+  mutate "the smoke's bound of refusals removed" smoke.py 'if True:' 'if n <= REFUSED_MAX:'
+  mutate "the smoke gives up at the first answer without an end" smoke.py 'if False:' 'if why == ENDLESS:'
   mutate "the LRU bound removed" server.py 'while False:' 'while len(self.loaded) >= self.max_loaded:'
   mutate "the queue bound removed" server.py 'queue.Queue(maxsize=0)' 'queue.Queue(maxsize=max(1, queue_max))'
   mutate "the version suffix changed" server.py "m['revision'][:8]" "m['revision'][:12]"

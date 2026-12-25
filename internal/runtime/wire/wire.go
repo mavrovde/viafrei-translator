@@ -157,7 +157,7 @@ func fillGauges(q *translate.Queue) []httpapi.Gauge {
 		{Name: "translator_fill_cooling", Help: "Sentences not asked again yet.", Value: float64(cooling)},
 		{Name: "translator_fill_touched", Help: "Rows whose use of the day is remembered.", Value: float64(touched)},
 		c("shown", "Sentences answers showed pending.", n.Shown), c("queued", "Sentences queued.", n.Queued), c("full", "Sentences turned away by a full queue.", n.Full),
-		c("stored", "Translations stored.", n.Stored), c("refused", "Translations refused for a broken placeholder.", n.Refused), c("failed", "Sentences the model server failed on.", n.Failed),
+		c("stored", "Translations stored.", n.Stored), c("refused", "Translations refused: a broken placeholder, another model version, or longer than their German text allows.", n.Refused), c("failed", "Sentences the model server failed on.", n.Failed),
 		c("refused_length", "Refused translations longer than their German text allows.", n.RefusedLength),
 		c("too_long", "Sentences longer than the model reads.", n.TooLong), c("often", "Places in a full queue given to a sentence shown often.", n.Often),
 		c("early_queued", "Sentences queued before an answer showed them.", n.EarlyQueued), c("early_stored", "Of these, stored.", n.EarlyStored), c("early_calls", "Model calls made for them.", n.EarlyCalls)}
