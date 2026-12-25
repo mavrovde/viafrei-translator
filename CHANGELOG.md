@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/mavrovde/viafrei-translator/compare/v0.1.0...v0.2.0) (2026-12-25)
+
+
+### Added
+
+* long sentences are translated in parts; an overlong or cut answer is no translation ([#19](https://github.com/mavrovde/viafrei-translator/issues/19)) ([0ac3b5d](https://github.com/mavrovde/viafrei-translator/commit/0ac3b5d1c8a70aedc77a6a67786772df09e02b6c))
+
+
+### Build and CI
+
+* a pull request counts for main alone ([#17](https://github.com/mavrovde/viafrei-translator/issues/17)) ([b29dda2](https://github.com/mavrovde/viafrei-translator/commit/b29dda23237dc6f772c162ad4ed614bd9aa33184))
+
 ## 0.1.0 (2026-12-24)
 
 
