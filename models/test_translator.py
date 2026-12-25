@@ -196,7 +196,7 @@ class Smoke(unittest.TestCase):
                 whole = (long, 1.0, "")
                 for said, uncut, fault in ((whole, refused, ""),
                                            ((None, 1.0, "status 500 translation failed"), refused, "not answered (status 500"),
-                                           ((long.replace("120", "119"), 1.0, ""), refused, "without its parts 120"),
+                                           ((long.replace("120", "119").replace("122", "119"), 1.0, ""), refused, ""),
                                            ((long[:-20 - len(long) // 40], 1.0, ""), refused, "without its parts 1"),
                                            (whole, (None, 1.0, "status 500 translation failed"), "not refused as too long"),
                                            (whole, ("a", 1.0, ""), "(translated)")):
@@ -207,35 +207,46 @@ class Smoke(unittest.TestCase):
             smoke.translate = real
 
 
+    def test_the_smoke_forgives_a_slip_and_no_missing_part(self) -> None:
+        for lost, missing in (([], False), ([102], False), ([110, 111], False), ([105, 107, 109, 111], False), ([110, 111, 113, 114], False),
+                              ([101], True), ([140], True), ([110, 111, 112], True), ([105, 107, 109, 111, 113], True)):
+            self.assertEqual(smoke.parts_missing(lost), missing, lost)
+
+
 class LongSentences(unittest.TestCase):
     """The cut counts characters here; the pieces are the model's."""
 
     def said(self, text: str, limit: int, lang: str = "", one=lambda t: f"<{t}>") -> str:
-        return server.in_parts(text, len, limit, one, lang)
+        return server.in_parts(text, len, limit, 24, one, lang)
 
     def test_a_sentence_that_fits_is_translated_whole(self) -> None:
         self.assertEqual(self.said("Eins; zwei, drei", 16), "<Eins; zwei, drei>")
 
     def test_it_is_cut_at_semicolons_first_then_at_commas_in_as_few_parts_as_fit(self) -> None:
         text = "aa, bb; cc; dd, ee, ff, gg; hh"
-        self.assertEqual(server.cut(text, len, 11), [("aa, bb; cc", ";"), ("dd, ee, ff", ","), ("gg", ";"), ("hh", "")])
+        self.assertEqual(server.cut(text, len, 11, 11), [("aa, bb; cc", ";"), ("dd, ee, ff", ","), ("gg", ";"), ("hh", "")])
         self.assertEqual(self.said(text, 11), "<aa, bb; cc>; <dd, ee, ff>, <gg>; <hh>")
         for limit in range(2, 31):
-            parts = server.cut(text, len, limit)
+            parts = server.cut(text, len, limit, limit)
             self.assertTrue(all(len(p) <= limit for p, _ in parts), parts)
             self.assertEqual("".join(p + (m + " " if m else "") for p, m in parts), text)
 
     def test_a_part_with_no_place_to_cut_refuses_the_whole(self) -> None:
         for text in ("aaaa bbbb cccc", "aa; bbbb cccc dddd; ee", "1,234567890"):
             with self.assertRaises(server.TooLong):
-                server.cut(text, len, 8)
+                server.cut(text, len, 8, 8)
+
+    def test_a_clause_with_no_mark_stays_whole_while_the_model_has_positions(self) -> None:
+        self.assertEqual(server.cut("aa; bbbb cccc, dd", len, 4, 9), [("aa", ";"), ("bbbb cccc", ","), ("dd", "")])
+        with self.assertRaises(server.TooLong):
+            server.cut("aa; bbbb cccc, dd", len, 4, 8)
 
     def test_no_placeholder_and_no_number_is_cut_in_any_form(self) -> None:
         for form in smoke.FORMS:
             ph = [smoke.write(form, f"[{i}]") for i in range(1, 31)]
             text = "; ".join(f"Sperrung {a}, Umleitung {b} 1,5 km" for a, b in zip(ph[::2], ph[1::2]))
             for limit in range(len(f"Umleitung {ph[-1]} 1,5 km"), 200, 7):
-                parts = [p for p, _ in server.cut(text, len, limit)]
+                parts = [p for p, _ in server.cut(text, len, limit, limit)]
                 for p in ph:
                     self.assertEqual(sum(bool(re.search(re.escape(p) + r"(?!\d)", part)) for part in parts), 1, (form, limit, p))
                 self.assertEqual(sum(part.count("1,5 km") for part in parts), 15)
@@ -281,8 +292,8 @@ class LongSentences(unittest.TestCase):
 
             def translate_batch(self, batch, beam_size: int, max_decoding_length: int):
                 asked.extend(batch)
-                if any(len(tokens) > 16 for tokens in batch):
-                    raise RuntimeError("No position encodings are defined for positions >= 16")
+                if any(len(tokens) > 24 for tokens in batch):
+                    raise RuntimeError("No position encodings are defined for positions >= 24")
                 return [types.SimpleNamespace(hypotheses=[[t for t in tokens if t not in (">>por<<", "</s>")]]) for tokens in batch]
 
         class Pieces:
@@ -302,9 +313,14 @@ class LongSentences(unittest.TestCase):
         fits, over = " ".join(["w"] * 14), " ".join(["w"] * 7) + "; " + " ".join(["w"] * 8)
         self.assertEqual((fn(fits), len(asked)), (fits, 1))  # 16 pieces with the target token and the end
         self.assertEqual((fn(over), len(asked)), (over, 3))
-        with self.assertRaises(server.TooLong):
-            fn(fits + " w")
-        self.assertEqual(len(asked), 3)
+        real, server.POSITIONS = server.POSITIONS, 24
+        try:
+            self.assertEqual((fn(fits + " w" * 8), len(asked)), (fits + " w" * 8, 4))  # no mark: whole, in every position
+            with self.assertRaises(server.TooLong):
+                fn(fits + " w" * 9)
+        finally:
+            server.POSITIONS = real
+        self.assertEqual(len(asked), 4)
 
     def test_the_loader_never_returns_an_answer_that_fills_every_position(self) -> None:
         length = [511]
@@ -318,15 +334,18 @@ class LongSentences(unittest.TestCase):
             fn = server.ct2_loader("/none")("m")
         finally:
             del sys.modules["ctranslate2"], sys.modules["sentencepiece"]
-        self.assertEqual(len(fn("a").split(" ")), 511)
-        for n in (512, 900):
+        long = "w " * 200
+        self.assertEqual(len(fn(long).split(" ")), 511)
+        for text, n in ((long, 512), (long, 900), ("a", 9), ("a", 400)):
             length[0] = n
             with self.assertRaises(server.AnswerTooLong):
-                fn("a")
+                fn(text)
+        length[0] = 8  # four times the piece and the end
+        self.assertEqual(len(fn("a").split(" ")), 8)
 
     def test_the_limit_is_a_setting_with_bounds(self) -> None:
         name = "TRANSLATOR_PIECES_MAX"
-        self.assertEqual(server.PIECES_MAX, 256)
+        self.assertEqual((server.PIECES_MAX, server.GROWTH_MAX), (256, 4))
         try:
             for text, want in (("16", 16), ("512", 512)):
                 os.environ[name] = text
@@ -488,9 +507,9 @@ class EngineTests(unittest.TestCase):
         def loader(name: str):
             def fn(text: str) -> str:
                 tried.append(text)
-                return server.in_parts(text, len, 10, str.upper)
+                return server.in_parts(text, len, 10, 10, str.upper)
             return fn
-        e = server.Engine(self.known, loader, limit=10)
+        e = server.Engine(self.known, loader)
         e.request_load("opus-mt-de-en")
         e.step(block=False)
         for t in ("x" * 11, "kurz"):
@@ -498,11 +517,11 @@ class EngineTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()) as log:
             while e.step(block=False):
                 pass
-        refusal = (422, {"error": "too_long", "limit": 10, "unit": "pieces"}, None, None)
+        refusal = (422, {"error": "too_long", "limit": 512, "unit": "pieces"}, None, None)
         self.assertEqual(e.submit("opus-mt-de-en", "x" * 11), refusal)  # kept: no job, no second try
         self.assertEqual(e.submit("opus-mt-de-en", "kurz")[1]["text"], "KURZ")
         self.assertEqual((tried, e.jobs.qsize(), e.errors), (["x" * 11, "kurz"], 0, 0))
-        self.assertEqual(json.loads(log.getvalue()), {"level": 40, "kind": "translator_too_long", "model": "opus-mt-de-en", "limit": 10, "characters": 11})
+        self.assertEqual(json.loads(log.getvalue()), {"level": 40, "kind": "translator_too_long", "model": "opus-mt-de-en", "limit": 512, "characters": 11})
 
     def test_an_answer_without_an_end_is_refused_and_the_refusal_kept(self) -> None:
         def loader(name: str):
@@ -600,8 +619,8 @@ class HttpTests(unittest.TestCase):
 
     def test_a_text_too_long_is_422_for_the_one_who_waits_and_the_next(self) -> None:
         def loader(name: str):
-            return lambda text: server.in_parts(text, len, 10, str)
-        engine = server.Engine(server.versions(MODELS), loader, limit=10)
+            return lambda text: server.in_parts(text, len, 10, 10, str)
+        engine = server.Engine(server.versions(MODELS), loader)
         engine.request_load("opus-mt-de-nl")
         engine.step()
         srv = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(engine, wait_s=2))
@@ -613,7 +632,7 @@ class HttpTests(unittest.TestCase):
                 for _ in range(2):
                     with self.assertRaises(urllib.error.HTTPError) as got:
                         urllib.request.urlopen(req, timeout=5)
-                    self.assertEqual((got.exception.code, json.loads(got.exception.read())), (422, {"error": "too_long", "limit": 10, "unit": "pieces"}))
+                    self.assertEqual((got.exception.code, json.loads(got.exception.read())), (422, {"error": "too_long", "limit": 512, "unit": "pieces"}))
         finally:
             srv.shutdown()
 

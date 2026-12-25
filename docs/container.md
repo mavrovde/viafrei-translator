@@ -41,11 +41,15 @@ models are translating (`VFTR_TRANSLATION_DRAIN_TIMEOUT`, 5 s). Give it more tha
 network once it is built and writes nothing. It holds two models in memory at a time (`TRANSLATOR_MAX_LOADED`), and reads one in
 when it is asked. One CPU and 1 GiB of memory are enough for it.
 
-A model has 512 positions, for the pieces it reads and for those it writes. The server cuts a sentence of more than 256 pieces after a semicolon, a part that is still too long after a
-comma, translates the parts and joins them. A part with no such place is refused with 422 `{"error": "too_long", "limit": 256,
-"unit": "pieces"}`; the service then does not ask again for `VFTR_TRANSLATION_LONG_COOL`. `TRANSLATOR_PIECES_MAX` (256, 16 to 512)
-sets another limit; the server does not start with a value outside. An answer that fills all 512 is cut off or repeats itself: it is
-never served, its part is cut smaller, and where that cannot be the refusal is 422 `answer_too_long`.
+A model has 512 positions, for the pieces it reads and for those it writes. The server cuts a sentence of more than 256 pieces
+(`TRANSLATOR_PIECES_MAX`, 16 to 512) after a semicolon, a part that is still too long after a comma, translates the parts and joins
+them. A part with no such place is given whole while it has a position for every piece, and refused with 422
+`{"error": "too_long", "limit": 512, "unit": "pieces"}` when it has not.
+
+An answer that fills all 512, or is more than 4 times as long as its text (`TRANSLATOR_GROWTH_MAX`, 2 to 32), was cut off or
+repeats itself. It is never served: its part is cut smaller, and where that cannot be the refusal is 422 `answer_too_long`. After
+either refusal the service does not ask again for `VFTR_TRANSLATION_LONG_COOL`. The server does not start with a setting outside
+its bounds.
 
 It has no authentication and translates whatever it is sent: let only the service reach it.
 

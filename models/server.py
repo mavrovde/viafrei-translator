@@ -46,10 +46,12 @@ Bounds, measured with 768 MiB and one CPU:
   * a model reads at most PIECES_MAX pieces (TRANSLATOR_PIECES_MAX) of its own
     alphabet at once. A longer sentence is cut after a semicolon, and a part
     still too long after a comma (`cut`), each part is translated, and they are
-    joined as they stood. A part no cut makes short enough is refused, 422;
-  * an answer that fills all POSITIONS is not whole: it was cut off, or the model
-    repeats itself without end. It is never served. The part is cut smaller and
-    asked again, and refused, 422, where it cannot be.
+    joined as they stood. A part with no such mark is given whole while the model
+    has a position for every piece, and refused, 422, when it has not;
+  * an answer that fills all POSITIONS, or is more than GROWTH_MAX times as long as
+    its text (TRANSLATOR_GROWTH_MAX), is not whole: it was cut off, or the model
+    repeats itself without end. It is stopped there and never served. The part is
+    cut smaller and asked again, and refused, 422, where it cannot be.
 
 It reads nothing but its own image (/models, built and verified by
 fetch_models.py) and writes nothing: the stored translations are its client's.
@@ -94,6 +96,8 @@ def whole(name: str, default: int, least: int, most: int) -> int:
 # Half the positions: an answer may need twice the pieces of its text (measured on 1,500 stored sentences: 1.75 times at
 # the 99th percentile of the hungriest language, 2.07 at most).
 PIECES_MAX = whole("TRANSLATOR_PIECES_MAX", 256, 16, POSITIONS)
+# Of 153,160 stored translations 9 were more than 4 times as long as their text, and none of the 9 was right.
+GROWTH_MAX = whole("TRANSLATOR_GROWTH_MAX", 4, 2, 32)
 
 Translate = Callable[[str], str]
 Loader = Callable[[str], Translate]
@@ -147,11 +151,11 @@ def target_tokens(models_json: dict) -> dict[str, str]:
 
 
 class TooLong(Exception):
-    """A part of a sentence is longer than the model reads and holds no place to cut it."""
+    """A part of a sentence has more pieces than the model has positions, and holds no place to cut it."""
 
 
 class AnswerTooLong(Exception):
-    """The answer fills every position of the model: it is not whole."""
+    """The answer fills every position of the model, or is far longer than its text: it is not whole."""
 
 
 # A placeholder of any form the service writes; a mark that stands for a cut; a mark a language writes in its own way.
@@ -165,12 +169,13 @@ def clauses(text: str, mark: str) -> list[str]:
     return re.split(re.escape(mark) + r"\s+", text)
 
 
-def cut(text: str, count: Callable[[str], int], limit: int, marks: tuple[str, ...] = CUTS) -> list[tuple[str, str]]:
+def cut(text: str, count: Callable[[str], int], limit: int, most: int, marks: tuple[str, ...] = CUTS) -> list[tuple[str, str]]:
     """The text in parts of at most `limit` pieces, each with the mark that follows it (none after the last).
 
-    As few parts as fit: clauses that fit together stay together. A clause too long is cut at the next mark.
+    As few parts as fit: clauses that fit together stay together. A clause too long is cut at the next mark; one with no
+    mark left stays whole up to `most` pieces.
     """
-    if count(text) <= limit:
+    if count(text) <= (limit if marks else most):
         return [(text, "")]
     if not marks:
         raise TooLong
@@ -182,7 +187,7 @@ def cut(text: str, count: Callable[[str], int], limit: int, marks: tuple[str, ..
             groups.append(clause)
     parts: list[tuple[str, str]] = []
     for i, group in enumerate(groups):
-        inner = cut(group, count, limit, marks[1:])
+        inner = cut(group, count, limit, most, marks[1:])
         if i < len(groups) - 1:
             inner[-1] = (inner[-1][0], marks[0])
         parts += inner
@@ -199,21 +204,21 @@ def as_in(part: str, out: str) -> str:
     return out
 
 
-def in_parts(text: str, count: Callable[[str], int], limit: int, one: Translate, lang: str = "") -> str:
+def in_parts(text: str, count: Callable[[str], int], limit: int, most: int, one: Translate, lang: str = "") -> str:
     """`one` over the text, over its parts when it is too long, and over smaller ones when an answer does not end. The
     marks between the parts are written as `lang` writes them."""
-    parts = cut(text, count, limit)
+    parts = cut(text, count, limit, most)
     if len(parts) == 1:
         try:
             return one(text)
         except AnswerTooLong:
             try:
-                return in_parts(text, count, count(text) // 2, one, lang)
+                return in_parts(text, count, count(text) // 2, count(text) - 1, one, lang)
             except TooLong:
                 raise AnswerTooLong from None
     said = ""
     for i, (part, mark) in enumerate(parts):
-        out = part if not re.search(r"[^\W\d_]", PLACEHOLDER.sub("", part)) else in_parts(part, count, limit, one, lang).strip()
+        out = part if not re.search(r"[^\W\d_]", PLACEHOLDER.sub("", part)) else in_parts(part, count, limit, most, one, lang).strip()
         if not out:
             return ""  # a part without a translation: the sentence has none
         if mark or i > 0:
@@ -222,7 +227,7 @@ def in_parts(text: str, count: Callable[[str], int], limit: int, one: Translate,
     return said
 
 
-def ct2_loader(models_dir: str, tokens: dict[str, str] | None = None, langs: dict[str, str] | None = None, limit: int = PIECES_MAX) -> Loader:
+def ct2_loader(models_dir: str, tokens: dict[str, str] | None = None, langs: dict[str, str] | None = None, limit: int = PIECES_MAX, growth: int = GROWTH_MAX) -> Loader:
     """The real loader: an int8 CTranslate2 Marian model and its two SentencePiece models."""
     prefix = tokens or {}
 
@@ -243,13 +248,14 @@ def ct2_loader(models_dir: str, tokens: dict[str, str] | None = None, langs: dic
             return lead + src.encode(text, out_type=str) + ["</s>"]
 
         def one(text: str) -> str:
-            out = tr.translate_batch([pieces(text)], beam_size=2, max_decoding_length=POSITIONS)
-            said = out[0].hypotheses[0]
-            if len(said) >= POSITIONS:
+            asked = pieces(text)
+            end = min(POSITIONS, growth * len(asked) + 1)
+            said = tr.translate_batch([asked], beam_size=2, max_decoding_length=end)[0].hypotheses[0]
+            if len(said) >= end:
                 raise AnswerTooLong
             return tgt.decode(said)
 
-        return lambda text: in_parts(text, lambda t: len(pieces(t)), limit, one, (langs or {}).get(name, ""))
+        return lambda text: in_parts(text, lambda t: len(pieces(t)), limit, POSITIONS, one, (langs or {}).get(name, ""))
 
     return load
 
@@ -257,11 +263,10 @@ def ct2_loader(models_dir: str, tokens: dict[str, str] | None = None, langs: dic
 class Engine:
     """The LRU of loaded models and the one worker that serves them."""
 
-    def __init__(self, known: dict[str, str], loader: Loader, max_loaded: int = MAX_LOADED, queue_max: int = QUEUE_MAX, release: Release = trim_heap, done_max: int = DONE_MAX, limit: int = PIECES_MAX) -> None:
+    def __init__(self, known: dict[str, str], loader: Loader, max_loaded: int = MAX_LOADED, queue_max: int = QUEUE_MAX, release: Release = trim_heap, done_max: int = DONE_MAX) -> None:
         self.known = known
         self.loader = loader
         self.release = release
-        self.limit = limit
         self.max_loaded = max(1, max_loaded)
         self.loaded: collections.OrderedDict[str, Translate] = collections.OrderedDict()
         self.loading: set[str] = set()
@@ -317,7 +322,7 @@ class Engine:
             try:
                 box["text"] = fn(text) if fn is not None else None
             except (TooLong, AnswerTooLong) as e:
-                box["refused"] = {"error": "too_long", "limit": self.limit, "unit": "pieces"} if isinstance(e, TooLong) else {"error": "answer_too_long", "limit": POSITIONS, "unit": "pieces"}
+                box["refused"] = {"error": "too_long" if isinstance(e, TooLong) else "answer_too_long", "limit": POSITIONS, "unit": "pieces"}
                 print(json.dumps({"level": 40, "kind": "translator_" + box["refused"]["error"], "model": name, "limit": box["refused"]["limit"], "characters": len(text)}), file=sys.stderr, flush=True)
             except Exception as e:  # noqa: BLE001
                 self.errors += 1

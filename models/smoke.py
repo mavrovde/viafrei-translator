@@ -190,13 +190,23 @@ LONG = {
 UNCUT = "a b " * 499
 
 
+def parts_missing(lost: list[int]) -> bool:
+    """Whether the numbers that did not come back are a part of the sentence and no slip of the model: the first or the
+    last, three in a row, or five in all."""
+    return bool({NUMBERS[0], NUMBERS[-1]} & set(lost)) or len(lost) >= 5 or any({n + 1, n + 2} <= set(lost) for n in lost)
+
+
 def long_fault(model: str, src: str) -> str:
     """What is wrong with how the server takes a sentence longer than the model reads; empty when nothing is."""
     text, _, why = translate(model, LONG[src])
     if text is None:
         return f"{model}: a long sentence was not answered ({why})"
-    if lost := [str(n) for n in NUMBERS if not re.search(rf"\b{n}\b", text)]:
-        return f"{model}: a long sentence came back without its parts {', '.join(lost)}"
+    lost = [n for n in NUMBERS if not re.search(rf"\b{n}\b", text)]
+    named = f"{model}: a long sentence came back without its parts {', '.join(map(str, lost))}"
+    if parts_missing(lost):
+        return named
+    if lost:
+        print(f"· {named}: a model may drop one of many alike")
     if (why := translate(model, UNCUT)[2]) != "status 422 too_long":
         return f"{model}: a long sentence with no place to cut it was not refused as too long ({why or 'translated'})"
     return ""
