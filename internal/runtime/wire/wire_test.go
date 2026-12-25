@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mavrovde/viafrei-translator/internal/domain/translation"
 	"github.com/mavrovde/viafrei-translator/internal/runtime/config"
 )
 
@@ -108,12 +109,20 @@ func TestTheServiceRunsWhileTheDatabaseIsDown(t *testing.T) {
 
 // The fill gets each of its settings as it was read.
 func TestTheFillGetsItsSettings(t *testing.T) {
-	cfg, err := config.Load([]string{"VFTR_TRANSLATION_RUN_MOST=7", "VFTR_TRANSLATION_OFTEN_AFTER=8", "VFTR_TRANSLATION_LONG_COOL=9h", "VFTR_TRANSLATION_REFUSED_COOL=5h"})
+	cfg, err := config.Load([]string{"VFTR_TRANSLATION_RUN_MOST=7", "VFTR_TRANSLATION_OFTEN_AFTER=8", "VFTR_TRANSLATION_LONG_COOL=9h", "VFTR_TRANSLATION_REFUSED_COOL=5h",
+		"VFTR_TRANSLATION_LENGTH_FACTOR=2.5", "VFTR_TRANSLATION_LENGTH_EXTRA=30"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if s := FillSettings(cfg); s.RunMost != 7 || s.OftenAfter != 8 || s.LongCool != 9*time.Hour || s.RefusedCool != 5*time.Hour {
 		t.Errorf("%+v", s)
+	}
+	want := translation.Length{Factor: 2.5, Extra: 30}
+	if fill, shown := FillSettings(cfg).Length, AnswerSettings(cfg).Length; fill != want || shown != want {
+		t.Errorf("the fill's length %+v, the answers' %+v", fill, shown)
+	}
+	if d := FillSettings(config.Defaults()).Length; d != (translation.Length{Factor: 2, Extra: 25}) {
+		t.Errorf("by default %+v", d)
 	}
 }
 

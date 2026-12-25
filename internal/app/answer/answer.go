@@ -110,8 +110,11 @@ type Settings struct {
 	// PlanWorkers is how many texts are planned at once, PlansMax how many
 	// finished plans are kept.
 	PlanWorkers, PlansMax int
-	Tickets               TicketSettings
-	Early                 EarlySettings
+	// Length is how long a translation may be: a stored one that is longer is
+	// not shown.
+	Length  translation.Length
+	Tickets TicketSettings
+	Early   EarlySettings
 }
 
 // Service translates the texts of answers.
@@ -210,7 +213,7 @@ func (s *Service) Translate(ctx context.Context, lang string, texts []Text) []An
 			keys = p.wanted(keys, seen)
 		}
 	}
-	cached, mark, gone := s.cached(ctx, lang, model, keys)
+	cached, long, mark, gone := s.cached(ctx, lang, model, keys, planned)
 	out := make([]Answer, len(texts))
 	for i, p := range planned {
 		switch p {
@@ -219,20 +222,20 @@ func (s *Service) Translate(ctx context.Context, lang string, texts []Text) []An
 		case nothing:
 			out[i] = Answer{Result: translation.Result{State: Names, Lang: lang}}
 		default:
-			out[i] = s.assemble(p, lang, msgs[i], cached, mark, gone)
+			out[i] = s.assemble(p, lang, msgs[i], cached, long, mark, gone)
 		}
 	}
 	return out
 }
 
-// cached are the stored translations of keys, the fill's mark from before they
-// were read, and whether the request's caller went away (its context cancelled,
+// cached are the stored translations of keys, those of them left out because
+// they are none (dropLong), the fill's mark from before they were read, and whether the request's caller went away (its context cancelled,
 // no deadline): nobody sees its answer, so none of its sentences is handed to
 // the fill or counted as shown pending.
-func (s *Service) cached(ctx context.Context, lang, model string, keys []string) (cached map[string]string, mark uint64, gone bool) {
+func (s *Service) cached(ctx context.Context, lang, model string, keys []string, plans []*plan) (cached map[string]string, long map[string]bool, mark uint64, gone bool) {
 	cached, gone = map[string]string{}, cancelled(ctx)
 	if s.reads == nil || len(keys) == 0 || gone {
-		return cached, 0, gone
+		return cached, nil, 0, gone
 	}
 	if s.fill != nil {
 		mark = s.fill.Mark()
@@ -250,27 +253,56 @@ func (s *Service) cached(ctx context.Context, lang, model string, keys []string)
 	if !gone {
 		s.readers.asked(lang)
 	}
+	long = s.dropLong(plans, cached)
 	if s.fill != nil && len(cached) > 0 {
 		s.fill.Touch(lang, model, slices.Sorted(maps.Keys(cached)))
 	}
-	return cached, mark, gone
+	return cached, long, mark, gone
+}
+
+// dropLong takes out of cached every translation longer than its German text
+// allows (Settings.Length) and is the keys it took: the texts they belong to
+// stay German, and none of their sentences is asked. Their rows stay stored
+// and are not touched, so one goes with the rows no longer used and its
+// sentence is asked again: the new translation is held to the same length.
+func (s *Service) dropLong(plans []*plan, cached map[string]string) map[string]bool {
+	long := map[string]bool{}
+	drop := func(p translation.Plan) {
+		for _, one := range p.Sentences {
+			if text, ok := cached[one.Key]; ok && !one.Templated && s.set.Length.TooLong(one.Masked.Text, text) {
+				long[one.Key] = true
+				delete(cached, one.Key)
+			}
+		}
+	}
+	for _, p := range plans {
+		if p != nil {
+			drop(p.lines)
+			for _, h := range p.held {
+				drop(h)
+			}
+		}
+	}
+	return long
 }
 
 // assemble answers one planned text from the stored sentences.
-func (s *Service) assemble(p *plan, lang string, m translation.Message, cached map[string]string, mark uint64, gone bool) Answer {
+func (s *Service) assemble(p *plan, lang string, m translation.Message, cached map[string]string, long map[string]bool, mark uint64, gone bool) Answer {
+	german := func(k translation.Sentence) bool { return overLimit(k) || long[k.Key] }
 	text, missing, done := p.assemble(cached)
 	r := translation.Result{Lang: lang, Terms: p.terms}
 	switch {
 	case done:
-		if s.fill != nil && !gone && !slices.ContainsFunc(missing, overLimit) {
+		if s.fill != nil && !gone && !slices.ContainsFunc(missing, german) {
 			for _, k := range missing {
 				s.fill.Renew(jobOf(k, lang, m, p.rank))
 			}
 		}
 		r.State, r.Text, r.Machine = translation.Done, text, p.machine
 		return Answer{Result: r}
-	case s.fill == nil || slices.ContainsFunc(missing, overLimit):
-		// no fill, or a sentence no translation could carry: German
+	case s.fill == nil || slices.ContainsFunc(missing, german):
+		// no fill, or a sentence no translation could carry or whose stored
+		// one is none: German
 		r.State, r.LeftOut = translation.None, p.outside
 		return Answer{Result: r}
 	}

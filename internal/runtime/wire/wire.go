@@ -37,13 +37,19 @@ func FillSettings(cfg *config.Config) translate.Settings {
 	t := cfg.Translation
 	return translate.Settings{MaxPending: t.QueueMax, CoolingMax: t.CoolingMax, TouchedMax: t.TouchedMax, WaitAsks: t.WaitAsks, Workers: t.Workers, OldestEvery: t.OldestEvery, RunMost: t.RunMost, OftenAfter: t.OftenAfter, EarlyCalls: t.EarlyCalls, AskTime: t.AskTime,
 		FailureCool: t.FailureCool, RefusedCool: t.RefusedCool, LongCool: t.LongCool, RetryCool: t.RetryCool, WaitPoll: t.WaitPoll, TouchFlush: t.TouchFlush, DrainTimeout: t.DrainTimeout, StatsEvery: t.StatsEvery,
-		NameStreetM: float64(t.NameStreetM), NamePlaceM: float64(t.NamePlaceM)}
+		NameStreetM: float64(t.NameStreetM), NamePlaceM: float64(t.NamePlaceM), Length: length(cfg)}
+}
+
+// length is how long a translation may be, for the fill that stores it and for
+// the answers that show it.
+func length(cfg *config.Config) translation.Length {
+	return translation.Length{Factor: cfg.Translation.LengthFactor, Extra: cfg.Translation.LengthExtra}
 }
 
 // AnswerSettings are the answers'.
 func AnswerSettings(cfg *config.Config) answer.Settings {
 	t := cfg.Translation
-	return answer.Settings{StreetNearM: float64(t.StreetNearM), StreetReads: t.StreetReads, PlanWorkers: t.PlanWorkers, PlansMax: t.PlansMax,
+	return answer.Settings{StreetNearM: float64(t.StreetNearM), StreetReads: t.StreetReads, PlanWorkers: t.PlanWorkers, PlansMax: t.PlansMax, Length: length(cfg),
 		Tickets: answer.TicketSettings{Max: t.TicketsMax, Page: t.LandingsPage, Hold: t.TicketHold},
 		Early:   answer.EarlySettings{Languages: t.EarlyLanguages, Memory: t.EarlyLanguageMemory}}
 }
@@ -152,6 +158,7 @@ func fillGauges(q *translate.Queue) []httpapi.Gauge {
 		{Name: "translator_fill_touched", Help: "Rows whose use of the day is remembered.", Value: float64(touched)},
 		c("shown", "Sentences answers showed pending.", n.Shown), c("queued", "Sentences queued.", n.Queued), c("full", "Sentences turned away by a full queue.", n.Full),
 		c("stored", "Translations stored.", n.Stored), c("refused", "Translations refused for a broken placeholder.", n.Refused), c("failed", "Sentences the model server failed on.", n.Failed),
+		c("refused_length", "Refused translations longer than their German text allows.", n.RefusedLength),
 		c("too_long", "Sentences longer than the model reads.", n.TooLong), c("often", "Places in a full queue given to a sentence shown often.", n.Often),
 		c("early_queued", "Sentences queued before an answer showed them.", n.EarlyQueued), c("early_stored", "Of these, stored.", n.EarlyStored), c("early_calls", "Model calls made for them.", n.EarlyCalls)}
 }

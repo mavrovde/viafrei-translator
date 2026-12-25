@@ -38,6 +38,8 @@ func settings(c *Config) []Setting {
 				s.Type = "duration"
 			case int:
 				s.Type = "number"
+			case float64:
+				s.Type = "decimal"
 			case bool:
 				s.Type = "boolean"
 			default:
@@ -135,6 +137,8 @@ func (s Setting) set(v string) error {
 			return fmt.Errorf("%d is not within %s and %s", n, s.Min, s.Max)
 		}
 		s.value.SetInt(int64(n))
+	case "decimal":
+		return s.setDecimal(v)
 	case "boolean":
 		b, err := strconv.ParseBool(v)
 		if err != nil {
@@ -158,6 +162,20 @@ func (s Setting) setDuration(v string) error {
 		return fmt.Errorf("%s is not within %s and %s", d, s.Min, s.Max)
 	}
 	s.value.SetInt(int64(d))
+	return nil
+}
+
+func (s Setting) setDecimal(v string) error {
+	f, err := strconv.ParseFloat(v, 64)
+	if err != nil {
+		return errors.New("not a number")
+	}
+	lo, _ := strconv.ParseFloat(s.Min, 64)
+	hi, _ := strconv.ParseFloat(s.Max, 64)
+	if !(f >= lo && f <= hi) { // NaN is within no bounds
+		return fmt.Errorf("%v is not within %s and %s", f, s.Min, s.Max)
+	}
+	s.value.SetFloat(f)
 	return nil
 }
 
