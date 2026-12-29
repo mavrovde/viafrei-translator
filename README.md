@@ -12,6 +12,21 @@ the German original, so this service never shows one:
 - **An answer never waits for a model.** What is not translated yet is answered as pending; it is translated in the background
   and is there for the next reader.
 
+## Its place in ViaFrei
+
+```mermaid
+flowchart LR
+  web["viafrei-web, the website"] --> api["viafrei-api"]
+  mcp["viafrei-mcp, the AI server"] --> api
+  api -->|German texts| service["this service"]
+  service --> models["the model server"]
+  service --> db[("the database, viafrei-database")]
+```
+
+Its only client is [viafrei-api](https://github.com/mavrovde/viafrei-api). The API decides which text may be translated, from the
+licence of its source; this service refuses a text without an author. Only the service talks to the model server. The schema of the
+database is [viafrei-database](https://github.com/mavrovde/viafrei-database)'s.
+
 ## Two programs
 
 | | what it is | image |
@@ -23,10 +38,6 @@ The code and the images are public: pull them without a sign-in, or build them y
 The repository holds no model; the build of the second image downloads the 21 at pinned revisions, checks every file against
 [models/models.json](models/models.json), and converts them.
 
-Only the service talks to the model server. Its own only client is
-[viafrei-api](https://github.com/mavrovde/viafrei-api). The API decides which text may be translated, from the licence of its
-source; this service refuses a text without an author.
-
 ## Try it
 
 ```sh
@@ -35,15 +46,18 @@ docker run --rm -p 8080:8080 viafrei-translator-service:local
 curl -s localhost:8080/v1/translate -d '{"lang":"en","texts":[{"id":"1","text":"Stau.","kind":"message","authors":["me"]}]}'
 ```
 
+The answer has the state `done` and the text `Traffic jam.`
+
 Without a database and a model server only the tables translate. [docs/container.md](docs/container.md) says how to run all of it.
 
 ## Documentation
 
-- [The contract](docs/contract.md) and its [OpenAPI file](api/openapi.json)
-- [Configuration](docs/configuration.md)
-- [Running the images](docs/container.md)
-- [Releasing](docs/releasing.md)
-- [Contributing](CONTRIBUTING.md), [security](SECURITY.md), [changes](CHANGELOG.md)
+- [The contract](docs/contract.md) and its [OpenAPI file](api/openapi.json): what a client sends and gets
+- [Configuration](docs/configuration.md): every setting of the service, written from the code
+- [Running the images](docs/container.md): ports, database, memory, building
+- [Contributing](CONTRIBUTING.md): the tests, where things are, the rules
+- [Releasing](docs/releasing.md) and [changes](CHANGELOG.md)
+- [Security](SECURITY.md): how to report a fault, what is checked
 
 ## Where the code comes from
 

@@ -8,7 +8,7 @@ Go (the version in `go.mod`), Python 3.11 or newer for the model server's tests,
 No test calls a model, a provider of data or ViaFrei itself.
 
 ```sh
-make test          # unit tests
+make test          # unit tests; also that every link, file and target the documents name exists
 make race          # with the race detector, as CI runs them
 make lint          # the linters CI runs
 make models        # the model server's tests, and mutants that must fail them
@@ -26,6 +26,8 @@ make docs          # after a change of a setting
 | `internal/adapters` | HTTP, the two stores, the model server's client |
 | `internal/runtime` | settings and wiring |
 | `models` | the model server and its image |
+| `cmd/viafrei-translator` | the program and its verbs |
+| `ctranslate2` | how the wheels of CTranslate2 are built without CUDA |
 | `test/parity` | recorded answers the code is held to |
 
 ## Rules
