@@ -35,7 +35,7 @@ A way around any of it is a vulnerability.
 | linters (gosec among them), unit and integration tests, govulncheck | CI | every pull request, every push to `main` |
 | Trivy over the service's image | CI | every pull request, every push to `main` |
 | Trivy over the models image | CI | when something it is made or checked with changed |
-| Trivy over both images, for each platform | Release | every release, before a tag is set |
+| Trivy over both images | Release | every release, before a tag is set |
 | CodeQL over Go, Python and the workflows | Security | every pull request, every push to `main` |
 | gitleaks over the whole history | Security | every pull request, every push to `main` |
 | dependency review | Security | pull requests |
