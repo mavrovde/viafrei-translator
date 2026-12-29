@@ -46,9 +46,9 @@ docker run --rm -p 8080:8080 viafrei-translator-service:local
 curl -s localhost:8080/v1/translate -d '{"lang":"en","texts":[{"id":"1","text":"Stau.","kind":"message","authors":["me"]}]}'
 ```
 
-Without a database and a model server only the tables translate. [docs/container.md](docs/container.md) says how to run all of it.
-
 The answer has the state `done` and the text `Traffic jam.`
+
+Without a database and a model server only the tables translate. [docs/container.md](docs/container.md) says how to run all of it.
 
 ## Documentation
 
