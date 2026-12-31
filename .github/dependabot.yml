@@ -1,32 +1,55 @@
 # Weekly dependency updates, each a pull request with the full CI. A version
 # update waits 7 days after its release (cooldown), so a malicious or broken
 # release has time to be found first; security updates are not delayed.
+# They take no machine from our own work: one slot at night, before the nights' tests; an open pull
+# request is not rebased when main moves (each merge restarted the CI of all of them), so it is brought
+# up to date by hand before it is merged; what is small comes as one pull request, a major by itself.
+# Security updates come at any hour, together in one pull request.
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule:
       interval: weekly
-      day: monday
+      day: sunday
+      time: "23:10"
+      timezone: Europe/Berlin
+    rebase-strategy: disabled
     cooldown:
       default-days: 7
     commit-message:
       prefix: deps
-    open-pull-requests-limit: 5
+    groups:
+      small:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    open-pull-requests-limit: 2
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-      day: monday
+      day: sunday
+      time: "23:10"
+      timezone: Europe/Berlin
+    rebase-strategy: disabled
     cooldown:
       default-days: 7
     commit-message:
       prefix: ci
     groups:
-      # init, analyze and upload-sarif must be one version.
+      # init, analyze and upload-sarif must be one version: each alone fails the CodeQL job.
       codeql:
         patterns: ["github/codeql-action*"]
-    open-pull-requests-limit: 5
+      small:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    open-pull-requests-limit: 2
   - package-ecosystem: docker
     directories: ["/", "/models", "/ctranslate2"]
     ignore:
@@ -38,9 +61,19 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
     schedule:
       interval: weekly
-      day: monday
+      day: sunday
+      time: "23:10"
+      timezone: Europe/Berlin
+    rebase-strategy: disabled
     cooldown:
       default-days: 7
     commit-message:
       prefix: deps
-    open-pull-requests-limit: 3
+    groups:
+      small:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    open-pull-requests-limit: 2
