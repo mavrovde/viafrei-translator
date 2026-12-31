@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/mavrovde/viafrei-translator/compare/v0.2.0...v0.2.1) (2026-12-31)
+
+
+### Documentation
+
+* place in the project group, guide to the documents, a check of links ([#23](https://github.com/mavrovde/viafrei-translator/issues/23)) ([6d72ced](https://github.com/mavrovde/viafrei-translator/commit/6d72ced5c8d4d5b106ed5a1138e0cae5db872895))
+
+
+### Build and CI
+
+* automatic updates take no machine from a release ([#25](https://github.com/mavrovde/viafrei-translator/issues/25)) ([b0a213c](https://github.com/mavrovde/viafrei-translator/commit/b0a213c914add39a0d3db56c5d801d7cbe7ab6f9))
+
 ## [0.2.0](https://github.com/mavrovde/viafrei-translator/compare/v0.1.0...v0.2.0) (2026-12-25)
 
 
